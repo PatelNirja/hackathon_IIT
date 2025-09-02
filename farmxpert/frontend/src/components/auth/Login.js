@@ -1,162 +1,14 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import styled from 'styled-components';
-import { motion } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
 import PasswordInput from '../common/PasswordInput';
 
-const LoginContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rem;
-`;
-
-const Logo = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: #667eea;
-  font-size: 2rem;
-  font-weight: bold;
-  margin-bottom: 1rem;
-`;
-
-const LogoIcon = styled.div`
-  width: 50px;
-  height: 50px;
-  background: linear-gradient(45deg, #4CAF50, #8BC34A);
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.5rem;
-`;
-
-const Title = styled.h1`
-  color: #333;
-  font-size: 1.8rem;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-`;
-
-const Subtitle = styled.p`
-  color: #666;
-  font-size: 1rem;
-  text-align: center;
-  margin-bottom: 2rem;
-`;
-
-const Form = styled.form`
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  width: 100%;
-`;
-
-const FormGroup = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-`;
-
-const Label = styled.label`
-  color: #333;
-  font-weight: 500;
-  font-size: 0.9rem;
-`;
-
-const Input = styled.input`
-  padding: 0.75rem 1rem;
-  border: 2px solid #e1e5e9;
-  border-radius: 8px;
-  font-size: 1rem;
-  transition: all 0.2s ease;
-  background: white;
-
-  &:focus {
-    outline: none;
-    border-color: #667eea;
-    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-  }
-
-  &::placeholder {
-    color: #999;
-  }
-`;
-
-const Button = styled(motion.button)`
-  padding: 0.75rem 1.5rem;
-  background: linear-gradient(45deg, #667eea, #764ba2);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  &:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
-  }
-`;
-
-const ErrorMessage = styled(motion.div)`
-  background: #fee;
-  color: #c33;
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
-  border: 1px solid #fcc;
-  font-size: 0.9rem;
-`;
-
-const SuccessMessage = styled(motion.div)`
-  background: #efe;
-  color: #3c3;
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
-  border: 1px solid #cfc;
-  font-size: 0.9rem;
-`;
-
-const LinkText = styled.p`
-  color: #666;
-  font-size: 0.9rem;
-  text-align: center;
-  margin-top: 1rem;
-
-  a {
-    color: #667eea;
-    text-decoration: none;
-    font-weight: 500;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-`;
-
-const LoadingSpinner = styled.div`
-  width: 20px;
-  height: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top: 2px solid white;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-right: 0.5rem;
-
-  @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-  }
-`;
+// Loading spinner component
+const LoadingSpinner = () => (
+  <div className="loading-spinner">
+    <div className="spinner"></div>
+  </div>
+);
 
 const Login = () => {
   const [formData, setFormData] = useState({
@@ -205,82 +57,76 @@ const Login = () => {
   };
 
   return (
-    <LoginContainer>
-      <Logo>
-        <LogoIcon>🌾</LogoIcon>
-        FarmXpert
-      </Logo>
-      
-      <Title>Welcome Back</Title>
-      <Subtitle>Sign in to access your farm management dashboard</Subtitle>
+    <div className="auth-container">
+      <div className="auth-card">
+        <div className="auth-logo">
+          <div className="auth-logo-icon">🌾</div>
+          <h1>FarmXpert</h1>
+        </div>
+        
+        <h1 className="auth-title">Welcome Back</h1>
+        <p className="auth-subtitle">Sign in to access your farm management dashboard</p>
 
-      <Form onSubmit={handleSubmit}>
-        {error && (
-          <ErrorMessage
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
+        <form className="auth-form" onSubmit={handleSubmit}>
+          {error && (
+            <div className="auth-error">
+              {error}
+            </div>
+          )}
+
+          {success && (
+            <div className="auth-success">
+              {success}
+            </div>
+          )}
+
+          <div className="auth-form-group">
+            <label className="auth-label" htmlFor="username">Username or Email</label>
+            <input
+              className="auth-input"
+              type="text"
+              id="username"
+              name="username"
+              value={formData.username}
+              onChange={handleChange}
+              placeholder="Enter your username or email"
+              required
+              disabled={loading}
+            />
+          </div>
+
+          <div className="auth-form-group">
+            <label className="auth-label" htmlFor="password">Password</label>
+            <PasswordInput
+              id="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              placeholder="Enter your password"
+              required
+              disabled={loading}
+            />
+          </div>
+
+          <button
+            className="auth-button"
+            type="submit"
+            disabled={loading || !formData.username || !formData.password}
           >
-            {error}
-          </ErrorMessage>
-        )}
+            {loading && <LoadingSpinner />}
+            {loading ? 'Signing In...' : 'Sign In'}
+          </button>
+        </form>
 
-        {success && (
-          <SuccessMessage
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-          >
-            {success}
-          </SuccessMessage>
-        )}
-
-        <FormGroup>
-          <Label htmlFor="username">Username or Email</Label>
-          <Input
-            type="text"
-            id="username"
-            name="username"
-            value={formData.username}
-            onChange={handleChange}
-            placeholder="Enter your username or email"
-            required
-            disabled={loading}
-          />
-        </FormGroup>
-
-        <FormGroup>
-          <Label htmlFor="password">Password</Label>
-          <PasswordInput
-            id="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            placeholder="Enter your password"
-            required
-            disabled={loading}
-          />
-        </FormGroup>
-
-        <Button
-          type="submit"
-          disabled={loading || !formData.username || !formData.password}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-        >
-          {loading && <LoadingSpinner />}
-          {loading ? 'Signing In...' : 'Sign In'}
-        </Button>
-      </Form>
-
-      <LinkText>
-        Don't have an account? <Link to="/register">Sign up here</Link>
-      </LinkText>
-      
-      <LinkText>
-        <Link to="/forgot-password">Forgot your password?</Link>
-      </LinkText>
-    </LoginContainer>
+        <p className="auth-link-text">
+          Don't have an account? <Link to="/register" className="auth-link">Sign up here</Link>
+        </p>
+        
+        <p className="auth-link-text">
+          <Link to="/forgot-password" className="auth-link">Forgot your password?</Link>
+        </p>
+      </div>
+    </div>
   );
 };
 

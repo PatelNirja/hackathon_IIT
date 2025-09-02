@@ -343,6 +343,8 @@ class YieldPredictorAgent(BaseAgent):
         recommendations = []
         
         # Identify low-yield crops
+        if not yield_predictions:
+            return ["No yield predictions available for optimization recommendations"]
         avg_yield = sum(yield_predictions.values()) / len(yield_predictions)
         for crop, yield_val in yield_predictions.items():
             if yield_val < avg_yield * 0.8:

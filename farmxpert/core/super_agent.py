@@ -1,0 +1,616 @@
+"""
+Super Agent for FarmXpert
+Orchestrates all agents and provides unified interface for user queries
+"""
+
+import asyncio
+import json
+import logging
+from typing import Dict, Any, List, Optional, Union
+from datetime import datetime
+from dataclasses import dataclass, field
+
+from core.utils.logger import get_logger
+from core.base_agent.agent_registry import AgentRegistry
+from services.gemini_service import gemini_service
+from services.tools import SoilTool, WeatherTool, MarketTool, CropTool, FertilizerTool, PestDiseaseTool, IrrigationTool
+
+
+@dataclass
+class AgentResponse:
+    """Response from an individual agent"""
+    agent_name: str
+    success: bool
+    data: Dict[str, Any]
+    error: Optional[str] = None
+    execution_time: float = 0.0
+
+
+@dataclass
+class SuperAgentResponse:
+    """Final response from SuperAgent"""
+    query: str
+    success: bool
+    response: str
+    agent_responses: List[AgentResponse] = field(default_factory=list)
+    recommendations: List[str] = field(default_factory=list)
+    warnings: List[str] = field(default_factory=list)
+    execution_time: float = 0.0
+    session_id: Optional[str] = None
+
+
+class SuperAgent:
+    """
+    Super Agent that orchestrates all FarmXpert agents
+    Uses Gemini to determine which agents to call and synthesizes responses
+    """
+    
+    def __init__(self):
+        self.logger = get_logger("super_agent")
+        self.agent_registry = AgentRegistry()
+        self.available_agents = self._get_available_agents()
+        self.tools = {
+            "soil": SoilTool(),
+            "weather": WeatherTool(),
+            "market": MarketTool(),
+            "crop": CropTool(),
+            "fertilizer": FertilizerTool(),
+            "pest_disease": PestDiseaseTool(),
+            "irrigation": IrrigationTool()
+        }
+    
+    def _get_available_agents(self) -> Dict[str, Dict[str, Any]]:
+        """Get information about all available agents"""
+        agents_info = {}
+        
+        # Crop Planning Agents
+        agents_info.update({
+            "crop_selector": {
+                "name": "Crop Selector Agent",
+                "description": "Helps select the best crops based on soil, weather, and market conditions",
+                "category": "crop_planning",
+                "tools": ["soil", "weather", "market", "crop"]
+            },
+            "seed_selection": {
+                "name": "Seed Selection Agent", 
+                "description": "Recommends the best seeds and varieties for selected crops",
+                "category": "crop_planning",
+                "tools": ["market"]
+            },
+            "soil_health": {
+                "name": "Soil Health Agent",
+                "description": "Analyzes soil conditions and provides health recommendations",
+                "category": "crop_planning", 
+                "tools": ["soil", "crop"]
+            },
+            "fertilizer_advisor": {
+                "name": "Fertilizer Advisor Agent",
+                "description": "Provides fertilizer recommendations based on soil analysis",
+                "category": "crop_planning",
+                "tools": ["soil", "fertilizer", "crop"]
+            },
+            "irrigation_planner": {
+                "name": "Irrigation Planner Agent",
+                "description": "Plans irrigation schedules based on weather and crop needs",
+                "category": "crop_planning",
+                "tools": ["weather", "irrigation", "crop"]
+            },
+            "pest_disease_diagnostic": {
+                "name": "Pest & Disease Diagnostic Agent",
+                "description": "Diagnoses pest and disease issues and provides treatment plans",
+                "category": "crop_planning",
+                "tools": ["pest_disease", "crop"]
+            },
+            "weather_watcher": {
+                "name": "Weather Watcher Agent",
+                "description": "Monitors weather conditions and provides forecasts",
+                "category": "crop_planning",
+                "tools": ["weather", "crop"]
+            },
+            "growth_stage_monitor": {
+                "name": "Growth Stage Monitor Agent",
+                "description": "Tracks crop growth stages and provides care recommendations",
+                "category": "crop_planning",
+                "tools": ["crop", "pest_disease"]
+            }
+        })
+        
+        # Farm Operations Agents
+        agents_info.update({
+            "task_scheduler": {
+                "name": "Task Scheduler Agent",
+                "description": "Schedules farm tasks and operations efficiently",
+                "category": "farm_operations",
+                "tools": []
+            },
+            "machinery_equipment": {
+                "name": "Machinery & Equipment Agent",
+                "description": "Manages machinery and equipment recommendations",
+                "category": "farm_operations",
+                "tools": []
+            },
+            "farm_layout_mapping": {
+                "name": "Farm Layout Mapping Agent",
+                "description": "Helps design and optimize farm layout",
+                "category": "farm_operations",
+                "tools": []
+            }
+        })
+        
+        # Analytics Agents
+        agents_info.update({
+            "yield_predictor": {
+                "name": "Yield Predictor Agent",
+                "description": "Predicts crop yields based on various factors",
+                "category": "analytics",
+                "tools": ["weather", "market", "crop", "soil"]
+            },
+            "profit_optimization": {
+                "name": "Profit Optimization Agent",
+                "description": "Optimizes farm profitability through various strategies",
+                "category": "analytics",
+                "tools": ["market", "crop"]
+            },
+            "carbon_sustainability": {
+                "name": "Carbon Sustainability Agent",
+                "description": "Helps with carbon footprint and sustainability practices",
+                "category": "analytics",
+                "tools": []
+            }
+        })
+        
+        # Supply Chain Agents
+        agents_info.update({
+            "market_intelligence": {
+                "name": "Market Intelligence Agent",
+                "description": "Provides market insights and price trends",
+                "category": "supply_chain",
+                "tools": ["market", "crop"]
+            },
+            "logistics_storage": {
+                "name": "Logistics & Storage Agent",
+                "description": "Manages logistics and storage recommendations",
+                "category": "supply_chain",
+                "tools": []
+            },
+            "input_procurement": {
+                "name": "Input Procurement Agent",
+                "description": "Helps with procurement of farm inputs",
+                "category": "supply_chain",
+                "tools": ["market"]
+            },
+            "crop_insurance_risk": {
+                "name": "Crop Insurance & Risk Agent",
+                "description": "Provides risk assessment and insurance recommendations",
+                "category": "supply_chain",
+                "tools": []
+            }
+        })
+        
+        # Support Agents
+        agents_info.update({
+            "farmer_coach": {
+                "name": "Farmer Coach Agent",
+                "description": "Provides coaching and educational support to farmers",
+                "category": "support",
+                "tools": []
+            },
+            "compliance_certification": {
+                "name": "Compliance & Certification Agent",
+                "description": "Helps with regulatory compliance and certifications",
+                "category": "support",
+                "tools": []
+            },
+            "community_engagement": {
+                "name": "Community Engagement Agent",
+                "description": "Facilitates community engagement and knowledge sharing",
+                "category": "support",
+                "tools": []
+            }
+        })
+        
+        return agents_info
+    
+    async def process_query(
+        self, 
+        query: str, 
+        context: Optional[Dict[str, Any]] = None,
+        session_id: Optional[str] = None
+    ) -> SuperAgentResponse:
+        """
+        Main method to process user queries
+        Uses Gemini to determine which agents to call and synthesizes responses
+        """
+        start_time = datetime.now()
+        
+        try:
+            self.logger.info(
+                "Processing query",
+                extra={
+                    "query_preview": query[:100],
+                    "session_id": session_id,
+                    "context_keys": list(context.keys()) if context else [],
+                    "timestamp": start_time.isoformat()
+                }
+            )
+            
+            # Step 1: Use Gemini to determine which agents to call
+            self.logger.debug("Starting agent selection with Gemini")
+            agent_selection = await self._select_agents_with_gemini(query, context)
+            self.logger.info(
+                "Agent selection completed",
+                extra={
+                    "selected_agents": agent_selection,
+                    "agent_count": len(agent_selection)
+                }
+            )
+            
+            # Step 2: Execute selected agents
+            self.logger.debug("Starting agent execution")
+            agent_responses = await self._execute_agents(agent_selection, query, context)
+            
+            # Log agent execution results
+            successful_agents = [r.agent_name for r in agent_responses if r.success]
+            failed_agents = [r.agent_name for r in agent_responses if not r.success]
+            
+            self.logger.info(
+                "Agent execution completed",
+                extra={
+                    "successful_agents": successful_agents,
+                    "failed_agents": failed_agents,
+                    "total_execution_time": sum(r.execution_time for r in agent_responses)
+                }
+            )
+            
+            # Step 3: Synthesize final response
+            self.logger.debug("Starting response synthesis")
+            final_response = await self._synthesize_response(query, agent_responses, context)
+            
+            execution_time = (datetime.now() - start_time).total_seconds()
+            
+            self.logger.info(
+                "Query processing completed successfully",
+                extra={
+                    "total_execution_time": execution_time,
+                    "response_length": len(final_response),
+                    "agents_used": len(agent_responses)
+                }
+            )
+            
+            return SuperAgentResponse(
+                query=query,
+                success=True,
+                response=final_response,
+                agent_responses=agent_responses,
+                execution_time=execution_time,
+                session_id=session_id
+            )
+            
+        except Exception as e:
+            execution_time = (datetime.now() - start_time).total_seconds()
+            
+            self.logger.error(
+                "Error processing query",
+                extra={
+                    "error": str(e),
+                    "error_type": type(e).__name__,
+                    "execution_time": execution_time,
+                    "query_preview": query[:100]
+                },
+                exc_info=True
+            )
+            
+            return SuperAgentResponse(
+                query=query,
+                success=False,
+                response=f"I apologize, but I encountered an error while processing your query: {str(e)}",
+                execution_time=execution_time,
+                session_id=session_id
+            )
+    
+    async def _select_agents_with_gemini(
+        self, 
+        query: str, 
+        context: Optional[Dict[str, Any]] = None
+    ) -> List[str]:
+        """
+        Use Gemini to determine which agents should handle the query
+        """
+        # Create agent information for Gemini
+        agents_info_text = self._format_agents_for_gemini()
+        
+        prompt = f"""
+You are an AI coordinator for FarmXpert, an agricultural expert system. Your job is to analyze a farmer's query and determine which specialized agents should handle it.
+
+Available Agents:
+{agents_info_text}
+
+Farmer's Query: "{query}"
+
+Context: {context or "No additional context provided"}
+
+Based on the query, select the most relevant agents (1-5 agents maximum) that should be called to provide a comprehensive answer. Consider:
+1. The main topic/domain of the query
+2. What information the farmer needs
+3. Which agents can provide the most relevant expertise
+4. Agent dependencies (some agents work better together)
+
+Respond with a JSON array of agent names (use the exact agent keys from the list above):
+["agent1", "agent2", "agent3"]
+
+Only include agents that are directly relevant to answering the query. If the query is very specific, you might only need 1-2 agents. If it's complex, you might need 3-5 agents.
+"""
+        
+        try:
+            response = await gemini_service.generate_response(prompt, {"task": "agent_selection"})
+            
+            # Parse the JSON response
+            agent_list = self._parse_agent_selection(response)
+            
+            # Validate that selected agents exist
+            valid_agents = [agent for agent in agent_list if agent in self.available_agents]
+            
+            if not valid_agents:
+                # Fallback to a default set of agents
+                valid_agents = ["crop_selector", "farmer_coach"]
+            
+            self.logger.info(f"Selected agents: {valid_agents}")
+            return valid_agents
+            
+        except Exception as e:
+            self.logger.error(f"Error in agent selection: {e}")
+            # Fallback to default agents
+            return ["crop_selector", "farmer_coach"]
+    
+    def _format_agents_for_gemini(self) -> str:
+        """Format agent information for Gemini prompt"""
+        formatted_agents = []
+        
+        for agent_key, agent_info in self.available_agents.items():
+            tools_str = ", ".join(agent_info.get("tools", [])) if agent_info.get("tools") else "None"
+            formatted_agents.append(
+                f"- {agent_key}: {agent_info['name']} - {agent_info['description']} (Tools: {tools_str})"
+            )
+        
+        return "\n".join(formatted_agents)
+    
+    def _parse_agent_selection(self, response: str) -> List[str]:
+        """Parse agent selection from Gemini response"""
+        try:
+            # Try to extract JSON from the response
+            if '```json' in response:
+                start = response.find('```json') + 7
+                end = response.find('```', start)
+                json_str = response[start:end].strip()
+            else:
+                # Try to find JSON array in the response
+                start = response.find('[')
+                end = response.rfind(']') + 1
+                json_str = response[start:end]
+            
+            agent_list = json.loads(json_str)
+            
+            if isinstance(agent_list, list):
+                return agent_list
+            else:
+                return []
+                
+        except Exception as e:
+            self.logger.error(f"Error parsing agent selection: {e}")
+            return []
+    
+    async def _execute_agents(
+        self, 
+        agent_names: List[str], 
+        query: str, 
+        context: Optional[Dict[str, Any]] = None
+    ) -> List[AgentResponse]:
+        """
+        Execute the selected agents and collect their responses
+        """
+        agent_responses = []
+        
+        # Execute agents in parallel for better performance
+        tasks = []
+        for agent_name in agent_names:
+            task = asyncio.create_task(self._execute_single_agent(agent_name, query, context))
+            tasks.append(task)
+        
+        # Wait for all agents to complete
+        results = await asyncio.gather(*tasks, return_exceptions=True)
+        
+        for i, result in enumerate(results):
+            if isinstance(result, Exception):
+                agent_responses.append(AgentResponse(
+                    agent_name=agent_names[i],
+                    success=False,
+                    data={},
+                    error=str(result)
+                ))
+            else:
+                agent_responses.append(result)
+        
+        return agent_responses
+    
+    async def _execute_single_agent(
+        self, 
+        agent_name: str, 
+        query: str, 
+        context: Optional[Dict[str, Any]] = None
+    ) -> AgentResponse:
+        """
+        Execute a single agent with tools and context
+        """
+        start_time = datetime.now()
+        
+        try:
+            self.logger.debug(f"Executing agent: {agent_name}")
+            
+            # Create agent instance from registry
+            agent = self.agent_registry.create_agent(agent_name)
+            
+            # Prepare inputs with tools and context
+            agent_tools = self._get_agent_tools(agent_name)
+            inputs = {
+                "query": query,
+                "context": context or {},
+                "tools": agent_tools,
+                "session_id": context.get("session_id") if context else None
+            }
+            
+            self.logger.debug(
+                f"Agent {agent_name} inputs prepared",
+                extra={
+                    "tools_available": list(agent_tools.keys()),
+                    "context_keys": list(context.keys()) if context else []
+                }
+            )
+            
+            # Execute the agent with timeout
+            try:
+                result = await asyncio.wait_for(agent.handle(inputs), timeout=30.0)
+            except asyncio.TimeoutError:
+                raise TimeoutError(f"Agent {agent_name} execution timed out after 30 seconds")
+            
+            execution_time = (datetime.now() - start_time).total_seconds()
+            
+            self.logger.info(
+                f"Agent {agent_name} executed successfully",
+                extra={
+                    "execution_time": execution_time,
+                    "result_keys": list(result.keys()) if isinstance(result, dict) else "non_dict_result"
+                }
+            )
+            
+            return AgentResponse(
+                agent_name=agent_name,
+                success=True,
+                data=result,
+                execution_time=execution_time
+            )
+            
+        except Exception as e:
+            execution_time = (datetime.now() - start_time).total_seconds()
+            
+            self.logger.error(
+                f"Error executing agent {agent_name}",
+                extra={
+                    "error": str(e),
+                    "error_type": type(e).__name__,
+                    "execution_time": execution_time
+                },
+                exc_info=True
+            )
+            
+            return AgentResponse(
+                agent_name=agent_name,
+                success=False,
+                data={},
+                error=str(e),
+                execution_time=execution_time
+            )
+    
+    def _get_agent_tools(self, agent_name: str) -> Dict[str, Any]:
+        """Get tools available to a specific agent"""
+        agent_info = self.available_agents.get(agent_name, {})
+        agent_tools = agent_info.get("tools", [])
+        
+        available_tools = {}
+        for tool_name in agent_tools:
+            if tool_name in self.tools:
+                available_tools[tool_name] = self.tools[tool_name]
+        
+        return available_tools
+    
+    async def _synthesize_response(
+        self, 
+        query: str, 
+        agent_responses: List[AgentResponse], 
+        context: Optional[Dict[str, Any]] = None
+    ) -> str:
+        """
+        Synthesize a comprehensive response from multiple agent responses
+        """
+        # Prepare agent responses for Gemini
+        responses_text = self._format_agent_responses_for_synthesis(agent_responses)
+        
+        prompt = f"""
+You are FarmXpert, an AI agricultural expert system. You have received responses from multiple specialized agents to answer a farmer's query.
+
+Original Query: "{query}"
+
+Agent Responses:
+{responses_text}
+
+Your task is to synthesize these responses into a comprehensive, coherent, and actionable answer for the farmer. 
+
+Guidelines:
+1. Provide a clear, direct answer to the farmer's question
+2. Integrate insights from all relevant agents
+3. Present information in a logical, easy-to-follow structure
+4. Include specific recommendations and actionable steps
+5. Highlight any important warnings or considerations
+6. Use language that is accessible to farmers of all experience levels
+7. If there are conflicting recommendations, explain the trade-offs
+8. Keep the response practical and focused on what the farmer can actually do
+
+Format your response as a natural conversation with the farmer, not as a technical report.
+"""
+        
+        try:
+            response = await gemini_service.generate_response(prompt, {"task": "response_synthesis"})
+            return response
+        except Exception as e:
+            self.logger.error(f"Error synthesizing response: {e}")
+            # Fallback to a simple concatenation of successful responses
+            return self._fallback_response_synthesis(agent_responses)
+    
+    def _format_agent_responses_for_synthesis(self, agent_responses: List[AgentResponse]) -> str:
+        """Format agent responses for synthesis prompt"""
+        formatted_responses = []
+        
+        for response in agent_responses:
+            if response.success:
+                agent_info = self.available_agents.get(response.agent_name, {})
+                agent_name = agent_info.get("name", response.agent_name)
+                
+                formatted_responses.append(
+                    f"**{agent_name}:**\n"
+                    f"Response: {json.dumps(response.data, indent=2)}\n"
+                    f"Execution Time: {response.execution_time:.2f}s\n"
+                )
+            else:
+                formatted_responses.append(
+                    f"**{response.agent_name}:**\n"
+                    f"Error: {response.error}\n"
+                )
+        
+        return "\n".join(formatted_responses)
+    
+    def _fallback_response_synthesis(self, agent_responses: List[AgentResponse]) -> str:
+        """Fallback response synthesis when Gemini fails"""
+        successful_responses = [r for r in agent_responses if r.success]
+        
+        if not successful_responses:
+            return "I apologize, but I encountered issues while processing your query. Please try rephrasing your question or contact support for assistance."
+        
+        response_parts = []
+        response_parts.append("Based on the analysis from our agricultural experts, here's what I found:\n")
+        
+        for response in successful_responses:
+            agent_info = self.available_agents.get(response.agent_name, {})
+            agent_name = agent_info.get("name", response.agent_name)
+            
+            response_parts.append(f"**{agent_name}:**")
+            if isinstance(response.data, dict):
+                for key, value in response.data.items():
+                    response_parts.append(f"- {key}: {value}")
+            else:
+                response_parts.append(f"- {response.data}")
+            response_parts.append("")
+        
+        return "\n".join(response_parts)
+
+
+# Global instance
+super_agent = SuperAgent()

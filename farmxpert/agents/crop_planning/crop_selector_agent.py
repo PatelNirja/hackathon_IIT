@@ -1,9 +1,10 @@
 from __future__ import annotations
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from datetime import datetime
+import json
 
 from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
-from services.tools import SoilTool, WeatherTool, MarketTool
+from services.tools import SoilTool, WeatherTool, MarketTool, CropTool
 from services.gemini_service import gemini_service
 
 
@@ -73,41 +74,146 @@ Always provide practical, actionable recommendations with clear reasoning."""
         }
 
     async def handle(self, inputs: Dict[str, Any]) -> Dict[str, Any]:
-        # Enrich context with tools
-        context = inputs.get("context", {})
-        session_ctx = {**context, "session_id": inputs.get("session_id"), "user_id": context.get("user_id")}
-        soil = SoilTool.load_static(session_ctx)
-        location = context.get("farm_location", inputs.get("location", "unknown"))
-        season = context.get("entities", {}).get("time_period") or inputs.get("season", "unknown")
-        weather = WeatherTool.get_forecast(location, days=3)
-        market = MarketTool.get_prices(None, location)
+        """Handle crop selection using dynamic tools and Gemini analysis"""
+        try:
+            # Get tools from inputs
+            tools = inputs.get("tools", {})
+            context = inputs.get("context", {})
+            query = inputs.get("query", "")
+            
+            location = context.get("farm_location", inputs.get("location", "unknown"))
+            season = context.get("entities", {}).get("time_period") or inputs.get("season", "unknown")
+            
+            # Use dynamic tools for comprehensive analysis
+            soil_data = context.get("soil_data", {})
+            weather_data = {}
+            market_data = {}
+            crop_recommendations = {}
+            
+            # Get weather information using dynamic tool
+            if "weather" in tools:
+                try:
+                    weather_data = await tools["weather"].get_weather_forecast(location, days=7)
+                except Exception as e:
+                    self.logger.warning(f"Failed to get weather data: {e}")
+            
+            # Get market information using dynamic tool
+            if "market" in tools:
+                try:
+                    # Extract crop from query for market analysis
+                    crop_mentioned = self._extract_crop_from_query(query)
+                    if crop_mentioned:
+                        market_data = await tools["market"].get_current_prices(crop_mentioned, location)
+                    else:
+                        market_data = await tools["market"].get_current_prices("wheat", location)  # Default crop
+                except Exception as e:
+                    self.logger.warning(f"Failed to get market data: {e}")
+            
+            # Get soil analysis using dynamic tool
+            if "soil" in tools and soil_data:
+                try:
+                    soil_analysis = await tools["soil"].analyze_soil_with_gemini(soil_data, location)
+                except Exception as e:
+                    self.logger.warning(f"Failed to get soil analysis: {e}")
+                    soil_analysis = {"error": str(e)}
+            else:
+                soil_analysis = {"error": "No soil data provided"}
+            
+            # Get crop recommendations using dynamic tool
+            if "crop" in tools:
+                try:
+                    crop_recommendations = await tools["crop"].get_crop_recommendations(
+                        soil_data, location, season
+                    )
+                except Exception as e:
+                    self.logger.warning(f"Failed to get crop recommendations: {e}")
+                    crop_recommendations = {"error": str(e)}
+            
+            # Build comprehensive prompt for Gemini
+            prompt = f"""
+You are an expert crop-planning agronomist. Based on the following comprehensive analysis, recommend the best crops for the farmer.
 
-        # Build prompt for Gemini
-        prompt = f"""
-You are an expert crop-planning agronomist. Recommend top 3 crops for the next season.
+Farmer's Query: "{query}"
 
-Input context:
+Analysis Results:
 - Location: {location}
 - Season: {season}
-- Soil: {soil}
-- Weather (3-day): {weather}
-- Market snapshot: {market}
+- Soil: {soil_analysis.get('soil_type', 'Unknown')} - pH: {soil_analysis.get('ph_level', 'Unknown')}
+- Weather: {weather_data.get('temperature', 'Unknown')}°C, {weather_data.get('humidity', 'Unknown')}% humidity
+- Market: {market_data.get('current_prices', {})}
 
-Return JSON with keys: response (markdown), recommendations (array of strings), warnings (array), insights (array).
+Provide 3 crop recommendations with brief reasoning and planting timing.
 """
 
-        llm_text = await gemini_service.generate_response(prompt, {"agent": self.name})
-        if isinstance(llm_text, str) and llm_text:
+            response = await gemini_service.generate_response(prompt, {"agent": self.name, "task": "crop_selection"})
+            
             return {
                 "agent": self.name,
                 "success": True,
-                "response": llm_text,
-                "data": {"soil": soil, "weather": weather, "market": market, "season": season, "location": location},
-                "metadata": {"model": "gemini"}
+                "response": response,
+                "data": {
+                    "soil_analysis": soil_analysis,
+                    "weather_data": weather_data,
+                    "market_data": market_data,
+                    "crop_recommendations": crop_recommendations,
+                    "location": location,
+                    "season": season
+                },
+                "recommendations": self._extract_recommendations_from_data(crop_recommendations),
+                "warnings": self._extract_warnings_from_data(weather_data, market_data),
+                "metadata": {"model": "gemini", "tools_used": list(tools.keys())}
             }
-
-        # Fallback to traditional
-        return await self._handle_traditional(inputs)
+            
+        except Exception as e:
+            self.logger.error(f"Error in crop selector agent: {e}")
+            # Fallback to traditional method
+            return await self._handle_traditional(inputs)
+    
+    def _extract_crop_from_query(self, query: str) -> Optional[str]:
+        """Extract mentioned crop from user query"""
+        query_lower = query.lower()
+        crops = ["wheat", "rice", "maize", "cotton", "sugarcane", "groundnut", "soybean", 
+                "barley", "mustard", "chickpea", "lentil", "potato", "onion", "tomato"]
+        
+        for crop in crops:
+            if crop in query_lower:
+                return crop
+        return None
+    
+    def _extract_recommendations_from_data(self, crop_data: Dict[str, Any]) -> List[str]:
+        """Extract recommendations from crop data"""
+        recommendations = []
+        
+        if isinstance(crop_data, dict):
+            if "recommended_crops" in crop_data:
+                crops = crop_data["recommended_crops"]
+                if isinstance(crops, list):
+                    recommendations.append(f"Consider these crops: {', '.join(crops[:3])}")
+            
+            if "market_analysis" in crop_data:
+                market = crop_data["market_analysis"]
+                if isinstance(market, dict) and "profitability" in market:
+                    recommendations.append(f"Market analysis: {market['profitability']}")
+        
+        return recommendations
+    
+    def _extract_warnings_from_data(self, weather_data: Dict[str, Any], market_data: Dict[str, Any]) -> List[str]:
+        """Extract warnings from weather and market data"""
+        warnings = []
+        
+        if isinstance(weather_data, dict):
+            if "agricultural_impact" in weather_data:
+                impact = weather_data["agricultural_impact"]
+                if isinstance(impact, dict) and "risks" in impact:
+                    warnings.append(f"Weather risks: {impact['risks']}")
+        
+        if isinstance(market_data, dict):
+            if "market_risks" in market_data:
+                risks = market_data["market_risks"]
+                if isinstance(risks, list):
+                    warnings.extend([f"Market risk: {risk}" for risk in risks[:2]])
+        
+        return warnings
 
     def _get_crop_recommendations(self, season: str, soil: Dict[str, Any], location: str, mentioned_crop: str = None) -> List[str]:
         """Get crop recommendations based on conditions"""
