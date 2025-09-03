@@ -1,37 +1,141 @@
 from __future__ import annotations
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from datetime import datetime, timedelta
 
 from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
+from services.tools import WeatherMonitoringTool, AlertSystemTool, WeatherTool
+from services.gemini_service import gemini_service
 
 
 class WeatherWatcherAgent(EnhancedBaseAgent):
     name = "weather_watcher"
-    description = "Monitors weather conditions and issues time-sensitive guidance (e.g., avoid fertilizing before rain)"
+    description = "Monitors weather conditions and issues time-sensitive guidance with real-time alerts"
 
     def _get_system_prompt(self) -> str:
-        return """You are a Weather Watcher Agent specializing in providing weather-based farming guidance.
+        return """You are a Weather Watcher Agent specializing in real-time weather monitoring and alert systems for farming.
 
 Your expertise includes:
-- Weather forecast analysis for farming activities
-- Timing recommendations for field operations
-- Weather risk assessment and alerts
-- Seasonal weather pattern analysis
+- Real-time weather data analysis and forecasting
+- Weather alert system management and notifications
+- Time-sensitive farming activity recommendations
+- Weather risk assessment and early warning systems
+- Seasonal weather pattern analysis and predictions
 - Climate-adaptive farming strategies
 
-Always provide practical, time-sensitive recommendations based on current and forecasted weather conditions."""
+Always provide practical, time-sensitive recommendations with real-time alerts based on current and forecasted weather conditions."""
 
     def _get_examples(self) -> List[Dict[str, str]]:
         return [
             {
                 "input": "Should I apply fertilizer today?",
-                "output": "Based on the weather forecast, I recommend postponing fertilizer application as rain is expected tomorrow. This will help the fertilizer absorb better into the soil."
+                "output": "Based on real-time weather data, I recommend postponing fertilizer application as heavy rain (25mm) is expected tomorrow. I've sent you an alert notification. The optimal time would be after the rain stops, around 2-3 days from now."
             },
             {
                 "input": "When is the best time to spray pesticides?",
-                "output": "The best time for pesticide spraying is early morning (6-8 AM) when wind speeds are low and humidity is moderate. Avoid spraying during high wind or rain conditions."
+                "output": "Current weather conditions show low wind (5 km/h) and moderate humidity (65%). This is ideal for pesticide spraying. I recommend spraying between 6-8 AM tomorrow. I'll send you a reminder alert 30 minutes before the optimal window."
             }
         ]
+
+    async def handle(self, inputs: Dict[str, Any]) -> Dict[str, Any]:
+        """Handle weather monitoring using dynamic tools and real-time alerts"""
+        try:
+            # Get tools from inputs
+            tools = inputs.get("tools", {})
+            context = inputs.get("context", {})
+            query = inputs.get("query", "")
+            
+            # Extract parameters
+            location = context.get("farm_location", inputs.get("location", "unknown"))
+            planned_activities = context.get("planned_activities", inputs.get("planned_activities", []))
+            farmer_contacts = context.get("farmer_contacts", {})
+            alert_preferences = context.get("alert_preferences", {})
+            
+            # Initialize data containers
+            weather_data = {}
+            alert_data = {}
+            subscription_data = {}
+            
+            # Get real-time weather data
+            if "weather_monitoring" in tools:
+                try:
+                    weather_data = await tools["weather_monitoring"].get_real_time_weather(location, days=7)
+                except Exception as e:
+                    self.logger.warning(f"Failed to get real-time weather: {e}")
+            
+            # Get weather alerts
+            if "weather_monitoring" in tools:
+                try:
+                    alert_types = context.get("alert_types", ["rain", "storm", "frost", "heat", "drought"])
+                    alert_data = await tools["weather_monitoring"].get_weather_alerts(location, alert_types)
+                except Exception as e:
+                    self.logger.warning(f"Failed to get weather alerts: {e}")
+            
+            # Send alerts if needed
+            if "alert_system" in tools and alert_data and farmer_contacts:
+                try:
+                    subscription_data = await tools["alert_system"].send_weather_alert(
+                        alert_data, farmer_contacts, location
+                    )
+                except Exception as e:
+                    self.logger.warning(f"Failed to send weather alert: {e}")
+            
+            # Manage alert subscriptions
+            if "alert_system" in tools and alert_preferences:
+                try:
+                    subscription_data = await tools["alert_system"].manage_alert_subscriptions(
+                        alert_preferences, location
+                    )
+                except Exception as e:
+                    self.logger.warning(f"Failed to manage alert subscriptions: {e}")
+            
+            # Build comprehensive prompt for Gemini
+            prompt = f"""
+You are an expert weather watcher and alert system manager. Based on the following comprehensive analysis, provide detailed weather guidance and alerts for the farmer.
+
+Farmer's Query: "{query}"
+
+Analysis Results:
+- Location: {location}
+- Planned Activities: {planned_activities}
+- Weather Data: {weather_data.get('current_conditions', {})}
+- Alert Data: {alert_data.get('active_alerts', {})}
+- Subscription Data: {subscription_data.get('delivery_status', {})}
+
+Provide comprehensive weather guidance including:
+1. Current weather conditions and immediate recommendations
+2. Weather forecast analysis for farming activities
+3. Time-sensitive alerts and warnings
+4. Optimal timing for planned activities
+5. Weather risk assessment and mitigation strategies
+6. Alert system status and notifications
+7. Seasonal weather insights and patterns
+8. Emergency weather protocols if needed
+
+Format your response as a natural conversation with the farmer, including any urgent alerts.
+"""
+
+            response = await gemini_service.generate_response(prompt, {"agent": self.name, "task": "weather_monitoring"})
+            
+            return {
+                "agent": self.name,
+                "success": True,
+                "response": response,
+                "data": {
+                    "location": location,
+                    "planned_activities": planned_activities,
+                    "weather_data": weather_data,
+                    "alert_data": alert_data,
+                    "subscription_data": subscription_data
+                },
+                "recommendations": self._extract_recommendations_from_data(weather_data, alert_data),
+                "warnings": self._extract_warnings_from_data(alert_data, weather_data),
+                "metadata": {"model": "gemini", "tools_used": list(tools.keys())}
+            }
+            
+        except Exception as e:
+            self.logger.error(f"Error in weather watcher agent: {e}")
+            # Fallback to traditional method
+            return await self._handle_traditional(inputs)
 
     async def _handle_traditional(self, inputs: Dict[str, Any]) -> Dict[str, Any]:
         """Handle weather analysis using traditional logic"""
@@ -260,3 +364,48 @@ Always provide practical, time-sensitive recommendations based on current and fo
             return "Early morning (6-10 AM) or evening (4-6 PM)"
         else:
             return "Today morning (6-10 AM) - optimal conditions"
+    
+    def _extract_recommendations_from_data(self, weather_data: Dict[str, Any], alert_data: Dict[str, Any]) -> List[str]:
+        """Extract recommendations from weather and alert data"""
+        recommendations = []
+        
+        if isinstance(weather_data, dict):
+            if "agricultural_indices" in weather_data:
+                recommendations.append("Agricultural weather indices analyzed")
+            
+            if "daily_forecast" in weather_data:
+                recommendations.append("Daily weather forecast available")
+        
+        if isinstance(alert_data, dict):
+            if "recommended_actions" in alert_data:
+                recommendations.append("Weather-based action recommendations provided")
+            
+            if "crop_protection" in alert_data:
+                recommendations.append("Crop protection recommendations available")
+        
+        return recommendations
+    
+    def _extract_warnings_from_data(self, alert_data: Dict[str, Any], weather_data: Dict[str, Any]) -> List[str]:
+        """Extract warnings from alert and weather data"""
+        warnings = []
+        
+        if isinstance(alert_data, dict):
+            if "active_alerts" in alert_data:
+                alerts = alert_data["active_alerts"]
+                if isinstance(alerts, list) and alerts:
+                    warnings.append(f"Active weather alerts: {', '.join(alerts[:2])}")
+            
+            if "severity_levels" in alert_data:
+                severity = alert_data["severity_levels"]
+                if isinstance(severity, list) and severity:
+                    high_severity = [s for s in severity if isinstance(s, str) and s.lower() in ["high", "severe", "extreme"]]
+                    if high_severity:
+                        warnings.append(f"High severity alerts: {', '.join(high_severity[:2])}")
+        
+        if isinstance(weather_data, dict):
+            if "weather_alerts" in weather_data:
+                weather_alerts = weather_data["weather_alerts"]
+                if isinstance(weather_alerts, list) and weather_alerts:
+                    warnings.append(f"Weather warnings: {', '.join(weather_alerts[:2])}")
+        
+        return warnings

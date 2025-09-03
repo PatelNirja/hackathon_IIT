@@ -155,7 +155,7 @@ const SuperAgentDashboard = () => {
       const response = await axios.post(`${API_BASE_URL}/api/super-agent/query`, {
         query: message,
         context: {
-          farm_location: farmData?.farm?.location || 'Punjab, India',
+          farm_location: farmData?.farm?.location || 'ahmedabad, India',
           farm_size: farmData?.farm?.size_acres || '5 acres',
           current_season: 'Kharif',
           session_id: sessionId

@@ -2,43 +2,95 @@ from __future__ import annotations
 from typing import Dict, Any, List
 import math
 
-from core.base_agent.base_agent import BaseAgent
+from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
+from services.tools import FieldMappingTool
+from services.gemini_service import gemini_service
 
 
-class FarmLayoutMappingAgent(BaseAgent):
+class FarmLayoutMappingAgent(EnhancedBaseAgent):
     name = "farm_layout_mapping_agent"
     description = "Helps with field organization, plot allocation, crop rotation plans — all via logic-based planning, not imagery"
 
     async def handle(self, inputs: Dict[str, Any]) -> Dict[str, Any]:
-        """Generate farm layout and mapping recommendations"""
-        total_farm_size = inputs.get("total_farm_size", 0)  # in acres
-        soil_types = inputs.get("soil_types", {})
-        water_sources = inputs.get("water_sources", [])
-        planned_crops = inputs.get("planned_crops", [])
-        existing_infrastructure = inputs.get("existing_infrastructure", [])
-        crop_rotation_history = inputs.get("crop_rotation_history", {})
-        
+        """Generate farm layout and mapping using geospatial tools (simulated)"""
+        tools = inputs.get("tools", {})
+        context = inputs.get("context", {})
+        query = inputs.get("query", "")
+
+        total_farm_size = context.get("total_farm_size", inputs.get("total_farm_size", 0))
+        soil_types = context.get("soil_types", inputs.get("soil_types", {}))
+        water_sources = context.get("water_sources", inputs.get("water_sources", []))
+        planned_crops = context.get("planned_crops", inputs.get("planned_crops", []))
+        existing_infrastructure = context.get("existing_infrastructure", inputs.get("existing_infrastructure", []))
+        crop_rotation_history = context.get("crop_rotation_history", inputs.get("crop_rotation_history", {}))
+        region = context.get("farm_location", inputs.get("location", "unknown"))
+        field_boundaries = context.get("field_boundaries", [])
+        overlays = context.get("overlays", {"irrigation": water_sources, "infrastructure": existing_infrastructure})
+
         # Generate field layout
         field_layout = self._generate_field_layout(total_farm_size, soil_types, water_sources)
-        
+
+        # Mapping tools
+        map_layers = {}
+        shape_analysis = {}
+        map_exports = {}
+
+        if "field_mapping" in tools and field_boundaries:
+            try:
+                map_layers = await tools["field_mapping"].generate_field_map(field_boundaries, overlays, region)
+            except Exception as e:
+                self.logger.warning(f"Failed to generate field map: {e}")
+
+            try:
+                shape_analysis = await tools["field_mapping"].analyze_field_shapes(field_boundaries)
+            except Exception as e:
+                self.logger.warning(f"Failed to analyze field shapes: {e}")
+
+            try:
+                map_exports = await tools["field_mapping"].export_map(map_layers, ["geojson", "png"])
+            except Exception as e:
+                self.logger.warning(f"Failed to export map: {e}")
+
         # Allocate crops to fields
         crop_allocation = self._allocate_crops_to_fields(field_layout, planned_crops, soil_types)
-        
+
         # Create crop rotation plan
         rotation_plan = self._create_crop_rotation_plan(crop_allocation, crop_rotation_history)
-        
+
         # Optimize layout for efficiency
         layout_optimization = self._optimize_layout(field_layout, existing_infrastructure, water_sources)
-        
+
+        # Synthesize narrative
+        prompt = f"""
+You are a farm layout and mapping specialist. Based on the following, provide a clear, actionable mapping plan and layout guidance.
+
+Query: "{query}"
+Region: {region}
+Field Layout: {json.dumps(field_layout[:2], indent=2)}
+Shape Analysis: {json.dumps(shape_analysis.get('areas', {}), indent=2)}
+Map Exports: {json.dumps(map_exports.get('exports', {}), indent=2)}
+Crop Allocation: {json.dumps(crop_allocation.get('field_allocations', {}), indent=2)}
+Rotation Plan: {json.dumps(rotation_plan.get('rotation_cycles', {}), indent=2)}
+
+Provide: map_summary, layout_plan, irrigation_overview, rotation_notes, export_links, next_steps
+"""
+        response = await gemini_service.generate_response(prompt, {"agent": self.name, "task": "farm_layout_mapping"})
+
         return {
             "agent": self.name,
-            "total_farm_size_acres": total_farm_size,
-            "field_layout": field_layout,
-            "crop_allocation": crop_allocation,
-            "crop_rotation_plan": rotation_plan,
-            "layout_optimization": layout_optimization,
+            "success": True,
+            "response": response,
+            "data": {
+                "total_farm_size_acres": total_farm_size,
+                "field_layout": field_layout,
+                "crop_allocation": crop_allocation,
+                "crop_rotation_plan": rotation_plan,
+                "layout_optimization": layout_optimization,
+                "mapping": {"layers": map_layers, "shape_analysis": shape_analysis, "exports": map_exports}
+            },
             "efficiency_score": self._calculate_efficiency_score(field_layout, crop_allocation),
-            "recommendations": self._generate_layout_recommendations(field_layout, crop_allocation)
+            "recommendations": self._generate_layout_recommendations(field_layout, crop_allocation),
+            "metadata": {"model": "gemini", "tools_used": list(tools.keys())}
         }
     
     def _generate_field_layout(self, total_size: float, soil_types: Dict, water_sources: List[str]) -> List[Dict[str, Any]]:

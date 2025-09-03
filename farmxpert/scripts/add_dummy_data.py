@@ -21,7 +21,7 @@ Base.metadata.create_all(bind=engine)
 # Indian states and their characteristics
 INDIAN_REGIONS = [
     {
-        "state": "Punjab",
+        "state": "ahmedabad",
         "district": "Ludhiana",
         "village": "Kila Raipur",
         "latitude": 30.9010,

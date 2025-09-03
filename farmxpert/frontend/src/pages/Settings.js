@@ -226,7 +226,7 @@ const Settings = () => {
       name: 'John Farmer',
       email: 'john@farmxpert.com',
       phone: '+91 98765 43210',
-      location: 'Punjab, India',
+      location: 'ahmedabad, India',
       farmSize: '5 acres',
       experience: '10 years'
     },
@@ -452,7 +452,7 @@ const Settings = () => {
         >
           <option value="en">English</option>
           <option value="hi">Hindi</option>
-          <option value="pa">Punjabi</option>
+          <option value="pa">ahmedabadi</option>
         </Select>
       </FormGroup>
       

@@ -3,56 +3,107 @@ from typing import Dict, Any, List
 import math
 from datetime import datetime
 
-from core.base_agent.base_agent import BaseAgent
+from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
+from services.tools import YieldModelTool
+from services.gemini_service import gemini_service
 
 
-class YieldPredictorAgent(BaseAgent):
+class YieldPredictorAgent(EnhancedBaseAgent):
     name = "yield_predictor_agent"
     description = "Estimates crop yields using farm-specific historical data, agronomic variables, and forecast conditions"
 
     async def handle(self, inputs: Dict[str, Any]) -> Dict[str, Any]:
-        """Predict crop yields based on various factors"""
-        crops = inputs.get("crops", [])
-        soil_data = inputs.get("soil_data", {})
-        weather_forecast = inputs.get("weather_forecast", {})
-        historical_yields = inputs.get("historical_yields", {})
-        field_conditions = inputs.get("field_conditions", {})
-        management_practices = inputs.get("management_practices", {})
-        
-        # Predict yields for each crop
+        """Predict crop yields using trained model tools and climate data"""
+        tools = inputs.get("tools", {})
+        context = inputs.get("context", {})
+        query = inputs.get("query", "")
+
+        crops = context.get("crops", inputs.get("crops", []))
+        soil_data = context.get("soil_data", inputs.get("soil_data", {}))
+        weather_forecast = context.get("weather_forecast", inputs.get("weather_forecast", {}))
+        historical_yields = context.get("historical_yields", inputs.get("historical_yields", {}))
+        field_conditions = context.get("field_conditions", inputs.get("field_conditions", {}))
+        management_practices = context.get("management_practices", inputs.get("management_practices", {}))
+        region = context.get("farm_location", inputs.get("location", "unknown"))
+
+        climate_data = {}
+        model_info = {}
         yield_predictions = {}
         confidence_scores = {}
         risk_factors = {}
-        
+
+        if "yield_model" in tools:
+            try:
+                climate_data = await tools["yield_model"].load_climate_data(region, crops[0] if crops else "wheat", years=10)
+            except Exception as e:
+                self.logger.warning(f"Failed to load climate data: {e}")
+
+            try:
+                model_info = await tools["yield_model"].train_yield_model(historical_yields, climate_data, {
+                    "soil": soil_data,
+                    "field": field_conditions,
+                    "management": management_practices
+                })
+            except Exception as e:
+                self.logger.warning(f"Failed to train yield model: {e}")
+
+        model_id = model_info.get("model_id", "baseline")
+
         for crop in crops:
-            prediction = self._predict_crop_yield(
-                crop, soil_data, weather_forecast, 
-                historical_yields.get(crop, []), 
-                field_conditions, management_practices
-            )
-            
-            yield_predictions[crop] = prediction["yield"]
-            confidence_scores[crop] = prediction["confidence"]
-            risk_factors[crop] = prediction["risk_factors"]
-        
-        # Calculate total farm yield
+            if "yield_model" in tools and model_id:
+                try:
+                    pred = await tools["yield_model"].predict_yield(model_id, crop, soil_data, weather_forecast, management_practices)
+                    yield_predictions[crop] = pred.get("predicted_yield", 0)
+                    confidence_scores[crop] = pred.get("confidence", 0.7)
+                    risk_factors[crop] = pred.get("risk_factors", [])
+                except Exception as e:
+                    self.logger.warning(f"Failed to predict yield for {crop}: {e}")
+            else:
+                # Fallback to heuristic
+                prediction = self._predict_crop_yield(
+                    crop, soil_data, weather_forecast,
+                    historical_yields.get(crop, []),
+                    field_conditions, management_practices
+                )
+                yield_predictions[crop] = prediction["yield"]
+                confidence_scores[crop] = prediction["confidence"]
+                risk_factors[crop] = prediction["risk_factors"]
+
         total_yield = sum(yield_predictions.values())
-        
-        # Generate yield optimization recommendations
         optimization_recommendations = self._generate_optimization_recommendations(
             yield_predictions, risk_factors, management_practices
         )
-        
+
+        prompt = f"""
+You are a yield prediction specialist. Summarize model results and provide actionable advice.
+
+Query: "{query}"
+Region: {region}
+Model: {model_id}
+Climate: {json.dumps(climate_data.get('anomalies', {}), indent=2)}
+Predictions: {json.dumps(yield_predictions, indent=2)}
+Confidence: {json.dumps(confidence_scores, indent=2)}
+Risks: {json.dumps(risk_factors, indent=2)}
+"""
+        response = await gemini_service.generate_response(prompt, {"agent": self.name, "task": "yield_prediction"})
+
         return {
             "agent": self.name,
-            "crops": crops,
-            "yield_predictions": yield_predictions,
-            "confidence_scores": confidence_scores,
-            "risk_factors": risk_factors,
-            "total_farm_yield": total_yield,
+            "success": True,
+            "response": response,
+            "data": {
+                "crops": crops,
+                "yield_predictions": yield_predictions,
+                "confidence_scores": confidence_scores,
+                "risk_factors": risk_factors,
+                "total_farm_yield": total_yield,
+                "climate_data": climate_data,
+                "model_info": model_info,
+                "seasonal_adjustments": self._calculate_seasonal_adjustments(weather_forecast)
+            },
             "optimization_recommendations": optimization_recommendations,
             "prediction_accuracy": self._estimate_prediction_accuracy(historical_yields),
-            "seasonal_adjustments": self._calculate_seasonal_adjustments(weather_forecast)
+            "metadata": {"model": "gemini", "tools_used": list(tools.keys())}
         }
     
     def _predict_crop_yield(self, crop: str, soil_data: Dict, weather: Dict, 

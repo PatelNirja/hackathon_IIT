@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from core.utils.logger import get_logger
 from core.base_agent.agent_registry import AgentRegistry
 from services.gemini_service import gemini_service
-from services.tools import SoilTool, WeatherTool, MarketTool, CropTool, FertilizerTool, PestDiseaseTool, IrrigationTool
+from services.tools import SoilTool, WeatherTool, MarketTool, CropTool, FertilizerTool, PestDiseaseTool, IrrigationTool, WebScrapingTool, ClimatePredictionTool, MarketAnalysisTool, GeneticDatabaseTool, SoilSuitabilityTool, YieldPredictionTool, SoilSensorTool, AmendmentRecommendationTool, LabTestAnalyzerTool, FertilizerDatabaseTool, WeatherForecastTool, PlantGrowthSimulationTool, EvapotranspirationModelTool, IoTSoilMoistureTool, WeatherAPITool, ImageRecognitionTool, VoiceToTextTool, DiseasePredictionTool, WeatherMonitoringTool, AlertSystemTool, SatelliteImageProcessingTool, DroneImageProcessingTool, GrowthStagePredictionTool, TaskPrioritizationTool, RealTimeTrackingTool, MaintenanceTrackerTool, PredictiveMaintenanceTool, FieldMappingTool, YieldModelTool, ProfitOptimizationTool, MarketIntelligenceTool, LogisticsTool, ProcurementTool, InsuranceRiskTool, FarmerCoachTool, ComplianceCertificationTool, CommunityEngagementTool, CarbonSustainabilityTool
 
 
 @dataclass
@@ -31,7 +31,7 @@ class SuperAgentResponse:
     """Final response from SuperAgent"""
     query: str
     success: bool
-    response: str
+    response: Dict[str, Any]
     agent_responses: List[AgentResponse] = field(default_factory=list)
     recommendations: List[str] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
@@ -56,7 +56,45 @@ class SuperAgent:
             "crop": CropTool(),
             "fertilizer": FertilizerTool(),
             "pest_disease": PestDiseaseTool(),
-            "irrigation": IrrigationTool()
+            "irrigation": IrrigationTool(),
+            "web_scraping": WebScrapingTool(),
+            "climate_prediction": ClimatePredictionTool(),
+            "market_analysis": MarketAnalysisTool(),
+            "genetic_database": GeneticDatabaseTool(),
+            "soil_suitability": SoilSuitabilityTool(),
+            "yield_prediction": YieldPredictionTool(),
+            "soil_sensor": SoilSensorTool(),
+            "amendment_recommendation": AmendmentRecommendationTool(),
+            "lab_test_analyzer": LabTestAnalyzerTool(),
+            "fertilizer_database": FertilizerDatabaseTool(),
+            "weather_forecast": WeatherForecastTool(),
+            "plant_growth_simulation": PlantGrowthSimulationTool(),
+            "evapotranspiration_model": EvapotranspirationModelTool(),
+            "iot_soil_moisture": IoTSoilMoistureTool(),
+            "weather_api": WeatherAPITool(),
+            "image_recognition": ImageRecognitionTool(),
+            "voice_to_text": VoiceToTextTool(),
+            "disease_prediction": DiseasePredictionTool(),
+            "weather_monitoring": WeatherMonitoringTool(),
+            "alert_system": AlertSystemTool(),
+            "satellite_image_processing": SatelliteImageProcessingTool(),
+            "drone_image_processing": DroneImageProcessingTool(),
+            "growth_stage_prediction": GrowthStagePredictionTool(),
+            "task_prioritization": TaskPrioritizationTool(),
+            "real_time_tracking": RealTimeTrackingTool(),
+            "maintenance_tracker": MaintenanceTrackerTool(),
+            "predictive_maintenance": PredictiveMaintenanceTool(),
+            "field_mapping": FieldMappingTool(),
+            "yield_model": YieldModelTool(),
+            "profit_optimization": ProfitOptimizationTool(),
+            "market_intelligence": MarketIntelligenceTool(),
+            "logistics": LogisticsTool(),
+            "procurement": ProcurementTool(),
+            "insurance_risk": InsuranceRiskTool(),
+            "farmer_coach": FarmerCoachTool(),
+            "compliance_cert": ComplianceCertificationTool(),
+            "community": CommunityEngagementTool(),
+            "carbon_sustainability": CarbonSustainabilityTool()
         }
     
     def _get_available_agents(self) -> Dict[str, Dict[str, Any]]:
@@ -69,49 +107,49 @@ class SuperAgent:
                 "name": "Crop Selector Agent",
                 "description": "Helps select the best crops based on soil, weather, and market conditions",
                 "category": "crop_planning",
-                "tools": ["soil", "weather", "market", "crop"]
+                "tools": ["soil", "weather", "market", "crop", "web_scraping", "climate_prediction", "market_analysis"]
             },
             "seed_selection": {
                 "name": "Seed Selection Agent", 
                 "description": "Recommends the best seeds and varieties for selected crops",
                 "category": "crop_planning",
-                "tools": ["market"]
+                "tools": ["market", "genetic_database", "soil_suitability", "yield_prediction"]
             },
             "soil_health": {
                 "name": "Soil Health Agent",
                 "description": "Analyzes soil conditions and provides health recommendations",
                 "category": "crop_planning", 
-                "tools": ["soil", "crop"]
+                "tools": ["soil", "crop", "soil_sensor", "amendment_recommendation", "lab_test_analyzer"]
             },
             "fertilizer_advisor": {
                 "name": "Fertilizer Advisor Agent",
                 "description": "Provides fertilizer recommendations based on soil analysis",
                 "category": "crop_planning",
-                "tools": ["soil", "fertilizer", "crop"]
+                "tools": ["soil", "fertilizer", "crop", "fertilizer_database", "weather_forecast", "plant_growth_simulation"]
             },
             "irrigation_planner": {
                 "name": "Irrigation Planner Agent",
                 "description": "Plans irrigation schedules based on weather and crop needs",
                 "category": "crop_planning",
-                "tools": ["weather", "irrigation", "crop"]
+                "tools": ["weather", "irrigation", "crop", "evapotranspiration_model", "iot_soil_moisture", "weather_api"]
             },
             "pest_disease_diagnostic": {
                 "name": "Pest & Disease Diagnostic Agent",
                 "description": "Diagnoses pest and disease issues and provides treatment plans",
                 "category": "crop_planning",
-                "tools": ["pest_disease", "crop"]
+                "tools": ["pest_disease", "crop", "image_recognition", "voice_to_text", "disease_prediction"]
             },
             "weather_watcher": {
                 "name": "Weather Watcher Agent",
                 "description": "Monitors weather conditions and provides forecasts",
                 "category": "crop_planning",
-                "tools": ["weather", "crop"]
+                "tools": ["weather", "crop", "weather_monitoring", "alert_system"]
             },
             "growth_stage_monitor": {
                 "name": "Growth Stage Monitor Agent",
                 "description": "Tracks crop growth stages and provides care recommendations",
                 "category": "crop_planning",
-                "tools": ["crop", "pest_disease"]
+                "tools": ["crop", "satellite_image_processing", "drone_image_processing", "growth_stage_prediction"]
             }
         })
         
@@ -121,19 +159,19 @@ class SuperAgent:
                 "name": "Task Scheduler Agent",
                 "description": "Schedules farm tasks and operations efficiently",
                 "category": "farm_operations",
-                "tools": []
+                "tools": ["task_prioritization", "real_time_tracking", "weather_api"]
             },
             "machinery_equipment": {
                 "name": "Machinery & Equipment Agent",
                 "description": "Manages machinery and equipment recommendations",
                 "category": "farm_operations",
-                "tools": []
+                "tools": ["maintenance_tracker", "predictive_maintenance"]
             },
             "farm_layout_mapping": {
                 "name": "Farm Layout Mapping Agent",
                 "description": "Helps design and optimize farm layout",
                 "category": "farm_operations",
-                "tools": []
+                "tools": ["field_mapping"]
             }
         })
         
@@ -143,19 +181,19 @@ class SuperAgent:
                 "name": "Yield Predictor Agent",
                 "description": "Predicts crop yields based on various factors",
                 "category": "analytics",
-                "tools": ["weather", "market", "crop", "soil"]
+                "tools": ["yield_model", "weather", "crop", "soil"]
             },
             "profit_optimization": {
                 "name": "Profit Optimization Agent",
                 "description": "Optimizes farm profitability through various strategies",
                 "category": "analytics",
-                "tools": ["market", "crop"]
+                "tools": ["profit_optimization", "market", "crop"]
             },
             "carbon_sustainability": {
                 "name": "Carbon Sustainability Agent",
                 "description": "Helps with carbon footprint and sustainability practices",
                 "category": "analytics",
-                "tools": []
+                "tools": ["carbon_sustainability"]
             }
         })
         
@@ -165,25 +203,25 @@ class SuperAgent:
                 "name": "Market Intelligence Agent",
                 "description": "Provides market insights and price trends",
                 "category": "supply_chain",
-                "tools": ["market", "crop"]
+                "tools": ["market", "crop", "market_intelligence"]
             },
             "logistics_storage": {
                 "name": "Logistics & Storage Agent",
                 "description": "Manages logistics and storage recommendations",
                 "category": "supply_chain",
-                "tools": []
+                "tools": ["logistics", "market", "weather"]
             },
             "input_procurement": {
                 "name": "Input Procurement Agent",
                 "description": "Helps with procurement of farm inputs",
                 "category": "supply_chain",
-                "tools": ["market"]
+                "tools": ["procurement", "market"]
             },
             "crop_insurance_risk": {
                 "name": "Crop Insurance & Risk Agent",
                 "description": "Provides risk assessment and insurance recommendations",
                 "category": "supply_chain",
-                "tools": []
+                "tools": ["insurance_risk", "weather", "market"]
             }
         })
         
@@ -193,19 +231,19 @@ class SuperAgent:
                 "name": "Farmer Coach Agent",
                 "description": "Provides coaching and educational support to farmers",
                 "category": "support",
-                "tools": []
+                "tools": ["farmer_coach"]
             },
             "compliance_certification": {
                 "name": "Compliance & Certification Agent",
                 "description": "Helps with regulatory compliance and certifications",
                 "category": "support",
-                "tools": []
+                "tools": ["compliance_cert"]
             },
             "community_engagement": {
                 "name": "Community Engagement Agent",
                 "description": "Facilitates community engagement and knowledge sharing",
                 "category": "support",
-                "tools": []
+                "tools": ["community"]
             }
         })
         
@@ -534,36 +572,56 @@ Only include agents that are directly relevant to answering the query. If the qu
         # Prepare agent responses for Gemini
         responses_text = self._format_agent_responses_for_synthesis(agent_responses)
         
+        # SOP concise JSON schema
+        sop_schema = {
+            "answer": "string (one or two sentences, concise)",
+            "recommendations": ["up to 3 bullet points"],
+            "warnings": ["0-2 short items"],
+            "next_steps": ["1-3 concrete actions"],
+            "meta": {"agents_used": "list", "confidence": "0.0-1.0"}
+        }
+
         prompt = f"""
-You are FarmXpert, an AI agricultural expert system. You have received responses from multiple specialized agents to answer a farmer's query.
+You are FarmXpert SuperAgent. Synthesize a minimal, on-point JSON.
 
 Original Query: "{query}"
 
-Agent Responses:
+Agent Responses (JSON blobs):
 {responses_text}
 
-Your task is to synthesize these responses into a comprehensive, coherent, and actionable answer for the farmer. 
+Output STRICTLY a single JSON object following this SOP schema with short values:
+{sop_schema}
 
-Guidelines:
-1. Provide a clear, direct answer to the farmer's question
-2. Integrate insights from all relevant agents
-3. Present information in a logical, easy-to-follow structure
-4. Include specific recommendations and actionable steps
-5. Highlight any important warnings or considerations
-6. Use language that is accessible to farmers of all experience levels
-7. If there are conflicting recommendations, explain the trade-offs
-8. Keep the response practical and focused on what the farmer can actually do
-
-Format your response as a natural conversation with the farmer, not as a technical report.
+Rules:
+- Be concise and specific. No prose outside JSON. No markdown.
+- Limit lists to the specified counts.
+- Use meta.agents_used as the list of agent keys actually used; meta.confidence as a single number (0.0-1.0).
 """
         
         try:
-            response = await gemini_service.generate_response(prompt, {"task": "response_synthesis"})
-            return response
+            response = await gemini_service.generate_response(prompt, {"task": "response_synthesis", "format": "json", "concise": True})
+            return gemini_service._parse_json_response(response)
         except Exception as e:
             self.logger.error(f"Error synthesizing response: {e}")
-            # Fallback to a simple concatenation of successful responses
-            return self._fallback_response_synthesis(agent_responses)
+            # Fallback: minimal JSON from successful agent responses
+            fallback = {
+                "answer": "Partial result assembled.",
+                "recommendations": [],
+                "warnings": [],
+                "next_steps": [],
+                "meta": {"agents_used": [r.agent_name for r in agent_responses if r.success], "confidence": 0.5}
+            }
+            for r in agent_responses:
+                if r.success and isinstance(r.data, dict):
+                    recs = r.data.get("recommendations")
+                    if isinstance(recs, list):
+                        fallback["recommendations"].extend([str(x) for x in recs])
+                    warns = r.data.get("warnings")
+                    if isinstance(warns, list):
+                        fallback["warnings"].extend([str(x) for x in warns])
+            fallback["recommendations"] = fallback["recommendations"][:3]
+            fallback["warnings"] = fallback["warnings"][:2]
+            return fallback
     
     def _format_agent_responses_for_synthesis(self, agent_responses: List[AgentResponse]) -> str:
         """Format agent responses for synthesis prompt"""
