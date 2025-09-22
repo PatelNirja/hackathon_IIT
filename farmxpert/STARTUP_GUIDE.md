@@ -80,7 +80,7 @@ curl http://localhost:8000/health/live
 curl http://localhost:8000/agents
 
 # Test orchestration
-curl -X POST http://localhost:8000/orchestrate -H "Content-Type: application/json" -d '{"query": "What should I grow this season?", "context": {"season": "rabi", "location": "Punjab"}}'
+curl -X POST http://localhost:8000/orchestrate -H "Content-Type: application/json" -d '{"query": "What should I grow this season?", "context": {"season": "rabi", "location": "ahmedabad"}}'
 ```
 
 ### Test Frontend

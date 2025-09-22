@@ -39,9 +39,10 @@ class GeminiService:
             
             # Generate response
             safety_settings = None
+            # Prefer concise JSON responses; cap tokens
             generation_config = {
-                "temperature": settings.gemini_temperature,
-                "max_output_tokens": settings.gemini_max_output_tokens,
+                "temperature": min(0.4, settings.gemini_temperature or 0.4),
+                "max_output_tokens": min(512, settings.gemini_max_output_tokens or 512),
             }
             response = await asyncio.wait_for(
                 asyncio.to_thread(
@@ -53,7 +54,8 @@ class GeminiService:
                 timeout=settings.gemini_request_timeout
             )
             
-            return response.text
+            # Ensure trimmed minimal text
+            return (response.text or "").strip()
         except Exception as e:
             self.logger.error(f"Error generating response: {e}")
             return f"Error generating response: {str(e)}"

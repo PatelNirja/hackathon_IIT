@@ -35,7 +35,7 @@ def init_database():
         print("Creating sample farm...")
         farm_data = {
             "name": "Green Valley Farm",
-            "location": "Punjab, India",
+            "location": "ahmedabad, India",
             "size_acres": 25.0,
             "farmer_name": "Rajinder Singh",
             "farmer_phone": "+91-98765-43210",

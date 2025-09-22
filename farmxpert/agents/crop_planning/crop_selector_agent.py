@@ -4,7 +4,7 @@ from datetime import datetime
 import json
 
 from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
-from services.tools import SoilTool, WeatherTool, MarketTool, CropTool
+from services.tools import SoilTool, WeatherTool, MarketTool, CropTool, WebScrapingTool, ClimatePredictionTool, MarketAnalysisTool
 from services.gemini_service import gemini_service
 
 
@@ -97,7 +97,7 @@ Always provide practical, actionable recommendations with clear reasoning."""
                 except Exception as e:
                     self.logger.warning(f"Failed to get weather data: {e}")
             
-            # Get market information using dynamic tool
+            # Get market information using dynamic tools
             if "market" in tools:
                 try:
                     # Extract crop from query for market analysis
@@ -108,6 +108,34 @@ Always provide practical, actionable recommendations with clear reasoning."""
                         market_data = await tools["market"].get_current_prices("wheat", location)  # Default crop
                 except Exception as e:
                     self.logger.warning(f"Failed to get market data: {e}")
+            
+            # Get web scraping data for market trends
+            web_scraping_data = {}
+            if "web_scraping" in tools:
+                try:
+                    crop_mentioned = self._extract_crop_from_query(query)
+                    if crop_mentioned:
+                        web_scraping_data = await tools["web_scraping"].scrape_market_data(crop_mentioned, location)
+                except Exception as e:
+                    self.logger.warning(f"Failed to get web scraping data: {e}")
+            
+            # Get climate prediction data
+            climate_data = {}
+            if "climate_prediction" in tools:
+                try:
+                    climate_data = await tools["climate_prediction"].predict_climate_conditions(location, season, days=30)
+                except Exception as e:
+                    self.logger.warning(f"Failed to get climate prediction: {e}")
+            
+            # Get market analysis data
+            market_analysis_data = {}
+            if "market_analysis" in tools:
+                try:
+                    crop_mentioned = self._extract_crop_from_query(query)
+                    if crop_mentioned:
+                        market_analysis_data = await tools["market_analysis"].analyze_historical_prices(crop_mentioned, location)
+                except Exception as e:
+                    self.logger.warning(f"Failed to get market analysis: {e}")
             
             # Get soil analysis using dynamic tool
             if "soil" in tools and soil_data:
@@ -141,6 +169,9 @@ Analysis Results:
 - Soil: {soil_analysis.get('soil_type', 'Unknown')} - pH: {soil_analysis.get('ph_level', 'Unknown')}
 - Weather: {weather_data.get('temperature', 'Unknown')}°C, {weather_data.get('humidity', 'Unknown')}% humidity
 - Market: {market_data.get('current_prices', {})}
+- Web Scraping Data: {web_scraping_data.get('current_prices', {})}
+- Climate Prediction: {climate_data.get('temperature_predictions', {})}
+- Market Analysis: {market_analysis_data.get('price_trends', {})}
 
 Provide 3 crop recommendations with brief reasoning and planting timing.
 """
@@ -155,6 +186,9 @@ Provide 3 crop recommendations with brief reasoning and planting timing.
                     "soil_analysis": soil_analysis,
                     "weather_data": weather_data,
                     "market_data": market_data,
+                    "web_scraping_data": web_scraping_data,
+                    "climate_data": climate_data,
+                    "market_analysis_data": market_analysis_data,
                     "crop_recommendations": crop_recommendations,
                     "location": location,
                     "season": season

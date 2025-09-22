@@ -48,7 +48,7 @@ Always consider the farmer's location, soil conditions, available resources, and
         """Get example conversations for crop selection"""
         return [
             {
-                "input": "I have 5 hectares in Punjab, soil pH 7.2, planning for Rabi season. What should I plant?",
+                "input": "I have 5 hectares in ahmedabad, soil pH 7.2, planning for Rabi season. What should I plant?",
                 "output": "Based on your conditions, I recommend: 1) Wheat (optimal for Rabi, good market demand), 2) Mustard (oilseed, good rotation crop), 3) Chickpea (pulse, soil improvement). Consider soil testing for NPK levels."
             },
             {

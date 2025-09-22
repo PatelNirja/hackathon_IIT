@@ -31,7 +31,8 @@ class QueryRequest(BaseModel):
 class QueryResponse(BaseModel):
     """Response model for user queries"""
     success: bool
-    response: str
+    response: Any  # Backward-compatible: UI renders string; we provide a concise answer
+    sop: Optional[Dict[str, Any]] = None  # Full SOP JSON payload
     session_id: str
     agent_responses: List[Dict[str, Any]]
     recommendations: List[str]
@@ -204,9 +205,17 @@ async def process_user_query(request: QueryRequest):
                 "execution_time": agent_response.execution_time
             })
         
+        # Prepare concise string answer for UI and attach SOP JSON
+        sop_json: Dict[str, Any] = result.response if isinstance(result.response, dict) else {}
+        answer_text: str = sop_json.get("answer") if isinstance(sop_json, dict) else None
+        if not answer_text:
+            # Fallback to a short string
+            answer_text = "Response ready." if result.success else "Sorry, something went wrong."
+
         return QueryResponse(
             success=result.success,
-            response=result.response,
+            response=answer_text,
+            sop=sop_json or None,
             session_id=session_id,
             agent_responses=formatted_agent_responses,
             recommendations=recommendations,

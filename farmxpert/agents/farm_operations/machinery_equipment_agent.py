@@ -2,42 +2,100 @@ from __future__ import annotations
 from typing import Dict, Any, List
 from datetime import datetime, timedelta
 
-from core.base_agent.base_agent import BaseAgent
+from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
+from services.tools import MaintenanceTrackerTool, PredictiveMaintenanceTool
+from services.gemini_service import gemini_service
 
 
-class MachineryEquipmentAgent(BaseAgent):
+class MachineryEquipmentAgent(EnhancedBaseAgent):
     name = "machinery_equipment_agent"
     description = "Advises on the use and scheduling of farm tools (tractors, sprayers), including maintenance tips"
 
     async def handle(self, inputs: Dict[str, Any]) -> Dict[str, Any]:
-        """Provide machinery and equipment recommendations"""
-        farm_size = inputs.get("farm_size", 0)  # in acres
-        available_equipment = inputs.get("available_equipment", [])
-        current_tasks = inputs.get("current_tasks", [])
-        budget = inputs.get("budget", 0)
-        
-        # Analyze equipment needs
-        equipment_recommendations = self._analyze_equipment_needs(farm_size, available_equipment, current_tasks)
-        
-        # Generate maintenance schedule
-        maintenance_schedule = self._generate_maintenance_schedule(available_equipment)
-        
-        # Optimize equipment usage
-        usage_optimization = self._optimize_equipment_usage(available_equipment, current_tasks)
-        
-        # Budget recommendations
-        budget_recommendations = self._analyze_budget_needs(equipment_recommendations, budget)
-        
-        return {
-            "agent": self.name,
-            "farm_size_acres": farm_size,
-            "available_equipment": available_equipment,
-            "equipment_recommendations": equipment_recommendations,
-            "maintenance_schedule": maintenance_schedule,
-            "usage_optimization": usage_optimization,
-            "budget_analysis": budget_recommendations,
-            "total_equipment_value": self._calculate_equipment_value(available_equipment)
-        }
+        """Provide machinery recommendations using dynamic tools and predictive maintenance"""
+        try:
+            tools = inputs.get("tools", {})
+            context = inputs.get("context", {})
+            query = inputs.get("query", "")
+
+            farm_size = context.get("farm_size", inputs.get("farm_size", 0))
+            available_equipment = context.get("available_equipment", inputs.get("available_equipment", []))
+            current_tasks = context.get("current_tasks", inputs.get("current_tasks", []))
+            budget = context.get("budget", inputs.get("budget", 0))
+            usage_stats = context.get("usage_stats", {})
+            telemetry = context.get("telemetry", {})
+            equipment_meta = context.get("equipment_meta", [])
+
+            # Traditional analysis
+            recommendations = self._analyze_equipment_needs(farm_size, available_equipment, current_tasks)
+            maintenance_schedule = self._generate_maintenance_schedule(available_equipment)
+            usage_optimization = self._optimize_equipment_usage(available_equipment, current_tasks)
+            budget_recommendations = self._analyze_budget_needs(recommendations, budget)
+
+            # Tool-driven enhancements
+            maintenance_plan = {}
+            service_tracking = {}
+            failure_predictions = {}
+            uptime_optimization = {}
+
+            if "maintenance_tracker" in tools:
+                try:
+                    maintenance_plan = await tools["maintenance_tracker"].build_maintenance_plan(
+                        [{"name": e} for e in available_equipment], usage_stats
+                    )
+                except Exception as e:
+                    self.logger.warning(f"Failed to build maintenance plan: {e}")
+
+            if "predictive_maintenance" in tools:
+                try:
+                    failure_predictions = await tools["predictive_maintenance"].predict_failures(
+                        telemetry, equipment_meta
+                    )
+                except Exception as e:
+                    self.logger.warning(f"Failed to predict failures: {e}")
+
+            if "predictive_maintenance" in tools and maintenance_plan:
+                try:
+                    uptime_optimization = await tools["predictive_maintenance"].optimize_uptime(
+                        maintenance_plan, context.get("spare_inventory", {})
+                    )
+                except Exception as e:
+                    self.logger.warning(f"Failed to optimize uptime: {e}")
+
+            prompt = f"""
+You are a machinery and equipment advisor for farms. Based on the following data, provide equipment recommendations, maintenance plan highlights, and risk mitigation steps.
+
+Query: "{query}"
+Farm Size: {farm_size} acres
+Equipment: {available_equipment}
+Tasks: {current_tasks}
+Budget: {budget}
+Maintenance Plan: {json.dumps(maintenance_plan.get('maintenance_schedule', {}), indent=2)}
+Predicted Failures: {json.dumps(failure_predictions.get('high_risk_components', {}), indent=2)}
+Uptime Optimization: {json.dumps(uptime_optimization.get('optimized_plan', {}), indent=2)}
+
+Provide: equipment_plan, maintenance_highlights, risk_mitigation, spare_parts_recs, cost_summary, next_actions
+"""
+            response = await gemini_service.generate_response(prompt, {"agent": self.name, "task": "machinery_advice"})
+
+            return {
+                "agent": self.name,
+                "success": True,
+                "response": response,
+                "data": {
+                    "recommendations": recommendations,
+                    "maintenance_schedule": maintenance_schedule,
+                    "usage_optimization": usage_optimization,
+                    "budget_analysis": budget_recommendations,
+                    "maintenance_plan": maintenance_plan,
+                    "failure_predictions": failure_predictions,
+                    "uptime_optimization": uptime_optimization
+                },
+                "metadata": {"model": "gemini", "tools_used": list(tools.keys())}
+            }
+        except Exception as e:
+            self.logger.error(f"Error in machinery equipment agent: {e}")
+            return {"success": False, "error": str(e)}
     
     def _analyze_equipment_needs(self, farm_size: float, available: List[str], tasks: List[str]) -> Dict[str, Any]:
         """Analyze what equipment is needed based on farm size and tasks"""

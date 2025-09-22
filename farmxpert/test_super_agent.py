@@ -20,9 +20,9 @@ async def test_super_agent():
     # Test queries
     test_queries = [
         {
-            "query": "What crops should I plant in my 5-acre farm in Punjab during the kharif season?",
+            "query": "What crops should I plant in my 5-acre farm in ahmedabad during the kharif season?",
             "context": {
-                "farm_location": "Punjab",
+                "farm_location": "ahmedabad",
                 "farm_size": "5 acres",
                 "soil_data": {
                     "ph": 7.2,

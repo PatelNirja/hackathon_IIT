@@ -148,7 +148,7 @@ class CropInsuranceRiskAgent(BaseAgent):
     def _assess_location_risks(self, location: str) -> Dict[str, Any]:
         """Assess location-specific risks"""
         location_risks = {
-            "punjab": {
+            "ahmedabad": {
                 "drought_risk": "low",
                 "flood_risk": "medium",
                 "pest_risk": "medium",

@@ -1,69 +1,107 @@
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from datetime import datetime, timedelta
-from core.base_agent.base_agent import BaseAgent
+from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
+from services.tools import TaskPrioritizationTool, RealTimeTrackingTool, WeatherAPITool
 from services.gemini_service import gemini_service
-from repositories.farm_repository import FarmRepository
-from sqlalchemy.orm import Session
 
-class TaskSchedulerAgent(BaseAgent):
-    def __init__(self):
-        super().__init__(
-            name="Task Scheduler Agent",
-            description="Creates and manages farm task schedules based on crops, weather, and farm operations"
-        )
-    
-    async def handle(self, query: str, context: Dict[str, Any] = None, db: Session = None) -> Dict[str, Any]:
-        """Handle task scheduling requests"""
+
+class TaskSchedulerAgent(EnhancedBaseAgent):
+    name = "task_scheduler"
+    description = "Schedules and prioritizes farm tasks using optimization and real-time tracking"
+
+    def _get_system_prompt(self) -> str:
+        return """You are a Task Scheduler Agent specializing in farm task prioritization and scheduling.
+
+Your expertise includes:
+- AI-driven task prioritization under constraints
+- Weather-aware scheduling
+- Resource allocation (labor, machinery)
+- Real-time task tracking integration
+- Risk assessment and mitigation
+
+Provide clear, actionable schedules and priorities with reasoning."""
+
+    def _get_examples(self) -> List[Dict[str, str]]:
+        return [
+            {
+                "input": "Prioritize my tasks for this week",
+                "output": "I’ve prioritized irrigation and weeding first due to hot weather. Planting is scheduled for Thursday morning when temperatures are lower."
+            }
+        ]
+
+    async def handle(self, inputs: Dict[str, Any]) -> Dict[str, Any]:
         try:
-            if not db:
-                return {"error": "Database session required"}
-            
-            farm_repo = FarmRepository(db)
-            farm_id = context.get('farm_id') if context else None
-            
-            if not farm_id:
-                return {"error": "Farm ID required for task scheduling"}
-            
-            # Get farm data
-            farm = farm_repo.get_farm(farm_id)
-            active_crops = farm_repo.get_active_crops(farm_id)
-            current_tasks = farm_repo.get_farm_tasks(farm_id, status="pending")
-            
-            # Use Gemini to optimize operations
-            farm_data = {
-                'size': farm.size_acres if farm else 0,
-                'crops': [crop.crop_type for crop in active_crops],
-                'current_tasks': len(current_tasks)
-            }
-            
-            optimization_result = await gemini_service.optimize_farm_operations(farm_data)
-            
-            # Generate basic task schedule
-            task_schedule = self._generate_basic_schedule(farm_id, active_crops)
-            
-            # Create tasks in database
-            created_tasks = []
-            for task_data in task_schedule[:10]:  # Limit to 10 tasks
+            tools = inputs.get("tools", {})
+            context = inputs.get("context", {})
+            query = inputs.get("query", "")
+
+            tasks = context.get("tasks", [])
+            resources = context.get("resources", {})
+            constraints = context.get("constraints", {})
+            board_info = context.get("board_info", {})
+            location = context.get("farm_location", inputs.get("location", "unknown"))
+
+            weather_data = {}
+            prioritization = {}
+            optimization = {}
+            tracking_sync = {}
+
+            if "weather_api" in tools:
                 try:
-                    task = farm_repo.create_task(task_data)
-                    created_tasks.append({
-                        'id': task.id,
-                        'title': task.title,
-                        'scheduled_date': task.scheduled_date.isoformat() if task.scheduled_date else None
-                    })
+                    weather_data = await tools["weather_api"].get_irrigation_weather_forecast(location, days=7)
                 except Exception as e:
-                    self.logger.error(f"Failed to create task: {e}")
-            
+                    self.logger.warning(f"Failed to get weather for scheduling: {e}")
+
+            if "task_prioritization" in tools:
+                try:
+                    prioritization = await tools["task_prioritization"].prioritize_tasks(tasks, resources, constraints, weather_data)
+                except Exception as e:
+                    self.logger.warning(f"Failed to prioritize tasks: {e}")
+
+            if "task_prioritization" in tools and isinstance(prioritization, dict) and prioritization.get("ordered_tasks"):
+                try:
+                    optimization = await tools["task_prioritization"].optimize_sequence(prioritization["ordered_tasks"], objective=constraints.get("objective", "minimize_lateness"))
+                except Exception as e:
+                    self.logger.warning(f"Failed to optimize sequence: {e}")
+
+            if "real_time_tracking" in tools and tasks:
+                try:
+                    tracking_sync = await tools["real_time_tracking"].sync_tasks(board_info, tasks)
+                except Exception as e:
+                    self.logger.warning(f"Failed to sync tasks: {e}")
+
+            prompt = f"""
+You are a farm operations scheduler. Based on the data below, produce a clear, prioritized weekly schedule with timing windows, resource allocations, and risks.
+
+Query: "{query}"
+Location: {location}
+Tasks: {json.dumps(tasks, indent=2)}
+Resources: {json.dumps(resources, indent=2)}
+Constraints: {json.dumps(constraints, indent=2)}
+Weather: {json.dumps(weather_data.get('daily_temperature', {}), indent=2)}
+Prioritization: {json.dumps(prioritization.get('ordered_tasks', {}), indent=2)}
+Optimization: {json.dumps(optimization.get('final_order', {}), indent=2)}
+Tracking Sync: {json.dumps(tracking_sync.get('operation_status', {}), indent=2)}
+
+Provide: schedule_table, priorities_summary, resource_plan, dependencies, risk_notes, next_actions
+"""
+            response = await gemini_service.generate_response(prompt, {"agent": self.name, "task": "task_scheduling"})
+
             return {
-                "agent_name": self.name,
-                "optimization_result": optimization_result,
-                "tasks_created": len(created_tasks),
-                "schedule": created_tasks
+                "agent": self.name,
+                "success": True,
+                "response": response,
+                "data": {
+                    "weather_data": weather_data,
+                    "prioritization": prioritization,
+                    "optimization": optimization,
+                    "tracking_sync": tracking_sync
+                },
+                "metadata": {"model": "gemini", "tools_used": list(tools.keys())}
             }
-            
         except Exception as e:
-            self.logger.error(f"Error in task scheduling: {e}")
-            return {"error": f"Failed to schedule tasks: {str(e)}"}
+            self.logger.error(f"Error in task scheduler agent: {e}")
+            return {"success": False, "error": str(e)}
     
     def _generate_basic_schedule(self, farm_id: int, active_crops: List) -> List[Dict[str, Any]]:
         """Generate basic task schedule"""
