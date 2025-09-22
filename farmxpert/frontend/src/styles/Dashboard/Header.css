@@ -1,0 +1,489 @@
+/* ===== HEADER COMPONENT STYLES ===== */
+
+.dashboard-header {
+    position: fixed;
+    top: 0;
+    left: 15.625%; /* Account for sidebar width */
+    right: 0;
+    height: 80px;
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border-light);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--card-shadow);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    transition: all 0.3s ease;
+    /* animation: slide-down-header 0.6s ease-out; */
+  }
+  
+  @keyframes slide-down-header {
+    0% {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  
+  /* Farm Info Section */
+  .farm-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    animation: fade-in-left-header 0.8s ease-out 0.2s both;
+  }
+  
+  @keyframes fade-in-left-header {
+    0% {
+      transform: translateX(-30px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  
+  .farm-info h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+    line-height: 1.2;
+    background: linear-gradient(45deg, var(--brand-primary), var(--brand-accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .farm-location {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  /* Header Right Section */
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    animation: fade-in-right-header 0.8s ease-out 0.4s both;
+  }
+  
+  @keyframes fade-in-right-header {
+    0% {
+      transform: translateX(30px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  
+  /* Weather Widget */
+  .weather-widget {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--accent-bg);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    animation: pulse-header 2s ease-in-out infinite;
+  }
+  
+  @keyframes pulse-header {
+    0%, 100% {
+      transform: scale(1);
+      box-shadow: 0 4px 8px var(--shadow-light);
+    }
+    50% {
+      transform: scale(1.02);
+      box-shadow: 0 6px 12px var(--shadow-medium);
+    }
+  }
+  
+  .weather-widget:hover {
+    background: var(--brand-light);
+    border-color: var(--brand-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px var(--shadow-medium);
+  }
+  
+  .weather-icon {
+    font-size: 1.5rem;
+    animation: rotate-header 10s linear infinite;
+  }
+  
+  @keyframes rotate-header {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+  
+  .weather-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+  
+  .temperature {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1;
+  }
+  
+  .condition {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    line-height: 1;
+  }
+  
+  /* User Profile Container */
+  .user-profile-container {
+    position: relative;
+    animation: bounce-in-header 0.8s ease-out 0.6s both;
+  }
+  
+  @keyframes bounce-in-header {
+    0% {
+      transform: scale(0.3);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1.05);
+    }
+    70% {
+      transform: scale(0.9);
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  
+  .user-profile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--secondary-bg);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .user-profile::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: left 0.5s ease;
+  }
+  
+  .user-profile:hover::before {
+    left: 100%;
+  }
+  
+  .user-profile:hover {
+    background: var(--accent-bg);
+    border-color: var(--brand-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px var(--shadow-medium);
+  }
+  
+  .user-avatar {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 8px var(--shadow-light);
+    transition: all 0.3s ease;
+    animation: glow-header 3s ease-in-out infinite alternate;
+  }
+  
+  @keyframes glow-header {
+    0% {
+      box-shadow: 0 4px 8px var(--shadow-light);
+    }
+    100% {
+      box-shadow: 0 4px 8px var(--shadow-light), 0 0 20px rgba(76, 175, 80, 0.3);
+    }
+  }
+  
+  .user-initials {
+    color: var(--text-inverse);
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  
+  .user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+  
+  .user-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1;
+  }
+  
+  .user-role {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    line-height: 1;
+  }
+  
+  .profile-menu-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .profile-menu-btn:hover {
+    background: var(--tertiary-bg);
+    color: var(--brand-primary);
+    transform: rotate(180deg);
+  }
+  
+  /* Profile Dropdown */
+  .profile-dropdown {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    min-width: 280px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    box-shadow: 0 20px 40px var(--shadow-dark);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 1001;
+    overflow: hidden;
+    animation: dropdown-slide-header 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+  
+  @keyframes dropdown-slide-header {
+    0% {
+      transform: translateY(-20px) scale(0.95);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+  
+  .profile-dropdown-header {
+    padding: 1.5rem;
+    background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
+    color: var(--text-inverse);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  
+  .profile-dropdown-avatar {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  
+  .user-initials-large {
+    color: var(--text-inverse);
+    font-weight: 600;
+    font-size: 1.25rem;
+  }
+  
+  .profile-dropdown-info {
+    flex: 1;
+  }
+  
+  .profile-dropdown-name {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  
+  .profile-dropdown-email {
+    font-size: 0.875rem;
+    opacity: 0.9;
+  }
+  
+  .profile-dropdown-divider {
+    height: 1px;
+    background: var(--border-light);
+    margin: 0;
+  }
+  
+  .profile-dropdown-menu {
+    padding: 0.75rem;
+  }
+  
+  .profile-menu-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .profile-menu-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, var(--accent-bg), transparent);
+    transition: left 0.3s ease;
+  }
+  
+  .profile-menu-item:hover::before {
+    left: 100%;
+  }
+  
+  .profile-menu-item:hover {
+    background: var(--accent-bg);
+    color: var(--brand-primary);
+    transform: translateX(4px);
+  }
+  
+  .profile-menu-item svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+  }
+  
+  .profile-menu-item:hover svg {
+    transform: scale(1.1);
+  }
+  
+  .logout-btn {
+    margin-top: 0.5rem;
+    color: var(--error) !important;
+  }
+  
+  .logout-btn:hover {
+    background: var(--error-bg) !important;
+    color: var(--error) !important;
+  }
+  
+  /* Responsive Design */
+  @media (max-width: 1200px) {
+    .dashboard-header {
+      left: 60px; /* Collapsed sidebar width */
+      padding: 0 1.5rem;
+    }
+    
+    .weather-widget {
+      display: none;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .dashboard-header {
+      left: 0;
+      padding: 0 1rem;
+      height: 70px;
+    }
+    
+    .farm-info h2 {
+      font-size: 1.25rem;
+    }
+    
+    .farm-location {
+      font-size: 0.75rem;
+    }
+    
+    .header-right {
+      gap: 1rem;
+    }
+    
+    .user-info {
+      display: none;
+    }
+    
+    .profile-dropdown {
+      min-width: 260px;
+      right: -1rem;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .dashboard-header {
+      padding: 0 0.75rem;
+      height: 60px;
+    }
+    
+    .farm-info h2 {
+      font-size: 1.125rem;
+    }
+    
+    .user-avatar {
+      width: 35px;
+      height: 35px;
+    }
+    
+    .user-initials {
+      font-size: 0.875rem;
+    }
+    
+    .profile-dropdown {
+      min-width: 240px;
+      right: -0.5rem;
+    }
+  }

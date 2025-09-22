@@ -4,13 +4,17 @@ Handles user queries through the SuperAgent system
 """
 
 from fastapi import APIRouter, HTTPException, Depends
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any, List
 import uuid
+import json
+import asyncio
 from datetime import datetime
 
 from core.super_agent import super_agent, SuperAgentResponse
 from core.utils.logger import get_logger
+from services.gemini_service import gemini_service
 
 router = APIRouter(prefix="/super-agent", tags=["Super Agent"])
 logger = get_logger("super_agent_api")
@@ -41,6 +45,96 @@ class AgentInfoResponse(BaseModel):
     agents: Dict[str, Dict[str, Any]]
     total_agents: int
     categories: List[str]
+
+
+@router.post("/query/stream")
+async def process_user_query_stream(request: QueryRequest):
+    """
+    Process a user query with streaming response
+    
+    This endpoint provides real-time streaming of AI responses,
+    similar to ChatGPT's typing effect. Returns Server-Sent Events (SSE).
+    """
+    try:
+        logger.info(f"Processing streaming query: {request.query[:100]}...")
+        
+        # Generate session ID if not provided
+        session_id = request.session_id or str(uuid.uuid4())
+        
+        # Prepare context
+        context = request.context or {}
+        if request.user_id:
+            context["user_id"] = request.user_id
+        context["session_id"] = session_id
+        
+        async def generate_stream():
+            try:
+                # Send initial metadata
+                yield f"data: {json.dumps({'type': 'start', 'session_id': session_id, 'timestamp': datetime.now().isoformat()})}\n\n"
+                
+                # Use Gemini service directly for faster streaming
+                full_prompt = f"""
+You are FarmXpert, an AI agricultural expert system.
+
+Farmer Context:
+{json.dumps(context, indent=2)}
+
+Farmer Question:
+{request.query}
+
+Provide your response in this exact format with proper line breaks and bullet points:
+
+Direct Answer:
+[Your clear answer here]
+
+Recommendations:
+- First recommendation
+- Second recommendation
+- Third recommendation
+
+Scientific Reasoning:
+[Explain why these recommendations work]
+
+Warnings / Considerations:
+- First warning
+- Second warning
+
+Additional Information:
+[Any extra helpful details]
+
+IMPORTANT: Use proper line breaks and bullet points (-) for lists. Each item should be on a new line.
+"""
+                
+                # Stream the response
+                async for chunk in gemini_service.generate_streaming_response(full_prompt, context):
+                    if chunk:
+                        yield f"data: {json.dumps({'type': 'chunk', 'content': chunk, 'timestamp': datetime.now().isoformat()})}\n\n"
+                        await asyncio.sleep(0.01)  # Small delay to prevent overwhelming
+                
+                # Send completion signal
+                yield f"data: {json.dumps({'type': 'complete', 'timestamp': datetime.now().isoformat()})}\n\n"
+                
+            except Exception as e:
+                logger.error(f"Error in streaming: {e}")
+                yield f"data: {json.dumps({'type': 'error', 'error': str(e), 'timestamp': datetime.now().isoformat()})}\n\n"
+        
+        return StreamingResponse(
+            generate_stream(),
+            media_type="text/plain",
+            headers={
+                "Cache-Control": "no-cache",
+                "Connection": "keep-alive",
+                "Access-Control-Allow-Origin": "*",
+                "Access-Control-Allow-Headers": "*",
+            }
+        )
+        
+    except Exception as e:
+        logger.error(f"Error processing streaming query: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to process streaming query: {str(e)}"
+        )
 
 
 @router.post("/query", response_model=QueryResponse)

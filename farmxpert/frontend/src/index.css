@@ -1,3 +1,155 @@
+/* ===== ROOT THEME VARIABLES ===== */
+
+/* LIGHT THEME (Default) */
+:root {
+  /* Primary Colors */
+  --primary-bg: #fafafa;
+  --secondary-bg: #ffffff;
+  --tertiary-bg: #f5f5f5;
+  --accent-bg: #e8f5e8;
+  --for-background: #121212;
+
+  /* Text Colors */
+  --text-primary: #2c2c2c;
+  --text-secondary: #666666;
+  --text-muted: #999999;
+  --text-inverse: #ffffff;
+
+  /* Farm AI Brand Colors */
+  --brand-primary: #4caf50; /* Material Green */
+  --brand-secondary: #43a047; /* Material Green 600 */
+  --brand-accent: #2e7d32; /* Material Green 800 */
+  --brand-light: #81c784;
+  --brand-light-green: #b4ffb8;
+  --brand-dark-green: #5ac55f;
+   /* Material Green 300 */
+
+  /* Interactive Elements */
+  --btn-primary: var(--brand-primary);
+  --btn-primary-hover: var(--brand-secondary);
+  --btn-secondary: #e9ecef;
+  --btn-secondary-hover: #dee2e6;
+  --btn-success: var(--brand-secondary);
+  --btn-success-hover: var(--brand-accent);
+  --btn-danger: #dc3545;
+  --btn-danger-hover: #c82333;
+
+  /* Border Colors */
+  --border-light: #e9ecef;
+  --border-medium: #dee2e6;
+  --border-dark: #adb5bd;
+  --border-accent: var(--brand-light);
+
+  /* Shadow Colors */
+  --shadow-light: rgba(0, 0, 0, 0.1);
+  --shadow-medium: rgba(0, 0, 0, 0.15);
+  --shadow-dark: rgba(0, 0, 0, 0.25);
+
+  /* Transparent Colors */
+  --overlay-light: rgba(255, 255, 255, 0.9);
+  --overlay-medium: rgba(255, 255, 255, 0.8);
+  --overlay-dark: rgba(0, 0, 0, 0.5);
+  --glass-bg: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.2);
+
+  /* Status Colors */
+  --success: #28a745;
+  --success-bg: #d4edda;
+  --warning: #ffc107;
+  --warning-bg: #fff3cd;
+  --error: #dc3545;
+  --error-bg: #f8d7da;
+  --info: #17a2b8;
+  --info-bg: #d1ecf1;
+  --processing: #6c757d;
+
+  /* Input Colors */
+  --input-bg: #ffffff;
+  --input-border: var(--border-medium);
+  --input-focus: var(--brand-primary);
+  --input-placeholder: var(--text-muted);
+
+  /* Card Colors */
+  --card-bg: var(--secondary-bg);
+  --card-border: var(--border-light);
+  --card-shadow: var(--shadow-light);
+}
+
+/* DARK THEME */
+[data-theme="dark"] {
+  /* Primary Colors */
+  --primary-bg: #1a1a1a;
+  --secondary-bg: #2d2d2d;
+  --tertiary-bg: #404040;
+  --accent-bg: #1e2d1e;
+  --for-background: #efefef;
+
+  /* Text Colors */
+  --text-primary: #e0e0e0;
+  --text-secondary: #b0b0b0;
+  --text-muted: #808080;
+  --text-inverse: #1a1a1a;
+
+  /* Farm AI Brand Colors - Adjusted for dark theme */
+  --brand-primary: #66bb6a; /* Plant Green */
+  --brand-secondary: #81c784; /* Light Plant Green */
+  --brand-accent: #4caf50; /* Vibrant Green */
+  --brand-light: #a5d6a7;
+  --brand-light-green: #05600a;
+  --brand-dark-green: #2d642f;
+  /* Very Light Green */
+
+  /* Interactive Elements */
+  --btn-primary: var(--brand-primary);
+  --btn-primary-hover: #5cb85c;
+  --btn-secondary: #404040;
+  --btn-secondary-hover: #4d4d4d;
+  --btn-success: var(--brand-secondary);
+  --btn-success-hover: #72b676;
+  --btn-danger: #e74c3c;
+  --btn-danger-hover: #d63031;
+
+  /* Border Colors */
+  --border-light: #404040;
+  --border-medium: #555555;
+  --border-dark: #666666;
+  --border-accent: var(--brand-accent);
+
+  /* Shadow Colors */
+  --shadow-light: rgba(0, 0, 0, 0.3);
+  --shadow-medium: rgba(0, 0, 0, 0.5);
+  --shadow-dark: rgba(0, 0, 0, 0.7);
+
+  /* Transparent Colors */
+  --overlay-light: rgba(26, 26, 26, 0.9);
+  --overlay-medium: rgba(26, 26, 26, 0.8);
+  --overlay-dark: rgba(0, 0, 0, 0.8);
+  --glass-bg: rgba(45, 45, 45, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.1);
+
+  /* Status Colors - Adjusted for dark theme */
+  --success: #27ae60;
+  --success-bg: #1e3a26;
+  --warning: #f39c12;
+  --warning-bg: #3d3017;
+  --error: #e74c3c;
+  --error-bg: #3d1a1a;
+  --info: #3498db;
+  --info-bg: #1a2332;
+  --processing: #95a5a6;
+
+  /* Input Colors */
+  --input-bg: var(--secondary-bg);
+  --input-border: var(--border-medium);
+  --input-focus: var(--brand-primary);
+  --input-placeholder: var(--text-muted);
+
+  /* Card Colors */
+  --card-bg: var(--secondary-bg);
+  --card-border: var(--border-light);
+  --card-shadow: var(--shadow-medium);
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -5,18 +157,19 @@
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
+    "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #f8fafc;
-  color: #1e293b;
+  background-color: var(--primary-bg);
+  color: var(--text-primary);
   line-height: 1.6;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
     monospace;
 }
 
@@ -26,16 +179,16 @@ code {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: var(--primary-bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--border-medium);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--border-dark);
 }
 
 /* Utility classes */
@@ -94,11 +247,13 @@ code {
 }
 
 .shadow-lg {
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 
 .shadow-xl {
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
 /* Animation classes */
@@ -106,7 +261,7 @@ code {
   animation: fadeIn 0.5s ease-in-out;
 }
 
-@keyframes fadeIn {
+/* @keyframes fadeIn {
   from {
     opacity: 0;
     transform: translateY(20px);
@@ -115,20 +270,20 @@ code {
     opacity: 1;
     transform: translateY(0);
   }
-}
+} */
 
 .slide-in {
   animation: slideIn 0.3s ease-out;
 }
 
-@keyframes slideIn {
+/* @keyframes slideIn {
   from {
     transform: translateX(-100%);
   }
   to {
     transform: translateX(0);
   }
-}
+} */
 
 /* Responsive design */
 @media (max-width: 768px) {

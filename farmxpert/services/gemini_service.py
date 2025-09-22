@@ -1,13 +1,18 @@
 import google.generativeai as genai
 import asyncio
-from typing import Dict, Any, List
+import json
+import hashlib
+from typing import Dict, Any, List, AsyncGenerator, Optional
 from config.settings import settings
 from core.utils.logger import get_logger
+from services.redis_cache_service import redis_cache
 
 class GeminiService:
     def __init__(self):
         self.logger = get_logger("gemini_service")
         self.model = None
+        self._cache = {}  # Fallback in-memory cache
+        self._cache_ttl = 300  # 5 minutes TTL
         self._initialize_gemini()
     
     def _initialize_gemini(self):
@@ -24,7 +29,7 @@ class GeminiService:
             self.logger.error(f"Failed to initialize Gemini API: {e}")
     
     async def generate_response(self, prompt: str, context: Dict[str, Any] = None) -> str:
-        """Generate response using Gemini API"""
+        """Generate response using Gemini API (non-streaming for backward compatibility)"""
         if not self.model:
             return "Gemini API not available. Please check your API key configuration."
         
@@ -53,26 +58,169 @@ class GeminiService:
             self.logger.error(f"Error generating response: {e}")
             return f"Error generating response: {str(e)}"
     
-    def _build_prompt(self, prompt: str, context: Dict[str, Any] = None) -> str:
-        """Build a comprehensive prompt with context"""
+    async def generate_streaming_response(self, prompt: str, context: Dict[str, Any] = None) -> AsyncGenerator[str, None]:
+        """Generate streaming response using Gemini API with caching"""
+        if not self.model:
+            yield "Gemini API not available. Please check your API key configuration."
+            return
+        
+        # Check cache first
+        cache_key = self._get_cache_key(prompt, context)
+        cached_response = await self._get_cached_response(cache_key)
+        
+        if cached_response:
+            # Simulate streaming for cached responses
+            words = cached_response.split()
+            for i, word in enumerate(words):
+                if i > 0:
+                    yield " "
+                yield word
+                # Small delay to simulate streaming
+                await asyncio.sleep(0.02)
+            return
+        
+        try:
+            # Build the full prompt with context
+            full_prompt = self._build_prompt(prompt, context)
+            
+            # Optimized generation config for faster responses
+            generation_config = {
+                "temperature": settings.gemini_temperature,
+                "max_output_tokens": settings.gemini_max_output_tokens,
+                "top_p": settings.gemini_top_p,
+                "top_k": settings.gemini_top_k,
+            }
+            
+            safety_settings = None
+            full_response = ""
+            
+            # Generate streaming response
+            response_stream = await asyncio.wait_for(
+                asyncio.to_thread(
+                    self.model.generate_content,
+                    full_prompt,
+                    generation_config=generation_config,
+                    safety_settings=safety_settings,
+                    stream=True
+                ),
+                timeout=settings.gemini_request_timeout
+            )
+            
+            # Stream the response chunks
+            for chunk in response_stream:
+                if chunk.text:
+                    full_response += chunk.text
+                    yield chunk.text
+                    # Small delay to prevent overwhelming the frontend
+                    await asyncio.sleep(0.01)
+            
+            # Cache the complete response
+            if full_response:
+                await self._cache_response(cache_key, full_response)
+                    
+        except asyncio.TimeoutError:
+            self.logger.error("Gemini API request timed out")
+            yield "Request timed out. Please try again with a shorter question."
+        except Exception as e:
+            self.logger.error(f"Error generating streaming response: {e}")
+            yield f"Error generating response: {str(e)}"
+    
+    def _get_cache_key(self, prompt: str, context: Dict[str, Any] = None) -> str:
+        """Generate a cache key for the prompt and context"""
+        cache_data = {
+            "prompt": prompt,
+            "context": context or {},
+            "model": settings.gemini_model,
+            "temperature": settings.gemini_temperature,
+            "top_p": settings.gemini_top_p,
+            "top_k": settings.gemini_top_k
+        }
+        cache_string = json.dumps(cache_data, sort_keys=True)
+        return hashlib.md5(cache_string.encode()).hexdigest()
+    
+    async def _get_cached_response(self, cache_key: str) -> Optional[str]:
+        """Get cached response if available and not expired"""
+        # Try Redis first
+        if await redis_cache.is_available():
+            cached_response = await redis_cache.get(cache_key)
+            if cached_response:
+                self.logger.info(f"Redis cache hit for key: {cache_key[:8]}...")
+                return cached_response
+        
+        # Fallback to in-memory cache
+        import time
+        if cache_key in self._cache:
+            cached_data = self._cache[cache_key]
+            if time.time() - cached_data["timestamp"] < self._cache_ttl:
+                self.logger.info(f"In-memory cache hit for key: {cache_key[:8]}...")
+                return cached_data["response"]
+            else:
+                # Remove expired cache entry
+                del self._cache[cache_key]
+        return None
+    
+    async def _cache_response(self, cache_key: str, response: str):
+        """Cache the response"""
+        # Try Redis first
+        if await redis_cache.is_available():
+            success = await redis_cache.set(cache_key, response, self._cache_ttl)
+            if success:
+                self.logger.info(f"Redis cached response for key: {cache_key[:8]}...")
+                return
+        
+        # Fallback to in-memory cache
+        import time
+        self._cache[cache_key] = {
+            "response": response,
+            "timestamp": time.time()
+        }
+        self.logger.info(f"In-memory cached response for key: {cache_key[:8]}...")
+    
+    def _build_prompt(self, farmer_question: str, context: Dict[str, Any] = None) -> str:
+        """Build a comprehensive prompt with strict formatting rules for FarmXpert"""
+        
         base_prompt = f"""
-You are FarmXpert, an AI agricultural expert system. You provide accurate, practical advice to farmers based on scientific agricultural knowledge.
+You are FarmXpert, an AI agricultural expert system.
 
-Context: {context or {}}
+CRITICAL FORMATTING RULES:
+- Use proper line breaks between sections
+- Use bullet points (-) for lists
+- Each recommendation/item should be on a new line
+- Use section headers followed by a colon
+- Add blank lines between sections for readability
+- Keep text clean and well-structured
 
-Farmer's Question: {prompt}
+Farmer Context:
+{context or "No context provided"}
 
-Please provide:
-1. A clear, actionable answer
-2. Specific recommendations based on the context
-3. Scientific reasoning behind your advice
-4. Any relevant warnings or considerations
+Farmer Question:
+{farmer_question}
 
-Answer in a helpful, educational tone suitable for farmers of all experience levels.
+Provide your response in this EXACT format with proper line breaks:
+
+Direct Answer:
+[Your clear answer here]
+
+Recommendations:
+- First recommendation
+- Second recommendation
+- Third recommendation
+
+Scientific Reasoning:
+[Explain why these recommendations work]
+
+Warnings / Considerations:
+- First warning
+- Second warning
+
+Additional Information:
+[Any extra helpful details]
+
+IMPORTANT: Use proper line breaks and bullet points (-) for lists. Each item should be on a new line.
 """
         return base_prompt
     
-    async def analyze_soil_data(self, soil_data: Dict[str, Any]) -> Dict[str, Any]:
+    async def analyze_soil_data(self, soil_data: Dict[str, Any]) -> str:
         """Analyze soil data using Gemini"""
         prompt = f"""
 Analyze this soil data and provide recommendations:
@@ -82,17 +230,13 @@ Phosphorus (P): {soil_data.get('phosphorus', 'Unknown')} ppm
 Potassium (K): {soil_data.get('potassium', 'Unknown')} ppm
 Organic Matter: {soil_data.get('organic_matter', 'Unknown')}%
 
-Provide analysis in JSON format with:
-- soil_health_score (0-100)
-- recommendations (list of actions)
-- suitable_crops (list of crops)
-- fertilizer_needs (specific recommendations)
+Provide analysis in structured plain text format with soil health score, recommendations, suitable crops, and fertilizer needs.
 """
         
         response = await self.generate_response(prompt, {"data_type": "soil_analysis"})
-        return self._parse_json_response(response)
+        return response
     
-    async def recommend_crops(self, location: str, season: str, soil_data: Dict[str, Any]) -> Dict[str, Any]:
+    async def recommend_crops(self, location: str, season: str, soil_data: Dict[str, Any]) -> str:
         """Recommend crops using Gemini"""
         prompt = f"""
 Based on the following information, recommend the best crops to plant:
@@ -101,18 +245,13 @@ Location: {location}
 Season: {season}
 Soil Data: {soil_data}
 
-Provide recommendations in JSON format with:
-- recommended_crops (list with reasons)
-- crop_priorities (high/medium/low)
-- expected_yields
-- market_demand_analysis
-- risk_assessment
+Provide recommendations in structured plain text format with crop suggestions, priorities, expected yields, market analysis, and risk assessment.
 """
         
         response = await self.generate_response(prompt, {"data_type": "crop_recommendation"})
-        return self._parse_json_response(response)
+        return response
     
-    async def analyze_weather_impact(self, weather_data: Dict[str, Any], crops: List[str]) -> Dict[str, Any]:
+    async def analyze_weather_impact(self, weather_data: Dict[str, Any], crops: List[str]) -> str:
         """Analyze weather impact on crops"""
         prompt = f"""
 Analyze the impact of this weather data on the following crops:
@@ -120,17 +259,13 @@ Analyze the impact of this weather data on the following crops:
 Weather Data: {weather_data}
 Current Crops: {crops}
 
-Provide analysis in JSON format with:
-- weather_risks (list of risks)
-- recommended_actions (list of actions)
-- crop_vulnerability (which crops are most affected)
-- timing_recommendations (when to take actions)
+Provide analysis in structured plain text format with weather risks, recommended actions, crop vulnerability, and timing recommendations.
 """
         
         response = await self.generate_response(prompt, {"data_type": "weather_analysis"})
-        return self._parse_json_response(response)
+        return response
     
-    async def optimize_farm_operations(self, farm_data: Dict[str, Any]) -> Dict[str, Any]:
+    async def optimize_farm_operations(self, farm_data: Dict[str, Any]) -> str:
         """Optimize farm operations"""
         prompt = f"""
 Optimize farm operations based on this data:
@@ -141,18 +276,13 @@ Available Equipment: {farm_data.get('equipment', [])}
 Labor Availability: {farm_data.get('labor', 'Unknown')}
 Budget: {farm_data.get('budget', 'Unknown')}
 
-Provide optimization in JSON format with:
-- task_schedule (daily/weekly tasks)
-- resource_allocation (how to use resources efficiently)
-- cost_optimization (ways to reduce costs)
-- yield_improvement (ways to increase yields)
-- risk_mitigation (ways to reduce risks)
+Provide optimization in structured plain text format with task schedules, resource allocation, cost optimization, yield improvement, and risk mitigation.
 """
         
         response = await self.generate_response(prompt, {"data_type": "farm_optimization"})
-        return self._parse_json_response(response)
+        return response
     
-    async def predict_yield(self, historical_data: Dict[str, Any], current_conditions: Dict[str, Any]) -> Dict[str, Any]:
+    async def predict_yield(self, historical_data: Dict[str, Any], current_conditions: Dict[str, Any]) -> str:
         """Predict crop yield"""
         prompt = f"""
 Predict crop yield based on:
@@ -160,18 +290,13 @@ Predict crop yield based on:
 Historical Data: {historical_data}
 Current Conditions: {current_conditions}
 
-Provide prediction in JSON format with:
-- predicted_yield (tons per acre)
-- confidence_level (0-100)
-- factors_affecting_yield (list of factors)
-- recommendations_for_improvement (list of actions)
-- risk_factors (list of risks)
+Provide prediction in structured plain text format with predicted yield, confidence level, factors affecting yield, improvement recommendations, and risk factors.
 """
         
         response = await self.generate_response(prompt, {"data_type": "yield_prediction"})
-        return self._parse_json_response(response)
+        return response
     
-    async def analyze_market_trends(self, crop_data: Dict[str, Any], market_data: Dict[str, Any]) -> Dict[str, Any]:
+    async def analyze_market_trends(self, crop_data: Dict[str, Any], market_data: Dict[str, Any]) -> str:
         """Analyze market trends"""
         prompt = f"""
 Analyze market trends for:
@@ -179,16 +304,11 @@ Analyze market trends for:
 Crops: {crop_data.get('crops', [])}
 Market Data: {market_data}
 
-Provide analysis in JSON format with:
-- price_trends (current and predicted prices)
-- market_opportunities (best selling times)
-- risk_assessment (market risks)
-- recommendations (when to sell)
-- alternative_markets (other selling options)
+Provide analysis in structured plain text format with price trends, market opportunities, risk assessment, selling recommendations, and alternative markets.
 """
         
         response = await self.generate_response(prompt, {"data_type": "market_analysis"})
-        return self._parse_json_response(response)
+        return response
     
     def _parse_json_response(self, response: str) -> Dict[str, Any]:
         """Parse JSON response from Gemini"""

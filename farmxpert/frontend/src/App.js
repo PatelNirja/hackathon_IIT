@@ -2,11 +2,12 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
 // Components
+import LandingPage from './LandingPage/LandingPage';
 import Login from './components/auth/Login';
 import Register from './components/auth/Register';
 import ForgotPassword from './components/auth/ForgotPassword';
 import ResetPassword from './components/auth/ResetPassword';
-import SuperAgentDashboard from './SuperAgentDashboard';
+import DashboardLayout from './dashboard/DashboardLayout';
 
 import LoadingSpinner from './components/LoadingSpinner';
 
@@ -16,7 +17,6 @@ import { AgentProvider } from './contexts/AgentContext';
 import { ChatProvider } from './contexts/ChatContext';
 
 // Styles
-import './SuperAgentDashboard.css';
 
 // Auth Container Component
 const AuthContainer = ({ children }) => (
@@ -60,7 +60,7 @@ const AppContent = () => {
     );
   }
 
-  return <SuperAgentDashboard />;
+  return <Navigate to="/dashboard/orchestrator" replace />;
 };
 
 // Root App Component
@@ -70,10 +70,12 @@ function App() {
       <AgentProvider>
         <ChatProvider>
           <Routes>
+            <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/dashboard/*" element={<DashboardLayout />} />
             <Route path="/*" element={<AppContent />} />
           </Routes>
         </ChatProvider>
