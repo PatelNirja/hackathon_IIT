@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     openai_api_key: str | None = None
     mistral_api_key: str | None = None
     gemini_api_key: str | None = None
-    gemini_model: str = Field(default="models/gemini-1.5-flash")
+    gemini_model: str = Field(default="gemini-flash-latest")
     gemini_temperature: float = Field(default=0.4)  # Lower for faster, more consistent responses
     gemini_request_timeout: int = Field(default=20)  # Reduced timeout for faster failure detection
     gemini_max_output_tokens: int = Field(default=2048)  # Increased for better responses

@@ -16,15 +16,35 @@ class GeminiService:
         self._initialize_gemini()
     
     def _initialize_gemini(self):
-        """Initialize Gemini API"""
+        """Initialize Gemini API with fallback models"""
         try:
             if not settings.gemini_api_key:
                 self.logger.warning("GEMINI_API_KEY not found in environment variables")
                 return
             
             genai.configure(api_key=settings.gemini_api_key)
-            self.model = genai.GenerativeModel(settings.gemini_model)
-            self.logger.info("Gemini API initialized successfully")
+            
+            # Try the configured model first, then fallback models
+            fallback_models = [
+                settings.gemini_model,
+                "gemini-flash-latest",
+                "gemini-pro-latest",
+                "gemini-pro"
+            ]
+            
+            for model_name in fallback_models:
+                try:
+                    self.model = genai.GenerativeModel(model_name)
+                    self.logger.info(f"Gemini API initialized successfully with model: {model_name}")
+                    return
+                except Exception as model_error:
+                    self.logger.warning(f"Failed to initialize with model {model_name}: {model_error}")
+                    continue
+            
+            # If all models fail
+            self.logger.error("Failed to initialize with any available model")
+            self.model = None
+            
         except Exception as e:
             self.logger.error(f"Failed to initialize Gemini API: {e}")
     
