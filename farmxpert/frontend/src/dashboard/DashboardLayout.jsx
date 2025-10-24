@@ -1,17 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import Sidebar from './Sidebar';
-import Header from './Header';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import ChatPanel from './ChatPanel';
 import AgentDetails from './AgentDetails';
+// import OfflineIndicator from '../components/OfflineIndicator';
 import { dataService } from '../services/apiService';
 import '../styles/Dashboard/DashboardLayout.css';
+import '../styles/components/OfflineIndicator.css';
 
 const DashboardLayout = () => {
-  const { logout } = useAuth();
   const location = useLocation();
-  const navigate = useNavigate();
+  console.log('DashboardLayout rendered, current path:', location.pathname);
   const [farmData, setFarmData] = useState({
     farm_name: 'Krishna farm',
     location: 'Ahmedabad, Gujarat',
@@ -19,7 +17,7 @@ const DashboardLayout = () => {
     weather: { temperature: 27, humidity: 85, condition: 'Partly Cloudy' }
   });
   const [sessionId] = useState('session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9));
-  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  // const [isOffline, setIsOffline] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -33,21 +31,14 @@ const DashboardLayout = () => {
             weather: dashboardData.weather || { temperature: 27, humidity: 85, condition: 'Partly Cloudy' }
           });
         }
-      } catch (e) {}
+               // Check if we're in offline mode
+               // setIsOffline(dashboardData.system?.status === 'offline');
+             } catch (e) {
+               // setIsOffline(true);
+             }
     })();
   }, []);
 
-  const toggleProfileMenu = () => setShowProfileMenu((s) => !s);
-  const handleLogout = async () => { 
-    try { 
-      await logout(); 
-      navigate('/'); // Redirect to landing page after logout
-    } catch (e) {
-      console.error('Logout error:', e);
-      // Even if logout fails, redirect to landing page
-      navigate('/');
-    } 
-  };
 
   const routeToAgent = () => {
     const last = location.pathname.split('/').pop();
@@ -94,37 +85,35 @@ const DashboardLayout = () => {
   const agent = routeToAgent();
 
   return (
-    <div className="app-container">
-      <Sidebar isOpen={true} onLogout={handleLogout} />
-      <div className="main-dashboard">
-        {/* <Header farmData={farmData} showProfileMenu={showProfileMenu} toggleProfileMenu={toggleProfileMenu} onLogout={handleLogout} /> */}
-        <div className="chat-agent-container">
-          <div className="chat-wrapper">
-            <Routes>
-              <Route path="orchestrator" element={<ChatPanel agent="super-agent" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="crop-selector" element={<ChatPanel agent="crop_selector" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="seed-selection" element={<ChatPanel agent="seed_selection" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="soil-health" element={<ChatPanel agent="soil_health" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="fertilizer-advisor" element={<ChatPanel agent="fertilizer_advisor" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="irrigation-planner" element={<ChatPanel agent="irrigation_planner" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="pest-diagnostic" element={<ChatPanel agent="pest_diagnostic" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="weather-watcher" element={<ChatPanel agent="weather_watcher" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="growth-monitor" element={<ChatPanel agent="growth_monitor" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="task-scheduler" element={<ChatPanel agent="task_scheduler" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="machinery-manager" element={<ChatPanel agent="machinery_manager" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="drone-commander" element={<ChatPanel agent="drone_commander" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="layout-mapper" element={<ChatPanel agent="layout_mapper" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="yield-predictor" element={<ChatPanel agent="yield_predictor" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="profit-optimizer" element={<ChatPanel agent="profit_optimizer" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="sustainability-tracker" element={<ChatPanel agent="sustainability_tracker" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="market-intelligence" element={<ChatPanel agent="market_intelligence" farmData={farmData} sessionId={sessionId} />} />
-              <Route path="*" element={<Navigate to="/dashboard/orchestrator" replace />} />
-            </Routes>
-          </div>
-          <AgentDetails agent={agent} />
+    <>
+      {/* <OfflineIndicator isOnline={!isOffline} /> */}
+      <div className="chat-agent-container">
+        <div className="chat-wrapper">
+          <Routes>
+            <Route path="orchestrator" element={<ChatPanel agent="super-agent" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="crop-selector" element={<ChatPanel agent="crop_selector" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="seed-selection" element={<ChatPanel agent="seed_selection" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="soil-health" element={<ChatPanel agent="soil_health" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="fertilizer-advisor" element={<ChatPanel agent="fertilizer_advisor" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="irrigation-planner" element={<ChatPanel agent="irrigation_planner" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="pest-diagnostic" element={<ChatPanel agent="pest_diagnostic" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="weather-watcher" element={<ChatPanel agent="weather_watcher" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="growth-monitor" element={<ChatPanel agent="growth_monitor" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="task-scheduler" element={<ChatPanel agent="task_scheduler" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="machinery-manager" element={<ChatPanel agent="machinery_manager" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="drone-commander" element={<ChatPanel agent="drone_commander" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="layout-mapper" element={<ChatPanel agent="layout_mapper" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="yield-predictor" element={<ChatPanel agent="yield_predictor" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="profit-optimizer" element={<ChatPanel agent="profit_optimizer" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="sustainability-tracker" element={<ChatPanel agent="sustainability_tracker" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="market-intelligence" element={<ChatPanel agent="market_intelligence" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="" element={<ChatPanel agent="super-agent" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="*" element={<Navigate to="/dashboard/orchestrator" replace />} />
+          </Routes>
         </div>
+        <AgentDetails agent={agent} />
       </div>
-    </div>
+    </>
   );
 };
 

@@ -1,14 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
-import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+import { ChevronDown, Bot, BarChart3, Droplets, ThermometerSun, FlaskConical, Sprout, Calendar, Zap, Circle, Bug, Cloud, TrendingUp, Clock, Truck, MapPin, DollarSign, Leaf } from 'lucide-react';
 import '../styles/Dashboard/ChatPanel.css';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
 const ChatPanel = ({ agent, farmData, sessionId }) => {
+  const navigate = useNavigate();
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const messagesEndRef = useRef(null);
+
+  // Debug logging
+  console.log('ChatPanel rendered with agent:', agent);
 
   useEffect(() => {
     setMessages([{
@@ -18,6 +24,20 @@ const ChatPanel = ({ agent, farmData, sessionId }) => {
       timestamp: new Date().toISOString()
     }]);
   }, [agent]);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (isDropdownOpen && !event.target.closest('.agent-dropdown')) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isDropdownOpen]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -34,6 +54,45 @@ const ChatPanel = ({ agent, farmData, sessionId }) => {
       'market_intelligence': 'Market Intelligence Agent'
     };
     return map[name] || name;
+  };
+
+  const agentOptions = [
+    // Super Agent
+    { id: 'orchestrator', name: 'Super Agent', icon: Bot, path: '/dashboard/orchestrator' },
+    
+    // Crop Planning & Growth
+    { id: 'crop-selector', name: 'Crop Selector', icon: Sprout, path: '/dashboard/orchestrator/crop-selector' },
+    { id: 'seed-selection', name: 'Seed Selection', icon: Circle, path: '/dashboard/orchestrator/seed-selection' },
+    { id: 'soil-health', name: 'Soil Health', icon: FlaskConical, path: '/dashboard/orchestrator/soil-health' },
+    { id: 'fertilizer-advisor', name: 'Fertilizer Advisor', icon: Droplets, path: '/dashboard/orchestrator/fertilizer-advisor' },
+    { id: 'irrigation-planner', name: 'Irrigation Planner', icon: ThermometerSun, path: '/dashboard/orchestrator/irrigation-planner' },
+    { id: 'pest-diagnostic', name: 'Pest & Disease Diagnostic', icon: Bug, path: '/dashboard/orchestrator/pest-diagnostic' },
+    { id: 'weather-watcher', name: 'Weather Watcher', icon: Cloud, path: '/dashboard/orchestrator/weather-watcher' },
+    { id: 'growth-monitor', name: 'Growth Stage Monitor', icon: TrendingUp, path: '/dashboard/orchestrator/growth-monitor' },
+    
+    // Farm Operations & Automation
+    { id: 'task-scheduler', name: 'Task Scheduler', icon: Clock, path: '/dashboard/orchestrator/task-scheduler' },
+    { id: 'machinery-manager', name: 'Machinery & Equipment', icon: Truck, path: '/dashboard/orchestrator/machinery-manager' },
+    { id: 'drone-commander', name: 'Drone Command', icon: Zap, path: '/dashboard/orchestrator/drone-commander' },
+    { id: 'layout-mapper', name: 'Farm Layout & Mapping', icon: MapPin, path: '/dashboard/orchestrator/layout-mapper' },
+    
+    // Analytics
+    { id: 'yield-predictor', name: 'Yield Predictor', icon: BarChart3, path: '/dashboard/orchestrator/yield-predictor' },
+    { id: 'profit-optimizer', name: 'Profit Optimization', icon: DollarSign, path: '/dashboard/orchestrator/profit-optimizer' },
+    { id: 'sustainability-tracker', name: 'Carbon & Sustainability', icon: Leaf, path: '/dashboard/orchestrator/sustainability-tracker' },
+    { id: 'market-intelligence', name: 'Market Intelligence', icon: Calendar, path: '/dashboard/orchestrator/market-intelligence' }
+  ];
+
+  const handleAgentChange = (selectedAgent) => {
+    console.log('Changing agent to:', selectedAgent.name, 'Path:', selectedAgent.path);
+    navigate(selectedAgent.path);
+    setIsDropdownOpen(false);
+  };
+
+  // Get current agent name for display
+  const getCurrentAgentName = () => {
+    const currentAgent = agentOptions.find(option => option.id === agent);
+    return currentAgent ? currentAgent.name : getAgentDisplayName(agent);
   };
 
   const cleanText = (text) => {
@@ -322,6 +381,38 @@ Soil testing is crucial for determining nutrient levels and adjusting fertilizer
         <div ref={messagesEndRef} />
       </div>
       <div className="chat-input-container">
+        <div className="agent-selector-container">
+          <div className="agent-dropdown">
+            <button 
+              className="agent-dropdown-button"
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+            >
+              <Bot size={16} />
+              <span>{getCurrentAgentName()}</span>
+              <ChevronDown size={16} className={`dropdown-arrow ${isDropdownOpen ? 'open' : ''}`} />
+            </button>
+            {isDropdownOpen && (
+              <div className="agent-dropdown-menu">
+                {agentOptions.map((option, index) => {
+                  const Icon = option.icon;
+                  const isGroupSeparator = index === 1 || index === 9 || index === 13; // After Super Agent, Farm Operations, and Analytics
+                  const isCurrentAgent = option.id === agent || (agent === 'super-agent' && option.id === 'orchestrator');
+                  return (
+                    <button
+                      key={option.id}
+                      className={`agent-dropdown-item ${isGroupSeparator ? 'group-separator' : ''} ${isCurrentAgent ? 'active' : ''}`}
+                      onClick={() => handleAgentChange(option)}
+                    >
+                      <Icon size={16} />
+                      <span>{option.name}</span>
+                      {isCurrentAgent && <span className="current-indicator">✓</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
         <div className="chat-input-wrapper">
           <textarea
             value={inputValue}

@@ -1,19 +1,13 @@
-"use client"
-
 import { useState, useEffect, useRef } from "react"
 import { motion } from "framer-motion"
-import { useTheme } from "next-themes"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Button } from "@/components/ui/button"
 import { Droplets, ThermometerSun, FlaskRoundIcon as Flask, Info, RefreshCw, Calendar, Sprout } from "lucide-react"
 import MoistureSVGChart from "./Graph/moisture"
 import TemperatureSVGChart from "./Graph/tempature"
 import PhSVGChart from "./Graph/ph"
 import SoilGauge from "./Graph/soil-gauge"
-import "../../../styles/components.css"
-import "../../../styles/pages.css"
-import "../../../styles/pages-dark-farmer.css"
-import dynamic from "next/dynamic"
+import "../styles/Dashboard/FarmInfoDashboard/components.css"
+import "../styles/Dashboard/FarmInfoDashboard/pages.css"
+import "../styles/Dashboard/FarmInfoDashboard/pages-dark-farmer.css"
 
 // Simulated soil data
 const initialSoilData = {
@@ -51,13 +45,10 @@ function ResponsiveChartContainer({ selectedChart }) {
 }
 
 export default function FarmerDashboard() {
-  const { theme } = useTheme()
   const [soilData, setSoilData] = useState(initialSoilData)
   const [isLoading, setIsLoading] = useState(false)
   const [selectedChart, setSelectedChart] = useState("moisture")
 
-  // Dynamically import ModelViewer to avoid SSR issues
-  const ModelViewer = dynamic(() => import("../../../components/ModelViewer"), { ssr: false })
 
   // Simulate fetching updated data
   const refreshData = async () => {
@@ -195,26 +186,9 @@ export default function FarmerDashboard() {
 
   const suggestions = getSuggestions()
 
-  const isDark = theme === "dark"
-
   return (
     <>
-    <div
-      className={`dashboard-container ${isDark ? "dark" : ""}`}
-      style={{ position: "relative" }}
-    >
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100%",
-          zIndex: 0,
-        }}
-      >
-        <ModelViewer modelPath="/bamboo_bush_fbx.glb" />
-      </div>
+    <div className="dashboard-container">
       <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -228,12 +202,12 @@ export default function FarmerDashboard() {
               <p className="dashboard-subtitle">Monitor your soil conditions and get personalized recommendations.</p>
             </div>
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
-              <Button onClick={refreshData} disabled={isLoading} className="btn btn-primary">
+              <button onClick={refreshData} disabled={isLoading} className="btn btn-primary">
                 <RefreshCw
                   className={isLoading ? "animate-rotate" : ""}
                   style={{ marginRight: "8px", width: "16px", height: "16px" }} />
                 {isLoading ? "Refreshing..." : "Refresh Data"}
-              </Button>
+              </button>
             </div>
           </div>
 

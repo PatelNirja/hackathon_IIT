@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react"
+import React, { useState, useEffect, useRef, useCallback } from "react"
 
 const padding = 50
 
@@ -79,7 +79,7 @@ export default function SVGChart({
   const pathData = getSmoothPath(points)
 
   // Animation function
-  const animateLine = () => {
+  const animateLine = useCallback(() => {
     if (isAnimating || hasAnimated) return
     
     setIsAnimating(true)
@@ -108,7 +108,7 @@ export default function SVGChart({
     }
     
     animationRef.current = requestAnimationFrame(animate)
-  }
+  }, [isAnimating, hasAnimated])
 
   // Setup intersection observer for visibility detection
   useEffect(() => {
@@ -139,7 +139,7 @@ export default function SVGChart({
         observerRef.current.disconnect()
       }
     }
-  }, [hasAnimated])
+  }, [hasAnimated, animateLine])
 
   // Cleanup animation on unmount
   useEffect(() => {

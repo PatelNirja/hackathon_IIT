@@ -219,35 +219,48 @@ export const agentAPI = {
 export const systemAPI = {
   // Get system status
   getSystemStatus: async () => {
-    try {
-      const response = await apiClient.get('/orchestrator/status');
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching system status:', error);
-      throw error;
-    }
+    // For now, always return offline mode to avoid API calls
+    // This can be changed when backend is available
+    return {
+      status: 'offline',
+      agents: {
+        active: 0,
+        total: 16,
+        processing: 0
+      },
+      system: {
+        uptime: '0h 0m',
+        last_update: new Date().toISOString(),
+        health: 'degraded'
+      },
+      message: 'Backend server is not running. Using offline mode.'
+    };
   },
 
   // Get health check
   getHealthCheck: async () => {
-    try {
-      const response = await apiClient.get('/super-agent/health');
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching health check:', error);
-      throw error;
-    }
+    // For now, always return offline mode to avoid API calls
+    return {
+      status: 'offline',
+      health: 'degraded',
+      timestamp: new Date().toISOString(),
+      message: 'Backend server is not running. Using offline mode.'
+    };
   },
 
   // Get real-time status
   getRealtimeStatus: async () => {
-    try {
-      const response = await apiClient.get('/super-agent/status/realtime');
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching real-time status:', error);
-      throw error;
-    }
+    // For now, always return offline mode to avoid API calls
+    return {
+      status: 'offline',
+      agents: [],
+      system: {
+        cpu: 0,
+        memory: 0,
+        disk: 0
+      },
+      message: 'Backend server is not running. Using offline mode.'
+    };
   },
 };
 
@@ -281,46 +294,58 @@ export const weatherAPI = {
 export const dataService = {
   // Get dashboard data
   getDashboardData: async (farmId = 1) => {
-    try {
-      const [farmData, farmSummary, systemStatus, weatherData] = await Promise.all([
-        farmAPI.getFarm(farmId),
-        farmAPI.getFarmSummary(farmId),
-        systemAPI.getSystemStatus(),
-        weatherAPI.getWeatherData('Ahmedabad, Gujarat')
-      ]);
-
-      return {
-        farm: farmData,
-        summary: farmSummary,
-        system: systemStatus,
-        weather: weatherData
-      };
-    } catch (error) {
-      console.error('Error fetching dashboard data:', error);
-      throw error;
-    }
+    // For now, always return mock data to avoid API calls
+    // This can be changed when backend is available
+    return {
+      farm: {
+        id: farmId,
+        name: "Krishna farm",
+        location: "Ahmedabad, Gujarat",
+        size_acres: 15,
+        owner: "Krishna Patel",
+        established: "2020",
+        soil_type: "Loamy",
+        irrigation_type: "Drip",
+        status: "active"
+      },
+      summary: {
+        total_crops: 8,
+        active_tasks: 12,
+        completed_tasks: 45,
+        soil_health_score: 85,
+        weather_alert: false,
+        last_updated: new Date().toISOString()
+      },
+      system: {
+        status: 'offline',
+        message: 'Backend server is not running. Using offline mode.'
+      },
+      weather: {
+        temperature: 27,
+        condition: 'Partly Cloudy',
+        humidity: 85,
+        wind_speed: 15,
+        precipitation: 0
+      }
+    };
   },
 
   // Get agent status data
   getAgentStatusData: async () => {
-    try {
-      const [agents, categories, systemStatus, realtimeStatus] = await Promise.all([
-        agentAPI.getAllAgents(),
-        agentAPI.getAgentCategories(),
-        systemAPI.getSystemStatus(),
-        systemAPI.getRealtimeStatus()
-      ]);
-
-      return {
-        agents: agents.agents || [],
-        categories: categories.categories || [],
-        system: systemStatus,
-        realtime: realtimeStatus
-      };
-    } catch (error) {
-      console.error('Error fetching agent status data:', error);
-      throw error;
-    }
+    // For now, always return mock data to avoid API calls
+    // This can be changed when backend is available
+    return {
+      agents: [],
+      categories: [],
+      system: {
+        status: 'offline',
+        message: 'Backend server is not running. Using offline mode.'
+      },
+      realtime: {
+        status: 'offline',
+        message: 'Backend server is not running. Using offline mode.'
+      }
+    };
   },
 };
 

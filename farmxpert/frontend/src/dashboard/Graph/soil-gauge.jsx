@@ -1,7 +1,7 @@
 import { useMemo } from "react"
 
 export default function SoilGauge({ value, type }) {
-  const { color, label, unit, min, max } = useMemo(() => {
+  const { color, unit } = useMemo(() => {
     switch (type) {
       case "moisture":
         return {

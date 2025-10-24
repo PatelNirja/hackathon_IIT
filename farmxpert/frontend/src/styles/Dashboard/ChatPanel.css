@@ -91,11 +91,13 @@
     flex-direction: column;
     height: 100%;
     background: var(--secondary-bg);
-    /* border-radius: 12px; */
-    /* box-shadow: 0 4px 20px var(--shadow-light); */
+    /* border-radius: 12px;
+    box-shadow: 0 4px 20px var(--shadow-light); */
     overflow: hidden;
     /* animation: flow-chat 0.6s ease-out; */
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    /* transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); */
+    min-height: 500px;
+    width: 100%;
   }
   
   /* .communication-panel:hover {
@@ -116,7 +118,7 @@
     overflow: hidden;
   }
   
-  .communication-panel h3::before {
+  /* .communication-panel h3::before {
     content: '';
     position: absolute;
     top: 0;
@@ -124,8 +126,8 @@
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-    animation: shimmer-chat 2s infinite;
-  }
+    /* animation: shimmer-chat 2s infinite; */
+  
   
   /* Message Container */
   .message-container {
@@ -727,4 +729,156 @@
   .text-line.regular-text {
     margin-bottom: 4px;
     line-height: 1.5;
+  }
+
+  /* Agent Selector Dropdown Styles */
+  .agent-selector-container {
+    margin-bottom: 12px;
+  }
+
+  .agent-dropdown {
+    position: relative;
+    display: inline-block;
+  }
+
+  .agent-dropdown-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-primary);
+    border: 1px solid var(--border-light);
+    color: var(--text-primary);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .agent-dropdown-button:hover {
+    background: var(--surface-secondary);
+    border-color: var(--brand-primary);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .dropdown-arrow {
+    transition: transform 0.2s ease;
+  }
+
+  .dropdown-arrow.open {
+    transform: rotate(180deg);
+  }
+
+  .agent-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--surface-primary);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    margin-top: 4px;
+    overflow: hidden;
+    animation: slideDown 0.2s ease;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .agent-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 16px;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+  }
+
+  .agent-dropdown-item:hover {
+    background: var(--surface-secondary);
+    color: var(--brand-primary);
+  }
+
+  .agent-dropdown-item.active {
+    background: var(--brand-primary);
+    color: white;
+    font-weight: 600;
+  }
+
+  .agent-dropdown-item.active:hover {
+    background: var(--brand-primary);
+    color: white;
+  }
+
+  .current-indicator {
+    margin-left: auto;
+    font-weight: bold;
+    color: var(--success-color, #22c55e);
+  }
+
+  .agent-dropdown-item.active .current-indicator {
+    color: white;
+  }
+
+  .agent-dropdown-item:first-child {
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
+
+  .agent-dropdown-item:last-child {
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+
+  /* Group separators for better organization */
+  .agent-dropdown-item.group-separator {
+    border-top: 1px solid var(--border-light);
+    margin-top: 4px;
+    padding-top: 8px;
+  }
+
+  .agent-dropdown-item.group-separator:first-child {
+    border-top: none;
+    margin-top: 0;
+    padding-top: 12px;
+  }
+
+  /* Scrollbar styling for dropdown */
+  .agent-dropdown-menu::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .agent-dropdown-menu::-webkit-scrollbar-track {
+    background: var(--surface-secondary);
+  }
+
+  .agent-dropdown-menu::-webkit-scrollbar-thumb {
+    background: var(--border-light);
+    border-radius: 3px;
+  }
+
+  .agent-dropdown-menu::-webkit-scrollbar-thumb:hover {
+    background: var(--brand-primary);
   }

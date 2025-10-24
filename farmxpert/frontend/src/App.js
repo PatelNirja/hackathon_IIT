@@ -7,7 +7,7 @@ import Login from './components/auth/Login';
 import Register from './components/auth/Register';
 import ForgotPassword from './components/auth/ForgotPassword';
 import ResetPassword from './components/auth/ResetPassword';
-import DashboardLayout from './dashboard/DashboardLayout';
+import MainDashboard from './dashboard/MainDashboard';
 
 import LoadingSpinner from './components/LoadingSpinner';
 
@@ -60,7 +60,7 @@ const AppContent = () => {
     );
   }
 
-  return <Navigate to="/dashboard/orchestrator" replace />;
+  return <Navigate to="/dashboard" replace />;
 };
 
 // Root App Component
@@ -75,7 +75,7 @@ function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/dashboard/*" element={<DashboardLayout />} />
+            <Route path="/dashboard/*" element={<MainDashboard />} />
             <Route path="/*" element={<AppContent />} />
           </Routes>
         </ChatProvider>

@@ -1,0 +1,33 @@
+.main-dashboard-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f8fafc;
+}
+
+.main-dashboard-content {
+  flex: 1;
+  margin-left: 15.625%; /* Same width as sidebar */
+  padding: 0;
+  background-color: #f8fafc;
+  min-height: 100vh;
+  transition: margin-left 0.3s ease;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .main-dashboard-content {
+    margin-left: 200px; /* Adjust for smaller sidebar */
+  }
+}
+
+@media (max-width: 480px) {
+  .main-dashboard-content {
+    margin-left: 60px; /* Adjust for mobile sidebar */
+  }
+}
+
+/* Ensure content doesn't get cut off */
+.main-dashboard-content > * {
+  width: 100%;
+  box-sizing: border-box;
+}

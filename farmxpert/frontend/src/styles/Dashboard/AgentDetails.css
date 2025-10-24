@@ -13,7 +13,7 @@
   flex: 1;
   min-width: 0; /* Allows flex item to shrink below content size */
   /* transition: all 0.3s ease; */
-  margin-left: 15.625%;
+  /* margin-left: 15.625%; */
   height: 97.5vh;
 }
 
