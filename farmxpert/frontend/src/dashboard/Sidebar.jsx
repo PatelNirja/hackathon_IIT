@@ -273,7 +273,10 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
                     Help & Support
                   </button>
                   <div className="profile-dropdown-divider-sidebar"></div>
-                  <button className="profile-menu-item-sidebar logout-btn-sidebar" onClick={onLogout}>
+                  <button className="profile-menu-item-sidebar logout-btn-sidebar" onClick={() => {
+                    console.log('Logout button clicked in sidebar');
+                    onLogout();
+                  }}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                       <polyline points="16,17 21,12 16,7"/>

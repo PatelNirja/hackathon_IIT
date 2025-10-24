@@ -1,15 +1,28 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import FarmInformation from './FarmInformation';
 import Profile from './Profile';
 import Sidebar from './Sidebar';
 import Ai from "./DashboardLayout"
+import { useAuth } from '../contexts/AuthContext';
 import '../styles/Dashboard/MainDashboard.css';
 
 const MainDashboard = () => {
-  const handleLogout = () => {
-    // Handle logout logic here
-    console.log('Logout clicked');
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+
+  const handleLogout = async () => {
+    try {
+      console.log('Logout clicked');
+      await logout();
+      navigate('/login');
+    } catch (error) {
+      console.error('Logout failed:', error);
+      // Even if logout fails, clear local storage and redirect
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('user');
+      navigate('/login');
+    }
   };
   
   return (
