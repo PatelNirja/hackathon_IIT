@@ -167,7 +167,7 @@
     left: 0;
     width: 15.625%;
     height: 100vh;
-    background: var(--tertiary-bg);
+    background: var(--primary-bg);
     backdrop-filter: blur(20px);
     border-right: 1px solid var(--glass-border);
     z-index: 1000;
