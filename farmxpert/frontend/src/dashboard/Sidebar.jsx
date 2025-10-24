@@ -1,22 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import '../styles/Dashboard/Sidebar.css';
+import React, { useState, useEffect } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import "../styles/Dashboard/Sidebar.css";
 
 const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  
-  console.log('Sidebar rendered, isOpen:', isOpen);
+
+  console.log("Sidebar rendered, isOpen:", isOpen);
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('theme') || 'dark';
+    return localStorage.getItem("theme") || "dark";
   });
   const [expandedCategories, setExpandedCategories] = useState({
-    main_menu: true
+    main_menu: true,
   });
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [animationKeys, setAnimationKeys] = useState({
-    main_menu: 0
+    main_menu: 0,
   });
   const [showProfileMenu, setShowProfileMenu] = useState(false);
 
@@ -24,53 +24,56 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 768);
     };
-    
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('theme', theme);
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("theme", theme);
   }, [theme]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (showProfileMenu && !event.target.closest('.sidebar-user-profile-sidebar')) {
+      if (
+        showProfileMenu &&
+        !event.target.closest(".sidebar-user-profile-sidebar")
+      ) {
         setShowProfileMenu(false);
       }
     };
 
     if (showProfileMenu) {
-      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener("mousedown", handleClickOutside);
     }
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [showProfileMenu]);
 
   const toggleTheme = () => {
-    setTheme(prevTheme => prevTheme === 'dark' ? 'light' : 'dark');
+    setTheme((prevTheme) => (prevTheme === "dark" ? "light" : "dark"));
   };
 
   const toggleCategory = (category) => {
-    setExpandedCategories(prev => {
+    setExpandedCategories((prev) => {
       const newState = { ...prev, [category]: !prev[category] };
-      
+
       if (newState[category]) {
-        setAnimationKeys(prevKeys => ({
+        setAnimationKeys((prevKeys) => ({
           ...prevKeys,
-          [category]: prevKeys[category] + 1
+          [category]: prevKeys[category] + 1,
         }));
       }
-      
+
       return newState;
     });
   };
 
   const handleNavigation = (path) => {
-    console.log('SidebarForDashboard: Navigating to:', path);
+    console.log("SidebarForDashboard: Navigating to:", path);
     navigate(path);
     if (isMobile && onClose) {
       onClose();
@@ -83,217 +86,416 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
 
   return (
     <>
-      {isMobile && isOpen && <div className="sidebar-overlay-sidebar" onClick={onClose}></div>}
-      
-      <div className={`sidebar-sidebar ${isOpen ? 'sidebar-open-sidebar' : ''}`}>
-        <div className="sidebar-header-sidebar">
-          <div className="logo-container-sidebar">
-            <div className="logo-icon-sidebar">🌾</div>
-            <div className="logo-text-sidebar">
-              <h1 className="logo-title-sidebar">FarmXpert</h1>
-              <p className="logo-tagline-sidebar">AI-Powered Farming</p>
-            </div>
-          </div>
-          
-          {isMobile && (
-            <button className="close-btn-sidebar" onClick={onClose}>
-              <span className="close-icon-sidebar">×</span>
-            </button>
-          )}
-        </div>
+      {isMobile && isOpen && (
+        <div className="sidebar-overlay-sidebar" onClick={onClose}></div>
+      )}
 
-        <div className="theme-toggle-container-sidebar">
-          <button 
-            className={`theme-toggle-sidebar ${theme === 'dark' ? 'dark-mode-sidebar' : 'light-mode-sidebar'}`}
-            onClick={toggleTheme}
-            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-          >
-            <div className="toggle-slider-sidebar">
-              {theme === 'dark' ? (
-                <svg className="toggle-icon-svg-sidebar" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                  <circle cx="12" cy="12" r="1" fill="currentColor"/>
-                  <circle cx="15" cy="9" r="0.5" fill="currentColor" opacity="0.6"/>
-                  <circle cx="9" cy="15" r="0.5" fill="currentColor" opacity="0.6"/>
-                </svg>
-              ) : (
-                <svg className="toggle-icon-svg-sidebar" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="4" fill="currentColor" opacity="0.9"/>
-                  <line x1="12" y1="1" x2="12" y2="3"/>
-                  <line x1="12" y1="21" x2="12" y2="23"/>
-                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-                  <line x1="1" y1="12" x2="3" y2="12"/>
-                  <line x1="21" y1="12" x2="23" y2="12"/>
-                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-                </svg>
-              )}
+      <div
+        className={`sidebar-sidebar ${isOpen ? "sidebar-open-sidebar" : ""}`}
+      >
+        <div
+          className={`sidebar-sidebar-content ${
+            isOpen ? "sidebar-open-sidebar1" : ""
+          }`}
+        >
+          <div className="sidebar-header-sidebar">
+            <div className="logo-container-sidebar">
+              <div className="logo-icon-sidebar">🌾</div>
+              <div className="logo-text-sidebar">
+                <h1 className="logo-title-sidebar">FarmXpert</h1>
+                <p className="logo-tagline-sidebar">AI-Powered Farming</p>
+              </div>
             </div>
-          </button>
-          <span className="theme-label-sidebar">{theme === 'dark' ? 'Dark' : 'Light'} Mode</span>
-        </div>
 
-        <div className="agent-categories-sidebar">
-          <div className="agent-category-sidebar">
-            <div 
-              className="category-header-sidebar" 
-              onClick={() => toggleCategory('main_menu')}
-            >
-              <div className="category-left-sidebar">
-                <svg className="category-icon-sidebar" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="3" y1="12" x2="21" y2="12"/>
-                  <line x1="3" y1="6" x2="21" y2="6"/>
-                  <line x1="3" y1="18" x2="21" y2="18"/>
-                </svg>
-                <span className="category-title-sidebar">Main Menu</span>
-              </div>
-              <span className={`category-toggle-sidebar ${expandedCategories.main_menu ? 'expanded-sidebar' : ''}`}>
-                <svg viewBox="0 0 24 24" width="16" height="16">
-                  <path d="M7 10l5 5 5-5z" fill="currentColor"/>
-                </svg>
-              </span>
-            </div>
-            
-            <div className={`agent-list-sidebar ${expandedCategories.main_menu ? 'expanded-sidebar' : ''}`} key={`main_menu_${animationKeys.main_menu}`}>
-              <NavLink className="agent-item-sidebar" to="/dashboard/farm-information">
-                <svg className="agent-icon-sidebar" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="3" width="7" height="7"/>
-                  <rect x="14" y="3" width="7" height="7"/>
-                  <rect x="14" y="14" width="7" height="7"/>
-                  <rect x="3" y="14" width="7" height="7"/>
-                </svg>
-                <span className="agent-name-sidebar">Dashboard</span>
-                <span className="agent-status-sidebar active-sidebar"></span>
-              </NavLink>
-              
-              <div className="agent-item-sidebar" onClick={() => handleNavigation('/dashboard/orchestrator')}>
-                <svg className="agent-icon-sidebar" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                  {/* Main chip body */}
-                  <rect x="7" y="7" width="10" height="10" rx="1.5" strokeWidth="2"/>
-                  
-                  {/* Inner core */}
-                  <rect x="10" y="10" width="4" height="4" rx="0.5" fill="currentColor" opacity="0.2"/>
-                  
-                  {/* Top connections */}
-                  <line x1="9" y1="7" x2="9" y2="4" strokeWidth="1.5"/>
-                  <line x1="12" y1="7" x2="12" y2="3" strokeWidth="1.5"/>
-                  <line x1="15" y1="7" x2="15" y2="4" strokeWidth="1.5"/>
-                  
-                  {/* Right connections */}
-                  <line x1="17" y1="9" x2="20" y2="9" strokeWidth="1.5"/>
-                  <line x1="17" y1="12" x2="21" y2="12" strokeWidth="1.5"/>
-                  <line x1="17" y1="15" x2="20" y2="15" strokeWidth="1.5"/>
-                  
-                  {/* Bottom connections */}
-                  <line x1="9" y1="17" x2="9" y2="20" strokeWidth="1.5"/>
-                  <line x1="12" y1="17" x2="12" y2="21" strokeWidth="1.5"/>
-                  <line x1="15" y1="17" x2="15" y2="20" strokeWidth="1.5"/>
-                  
-                  {/* Left connections */}
-                  <line x1="7" y1="9" x2="4" y2="9" strokeWidth="1.5"/>
-                  <line x1="7" y1="12" x2="3" y2="12" strokeWidth="1.5"/>
-                  <line x1="7" y1="15" x2="4" y2="15" strokeWidth="1.5"/>
-                  
-                  {/* Corner accent dots */}
-                  <circle cx="8.5" cy="8.5" r="0.8" fill="currentColor"/>
-                  <circle cx="15.5" cy="8.5" r="0.8" fill="currentColor"/>
-                  <circle cx="8.5" cy="15.5" r="0.8" fill="currentColor"/>
-                  <circle cx="15.5" cy="15.5" r="0.8" fill="currentColor"/>
-                  
-                  {/* Center accent lines */}
-                  <line x1="10.5" y1="12" x2="13.5" y2="12" strokeWidth="1" opacity="0.6"/>
-                  <line x1="12" y1="10.5" x2="12" y2="13.5" strokeWidth="1" opacity="0.6"/>
-                </svg>
-                <span className="agent-name-sidebar">AI</span>
-                <span className="agent-status-sidebar active-sidebar"></span>
-              </div>
-              
-              <NavLink className="agent-item-sidebar" to="/dashboard/profile">
-                <svg className="agent-icon-sidebar" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                  <circle cx="12" cy="7" r="4"/>
-                </svg>
-                <span className="agent-name-sidebar">Profile</span>
-                <span className="agent-status-sidebar active-sidebar"></span>
-              </NavLink>
-            </div>
-          </div>
-        </div>
-
-        <div className="sidebar-user-profile-sidebar">
-          <div className="user-profile-container-sidebar">
-            <div className="user-profile-sidebar" onClick={toggleProfileMenu}>
-              <div className="user-avatar-sidebar">
-                <span className="user-initials-sidebar">{user?.username ? user.username.charAt(0).toUpperCase() : 'U'}</span>
-              </div>
-              <div className="user-info-sidebar">
-                <div className="user-name-sidebar">{user?.username || 'User'}</div>
-                <div className="user-role-sidebar">{user?.role || 'Farm User'}</div>
-              </div>
-              <button className="profile-menu-btn-sidebar">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M6 9l6 6 6-6"/>
-                </svg>
+            {isMobile && (
+              <button className="close-btn-sidebar" onClick={onClose}>
+                <span className="close-icon-sidebar">×</span>
               </button>
-            </div>
-            {showProfileMenu && (
-              <div className="profile-dropdown-sidebar">
-                <div className="profile-dropdown-header-sidebar">
-                  <div className="profile-dropdown-avatar-sidebar">
-                    <span className="user-initials-large-sidebar">{user?.username ? user.username.charAt(0).toUpperCase() : 'U'}</span>
-                  </div>
-                  <div className="profile-dropdown-info-sidebar">
-                    <div className="profile-dropdown-name-sidebar">{user?.username || 'User'}</div>
-                    <div className="profile-dropdown-email-sidebar">{user?.email || 'user@farmxpert.com'}</div>
-                  </div>
-                </div>
-                <div className="profile-dropdown-divider-sidebar"></div>
-                <div className="profile-dropdown-menu-sidebar">
-                  <button className="profile-menu-item-sidebar" onClick={toggleProfileMenu}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                      <circle cx="12" cy="7" r="4"/>
-                    </svg>
-                    Profile Settings
-                  </button>
-                  <button className="profile-menu-item-sidebar" onClick={toggleProfileMenu}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M12 20h9"/>
-                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-                    </svg>
-                    Edit Profile
-                  </button>
-                  <button className="profile-menu-item-sidebar" onClick={toggleProfileMenu}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-                      <line x1="12" y1="9" x2="12" y2="13"/>
-                      <line x1="12" y1="17" x2="12.01" y2="17"/>
-                    </svg>
-                    Help & Support
-                  </button>
-                  <div className="profile-dropdown-divider-sidebar"></div>
-                  <button className="profile-menu-item-sidebar logout-btn-sidebar" onClick={() => {
-                    console.log('Logout button clicked in sidebar');
-                    onLogout();
-                  }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                      <polyline points="16,17 21,12 16,7"/>
-                      <line x1="21" y1="12" x2="9" y2="12"/>
-                    </svg>
-                    Sign Out
-                  </button>
-                </div>
-              </div>
             )}
           </div>
-        </div>
 
-        <div className="sidebar-footer-sidebar">
-          <div className="footer-text-sidebar">
-            <span>© 2024 FarmXpert</span>
-            <span>v2.1.0</span>
+          <div className="theme-toggle-container-sidebar">
+            <button
+              className={`theme-toggle-sidebar ${
+                theme === "dark" ? "dark-mode-sidebar" : "light-mode-sidebar"
+              }`}
+              onClick={toggleTheme}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            >
+              <div className="toggle-slider-sidebar">
+                {theme === "dark" ? (
+                  <svg
+                    className="toggle-icon-svg-sidebar"
+                    viewBox="0 0 24 24"
+                    width="12"
+                    height="12"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    <circle cx="12" cy="12" r="1" fill="currentColor" />
+                    <circle
+                      cx="15"
+                      cy="9"
+                      r="0.5"
+                      fill="currentColor"
+                      opacity="0.6"
+                    />
+                    <circle
+                      cx="9"
+                      cy="15"
+                      r="0.5"
+                      fill="currentColor"
+                      opacity="0.6"
+                    />
+                  </svg>
+                ) : (
+                  <svg
+                    className="toggle-icon-svg-sidebar"
+                    viewBox="0 0 24 24"
+                    width="12"
+                    height="12"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="4"
+                      fill="currentColor"
+                      opacity="0.9"
+                    />
+                    <line x1="12" y1="1" x2="12" y2="3" />
+                    <line x1="12" y1="21" x2="12" y2="23" />
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                    <line x1="1" y1="12" x2="3" y2="12" />
+                    <line x1="21" y1="12" x2="23" y2="12" />
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                  </svg>
+                )}
+              </div>
+            </button>
+            <span className="theme-label-sidebar">
+              {theme === "dark" ? "Dark" : "Light"} Mode
+            </span>
+          </div>
+
+          <div className="agent-categories-sidebar">
+            <div className="agent-category-sidebar">
+              <div
+                className="category-header-sidebar"
+                onClick={() => toggleCategory("main_menu")}
+              >
+                <div className="category-left-sidebar">
+                  <svg
+                    className="category-icon-sidebar"
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                  </svg>
+                  <span className="category-title-sidebar">Main Menu</span>
+                </div>
+                <span
+                  className={`category-toggle-sidebar ${
+                    expandedCategories.main_menu ? "expanded-sidebar" : ""
+                  }`}
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16">
+                    <path d="M7 10l5 5 5-5z" fill="currentColor" />
+                  </svg>
+                </span>
+              </div>
+
+              <div
+                className={`agent-list-sidebar ${
+                  expandedCategories.main_menu ? "expanded-sidebar" : ""
+                }`}
+                key={`main_menu_${animationKeys.main_menu}`}
+              >
+                <NavLink
+                  className="agent-item-sidebar"
+                  to="/dashboard/farm-information"
+                >
+                  <svg
+                    className="agent-icon-sidebar"
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <rect x="3" y="3" width="7" height="7" />
+                    <rect x="14" y="3" width="7" height="7" />
+                    <rect x="14" y="14" width="7" height="7" />
+                    <rect x="3" y="14" width="7" height="7" />
+                  </svg>
+                  <span className="agent-name-sidebar">Dashboard</span>
+                  <span className="agent-status-sidebar active-sidebar"></span>
+                </NavLink>
+
+                <div
+                  className="agent-item-sidebar"
+                  onClick={() => handleNavigation("/dashboard/orchestrator")}
+                >
+                  <svg
+                    className="agent-icon-sidebar"
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    {/* Main chip body */}
+                    <rect
+                      x="7"
+                      y="7"
+                      width="10"
+                      height="10"
+                      rx="1.5"
+                      strokeWidth="2"
+                    />
+
+                    {/* Inner core */}
+                    <rect
+                      x="10"
+                      y="10"
+                      width="4"
+                      height="4"
+                      rx="0.5"
+                      fill="currentColor"
+                      opacity="0.2"
+                    />
+
+                    {/* Top connections */}
+                    <line x1="9" y1="7" x2="9" y2="4" strokeWidth="1.5" />
+                    <line x1="12" y1="7" x2="12" y2="3" strokeWidth="1.5" />
+                    <line x1="15" y1="7" x2="15" y2="4" strokeWidth="1.5" />
+
+                    {/* Right connections */}
+                    <line x1="17" y1="9" x2="20" y2="9" strokeWidth="1.5" />
+                    <line x1="17" y1="12" x2="21" y2="12" strokeWidth="1.5" />
+                    <line x1="17" y1="15" x2="20" y2="15" strokeWidth="1.5" />
+
+                    {/* Bottom connections */}
+                    <line x1="9" y1="17" x2="9" y2="20" strokeWidth="1.5" />
+                    <line x1="12" y1="17" x2="12" y2="21" strokeWidth="1.5" />
+                    <line x1="15" y1="17" x2="15" y2="20" strokeWidth="1.5" />
+
+                    {/* Left connections */}
+                    <line x1="7" y1="9" x2="4" y2="9" strokeWidth="1.5" />
+                    <line x1="7" y1="12" x2="3" y2="12" strokeWidth="1.5" />
+                    <line x1="7" y1="15" x2="4" y2="15" strokeWidth="1.5" />
+
+                    {/* Corner accent dots */}
+                    <circle cx="8.5" cy="8.5" r="0.8" fill="currentColor" />
+                    <circle cx="15.5" cy="8.5" r="0.8" fill="currentColor" />
+                    <circle cx="8.5" cy="15.5" r="0.8" fill="currentColor" />
+                    <circle cx="15.5" cy="15.5" r="0.8" fill="currentColor" />
+
+                    {/* Center accent lines */}
+                    <line
+                      x1="10.5"
+                      y1="12"
+                      x2="13.5"
+                      y2="12"
+                      strokeWidth="1"
+                      opacity="0.6"
+                    />
+                    <line
+                      x1="12"
+                      y1="10.5"
+                      x2="12"
+                      y2="13.5"
+                      strokeWidth="1"
+                      opacity="0.6"
+                    />
+                  </svg>
+                  <span className="agent-name-sidebar">AI</span>
+                  <span className="agent-status-sidebar active-sidebar"></span>
+                </div>
+
+                <NavLink className="agent-item-sidebar" to="/dashboard/profile">
+                  <svg
+                    className="agent-icon-sidebar"
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <span className="agent-name-sidebar">Profile</span>
+                  <span className="agent-status-sidebar active-sidebar"></span>
+                </NavLink>
+              </div>
+            </div>
+          </div>
+
+          <div className="sidebar-user-profile-sidebar">
+            <div className="user-profile-container-sidebar">
+              <div className="user-profile-sidebar" onClick={toggleProfileMenu}>
+                <div className="user-avatar-sidebar">
+                  <span className="user-initials-sidebar">
+                    {user?.username
+                      ? user.username.charAt(0).toUpperCase()
+                      : "U"}
+                  </span>
+                </div>
+                <div className="user-info-sidebar">
+                  <div className="user-name-sidebar">
+                    {user?.username || "User"}
+                  </div>
+                  <div className="user-role-sidebar">
+                    {user?.role || "Farm User"}
+                  </div>
+                </div>
+                <button className="profile-menu-btn-sidebar">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+              </div>
+              {showProfileMenu && (
+                <div className="profile-dropdown-sidebar">
+                  <div className="profile-dropdown-header-sidebar">
+                    <div className="profile-dropdown-avatar-sidebar">
+                      <span className="user-initials-large-sidebar">
+                        {user?.username
+                          ? user.username.charAt(0).toUpperCase()
+                          : "U"}
+                      </span>
+                    </div>
+                    <div className="profile-dropdown-info-sidebar">
+                      <div className="profile-dropdown-name-sidebar">
+                        {user?.username || "User"}
+                      </div>
+                      <div className="profile-dropdown-email-sidebar">
+                        {user?.email || "user@farmxpert.com"}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="profile-dropdown-divider-sidebar"></div>
+                  <div className="profile-dropdown-menu-sidebar">
+                    <button
+                      className="profile-menu-item-sidebar"
+                      onClick={toggleProfileMenu}
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                      Profile Settings
+                    </button>
+                    <button
+                      className="profile-menu-item-sidebar"
+                      onClick={toggleProfileMenu}
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                      </svg>
+                      Edit Profile
+                    </button>
+                    <button
+                      className="profile-menu-item-sidebar"
+                      onClick={toggleProfileMenu}
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                        <line x1="12" y1="9" x2="12" y2="13" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                      </svg>
+                      Help & Support
+                    </button>
+                    <div className="profile-dropdown-divider-sidebar"></div>
+                    <button
+                      className="profile-menu-item-sidebar logout-btn-sidebar"
+                      onClick={() => {
+                        console.log("Logout button clicked in sidebar");
+                        onLogout();
+                      }}
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16,17 21,12 16,7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                      </svg>
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="sidebar-footer-sidebar">
+            <div className="footer-text-sidebar">
+              <span>© 2024 FarmXpert</span>
+              <span>v2.1.0</span>
+            </div>
           </div>
         </div>
       </div>
