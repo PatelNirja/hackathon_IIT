@@ -5,15 +5,13 @@ import MoistureSVGChart from "./Graph/moisture"
 import TemperatureSVGChart from "./Graph/tempature"
 import PhSVGChart from "./Graph/ph"
 import SoilGauge from "./Graph/soil-gauge"
-import "../styles/Dashboard/FarmInfoDashboard/components.css"
-import "../styles/Dashboard/FarmInfoDashboard/pages.css"
-import "../styles/Dashboard/FarmInfoDashboard/pages-dark-farmer.css"
+import "../styles/Dashboard/FarmInfoDashboard/farminformation.css"
 
 // Simulated soil data
 const initialSoilData = {
-  moisture: 65, // percentage
-  temperature: 22, // celsius
-  ph: 6.5, // pH scale
+  moisture: 65,
+  temperature: 22,
+  ph: 6.5,
   lastUpdated: new Date().toISOString(),
 }
 
@@ -26,7 +24,7 @@ function ResponsiveChartContainer({ selectedChart }) {
     function updateSize() {
       if (containerRef.current) {
         const width = containerRef.current.clientWidth
-        const height = 300 // fixed height or could be dynamic
+        const height = 300
         setDimensions({ width, height })
       }
     }
@@ -49,22 +47,16 @@ export default function FarmerDashboard() {
   const [isLoading, setIsLoading] = useState(false)
   const [selectedChart, setSelectedChart] = useState("moisture")
 
-
   // Simulate fetching updated data
   const refreshData = async () => {
     setIsLoading(true)
-
-    // Simulate API call
     await new Promise((resolve) => setTimeout(resolve, 1500))
-
-    // Generate slightly different values
     setSoilData({
       moisture: Math.max(30, Math.min(90, soilData.moisture + (Math.random() - 0.5) * 10)),
       temperature: Math.max(15, Math.min(30, soilData.temperature + (Math.random() - 0.5) * 3)),
       ph: Math.max(5, Math.min(8, soilData.ph + (Math.random() - 0.5) * 0.5)),
       lastUpdated: new Date().toISOString(),
     })
-
     setIsLoading(false)
   }
 
@@ -72,7 +64,6 @@ export default function FarmerDashboard() {
   const getSuggestions = () => {
     const suggestions = []
 
-    // Moisture suggestions
     if (soilData.moisture < 40) {
       suggestions.push({
         type: "warning",
@@ -89,7 +80,6 @@ export default function FarmerDashboard() {
       })
     }
 
-    // Temperature suggestions
     if (soilData.temperature < 18) {
       suggestions.push({
         type: "warning",
@@ -106,7 +96,6 @@ export default function FarmerDashboard() {
       })
     }
 
-    // pH suggestions
     if (soilData.ph < 5.5) {
       suggestions.push({
         type: "warning",
@@ -123,7 +112,6 @@ export default function FarmerDashboard() {
       })
     }
 
-    // If everything is good, add a positive suggestion
     if (suggestions.length === 0) {
       suggestions.push({
         type: "info",
@@ -133,7 +121,6 @@ export default function FarmerDashboard() {
       })
     }
 
-    // Add general suggestions
     suggestions.push({
       type: "info",
       title: "Scheduled Maintenance",
@@ -151,7 +138,6 @@ export default function FarmerDashboard() {
     return suggestions
   }
 
-  // Format date for display
   const formatDate = (dateString) => {
     const date = new Date(dateString)
     return date.toLocaleString()
@@ -163,22 +149,20 @@ export default function FarmerDashboard() {
     setClientLastUpdated(formatDate(soilData.lastUpdated))
   }, [soilData.lastUpdated])
 
-  // Get status color based on value
   const getStatusColor = (value, type) => {
     if (type === "moisture") {
-      if (value < 40 || value > 80) return "status-warning"
-      return "status-optimal"
+      if (value < 40 || value > 80) return "status-warning-farminformation"
+      return "status-optimal-farminformation"
     } else if (type === "temperature") {
-      if (value < 18 || value > 28) return "status-warning"
-      return "status-optimal"
+      if (value < 18 || value > 28) return "status-warning-farminformation"
+      return "status-optimal-farminformation"
     } else if (type === "ph") {
-      if (value < 5.5 || value > 7.5) return "status-warning"
-      return "status-optimal"
+      if (value < 5.5 || value > 7.5) return "status-warning-farminformation"
+      return "status-optimal-farminformation"
     }
-    return "status-optimal"
+    return "status-optimal-farminformation"
   }
 
-  // Simulate initial data load
   useEffect(() => {
     refreshData()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -187,9 +171,8 @@ export default function FarmerDashboard() {
   const suggestions = getSuggestions()
 
   return (
-    <>
-    <div className="dashboard-container">
-      <div className="container">
+    <div className="dashboard-container-farminformation">
+      <div className="container-farminformation">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -197,35 +180,36 @@ export default function FarmerDashboard() {
           style={{ display: "flex", flexDirection: "column", gap: "2rem" }}
         >
           <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-            <div className="dashboard-header">
-              <h1 className="dashboard-title">Farmer Dashboard</h1>
-              <p className="dashboard-subtitle">Monitor your soil conditions and get personalized recommendations.</p>
+            <div className="dashboard-header-farminformation">
+              <h1 className="dashboard-title-farminformation">Farmer Dashboard</h1>
+              <p className="dashboard-subtitle-farminformation">Monitor your soil conditions and get personalized recommendations.</p>
             </div>
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
-              <button onClick={refreshData} disabled={isLoading} className="btn btn-primary">
+              <button onClick={refreshData} disabled={isLoading} className="btn-farminformation btn-primary-farminformation">
                 <RefreshCw
-                  className={isLoading ? "animate-rotate" : ""}
-                  style={{ marginRight: "8px", width: "16px", height: "16px" }} />
+                  className={isLoading ? "animate-rotate-farminformation" : ""}
+                  style={{ marginRight: "8px", width: "16px", height: "16px" }}
+                />
                 {isLoading ? "Refreshing..." : "Refresh Data"}
               </button>
             </div>
           </div>
 
-          <div className="stats-grid">
+          <div className="stats-grid-farminformation">
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, delay: 0.1 }}
             >
-              <div className="stat-card">
-                <div className="stat-header">
-                  <div className="stat-title">Soil Moisture</div>
-                  <Droplets className="stat-icon" />
+              <div className="stat-card-farminformation">
+                <div className="stat-header-farminformation">
+                  <div className="stat-title-farminformation">Soil Moisture</div>
+                  <Droplets className="stat-icon-farminformation" />
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <div>
-                    <div className="stat-value">{soilData.moisture.toFixed(1)}%</div>
-                    <div className={`stat-status ${getStatusColor(soilData.moisture, "moisture")}`}>
+                    <div className="stat-value-farminformation">{soilData.moisture.toFixed(1)}%</div>
+                    <div className={`stat-status-farminformation ${getStatusColor(soilData.moisture, "moisture")}`}>
                       {soilData.moisture < 40 ? "Low" : soilData.moisture > 80 ? "High" : "Optimal"}
                     </div>
                   </div>
@@ -239,15 +223,15 @@ export default function FarmerDashboard() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, delay: 0.2 }}
             >
-              <div className="stat-card">
-                <div className="stat-header">
-                  <div className="stat-title">Soil Temperature</div>
-                  <ThermometerSun className="stat-icon" />
+              <div className="stat-card-farminformation">
+                <div className="stat-header-farminformation">
+                  <div className="stat-title-farminformation">Soil Temperature</div>
+                  <ThermometerSun className="stat-icon-farminformation" />
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <div>
-                    <div className="stat-value">{soilData.temperature.toFixed(1)}°C</div>
-                    <div className={`stat-status ${getStatusColor(soilData.temperature, "temperature")}`}>
+                    <div className="stat-value-farminformation">{soilData.temperature.toFixed(1)}°C</div>
+                    <div className={`stat-status-farminformation ${getStatusColor(soilData.temperature, "temperature")}`}>
                       {soilData.temperature < 18 ? "Low" : soilData.temperature > 28 ? "High" : "Optimal"}
                     </div>
                   </div>
@@ -261,15 +245,15 @@ export default function FarmerDashboard() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, delay: 0.3 }}
             >
-              <div className="stat-card">
-                <div className="stat-header">
-                  <div className="stat-title">Soil pH</div>
-                  <Flask className="stat-icon" />
+              <div className="stat-card-farminformation">
+                <div className="stat-header-farminformation">
+                  <div className="stat-title-farminformation">Soil pH</div>
+                  <Flask className="stat-icon-farminformation" />
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <div>
-                    <div className="stat-value">{soilData.ph.toFixed(1)}</div>
-                    <div className={`stat-status ${getStatusColor(soilData.ph, "ph")}`}>
+                    <div className="stat-value-farminformation">{soilData.ph.toFixed(1)} pH</div>
+                    <div className={`stat-status-farminformation ${getStatusColor(soilData.ph, "ph")}`}>
                       {soilData.ph < 5.5 ? "Acidic" : soilData.ph > 7.5 ? "Alkaline" : "Optimal"}
                     </div>
                   </div>
@@ -284,26 +268,26 @@ export default function FarmerDashboard() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
           >
-            <div className="chart-container">
-              <div className="chart-header">
-                <div className="chart-title">Soil Data History</div>
-                <div className="chart-description">Last updated: {clientLastUpdated}</div>
+            <div className="chart-container-farminformation">
+              <div className="chart-header-farminformation">
+                <div className="chart-title-farminformation">Soil Data History</div>
+                <div className="chart-description-farminformation">Last updated: {clientLastUpdated}</div>
               </div>
-              <div className="chart-buttons">
+              <div className="chart-buttons-farminformation">
                 <button
-                  className={`chart-button ${selectedChart === "moisture" ? "active" : ""}`}
+                  className={`chart-button-farminformation ${selectedChart === "moisture" ? "active-farminformation" : ""}`}
                   onClick={() => setSelectedChart("moisture")}
                 >
                   Moisture Graph
                 </button>
                 <button
-                  className={`chart-button ${selectedChart === "temperature" ? "active" : ""}`}
+                  className={`chart-button-farminformation ${selectedChart === "temperature" ? "active-farminformation" : ""}`}
                   onClick={() => setSelectedChart("temperature")}
                 >
                   Temperature Graph
                 </button>
                 <button
-                  className={`chart-button ${selectedChart === "ph" ? "active" : ""}`}
+                  className={`chart-button-farminformation ${selectedChart === "ph" ? "active-farminformation" : ""}`}
                   onClick={() => setSelectedChart("ph")}
                 >
                   pH Graph
@@ -318,10 +302,10 @@ export default function FarmerDashboard() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.5 }}
           >
-            <div className="chart-container">
-              <div className="chart-header">
-                <div className="chart-title">Recommendations & Alerts</div>
-                <div className="chart-description">Based on your current soil conditions</div>
+            <div className="chart-container-farminformation">
+              <div className="chart-header-farminformation">
+                <div className="chart-title-farminformation">Recommendations & Alerts</div>
+                <div className="chart-description-farminformation">Based on your current soil conditions</div>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
                 {suggestions.map((suggestion, index) => (
@@ -331,7 +315,7 @@ export default function FarmerDashboard() {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.3, delay: 0.1 * index }}
                   >
-                    <div className={`alert alert-${suggestion.type === "warning" ? "warning" : "info"}`}>
+                    <div className={`alert-farminformation alert-${suggestion.type}-farminformation`}>
                       <suggestion.icon style={{ width: "16px", height: "16px" }} />
                       <div>
                         <div style={{ fontWeight: "600", marginBottom: "4px" }}>{suggestion.title}</div>
@@ -345,6 +329,6 @@ export default function FarmerDashboard() {
           </motion.div>
         </motion.div>
       </div>
-    </div></>
+    </div>
   )
 }

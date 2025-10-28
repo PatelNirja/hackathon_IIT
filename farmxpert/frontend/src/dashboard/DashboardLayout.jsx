@@ -9,7 +9,6 @@ import '../styles/components/OfflineIndicator.css';
 
 const DashboardLayout = () => {
   const location = useLocation();
-  console.log('DashboardLayout rendered, current path:', location.pathname);
   const [farmData, setFarmData] = useState({
     farm_name: 'Krishna farm',
     location: 'Ahmedabad, Gujarat',

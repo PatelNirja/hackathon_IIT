@@ -12,6 +12,7 @@
   flex-direction: column;
   height: 100%;
   min-height: 500px;
+  transition: margin-right 0.3s ease;
 }
 
 /* Dashboard Layout Animations */
@@ -160,7 +161,7 @@
   }
   
   /* Content Grid - Main Layout Container */
-  .content-grid {
+.content-grid {
     flex: 1;
     display: grid;
     grid-template-columns: 1fr 0px 0px; /* chat-section, hover-zone, agent-details */
@@ -291,6 +292,12 @@
   .content-grid:hover {
     grid-template-columns: 1fr 15px 300px;
   }
+
+/* When AgentDetails is open (hovered), shift chat to the left by the panel width */
+.agent-details-open .content-grid { grid-template-columns: 1fr 15px 300px; }
+
+/* Fallback for the simple flex layout used by DashboardLayout.jsx */
+.agent-details-open .chat-agent-container .chat-wrapper { margin-right: 300px; }
 
   /* Agent Details Container */
   .container-agent {
@@ -479,10 +486,6 @@
   @media (max-width: 480px) {
     .main-dashboard {
       padding-top: 60px;
-    }
-    
-    .chat-agent-container {
-      height: calc(100vh - 60px);
     }
     
     .content-grid {

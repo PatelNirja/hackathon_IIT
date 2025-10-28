@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import '../styles/Dashboard/AgentDetails.css';
 
 const AGENT_INFO = {
@@ -53,29 +53,119 @@ const AGENT_INFO = {
 
 const AgentDetails = ({ agent }) => {
   const [isVisible, setIsVisible] = useState(false);
+  const [hideTimer, setHideTimer] = useState(null);
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 768);
   const info = AGENT_INFO[agent] || AGENT_INFO['super-agent'];
   
   // Calculate if content might overflow (rough estimate)
   const hasLongContent = info.capabilities.length > 3 || info.tools.length > 4;
   
-  const toggleVisibility = () => {
+  const toggleVisibility = (e) => {
+    if (e) { 
+      // Avoid preventDefault on passive touch listeners
+      e.stopPropagation(); 
+    }
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+      setHideTimer(null);
+    }
     setIsVisible(!isVisible);
   };
   
+  const handleEnter = () => {
+    // Disable hover on mobile
+    if (isMobile) return;
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+      setHideTimer(null);
+    }
+    setIsVisible(true);
+  };
+
+  const handleLeave = () => {
+    // Disable hover on mobile
+    if (isMobile) return;
+    const t = setTimeout(() => setIsVisible(false), 200);
+    setHideTimer(t);
+  };
+
+  // Explicit open/close helpers to avoid rapid oscillation
+  const openPanel = (e) => {
+    if (e) { 
+      // Avoid preventDefault to prevent passive listener warning
+      e.stopPropagation(); 
+    }
+    if (hideTimer) { 
+      clearTimeout(hideTimer); 
+      setHideTimer(null); 
+    }
+    setIsVisible(true);
+  };
+
+  const closePanel = (e) => {
+    if (e) { 
+      // Avoid preventDefault to prevent passive listener warning
+      e.stopPropagation(); 
+    }
+    if (hideTimer) { 
+      clearTimeout(hideTimer); 
+      setHideTimer(null); 
+    }
+    setIsVisible(false);
+  };
+
+  // Reflect visibility on root for layout adjustments (shifts chat to the left)
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isVisible) {
+      root.classList.add('agent-details-open');
+    } else {
+      root.classList.remove('agent-details-open');
+    }
+  }, [isVisible]);
+
+  // Track mobile viewport width
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   return (
-    <div className={`agent-details-wrapper ${isVisible ? 'expanded' : 'collapsed'}`}>
+    <>
+      {/* Hover strip at right edge to reveal panel (tap to open on mobile) */}
+      <div
+        className="hover-reveal-AgentDetail"
+        onMouseEnter={!isMobile ? handleEnter : undefined}
+        onTouchStart={isMobile ? openPanel : undefined}
+      />
+
+      {/* Mobile overlay: tap outside to close when visible */}
+      {isMobile && isVisible && (
+        <div
+          className="agent-details-overlay"
+          onClick={closePanel}
+          onTouchEnd={closePanel}
+        />
+      )}
+      <div
+        className={`agent-details-wrapper-AgentDetail ${isVisible ? 'expanded-AgentDetail' : 'collapsed-AgentDetail'}`}
+        onMouseEnter={!isMobile ? handleEnter : undefined}
+        onMouseLeave={!isMobile ? handleLeave : undefined}
+      >
       {/* Agent Details Container */}
-      <div className="container-agent" id="agent-details-panel">
-        <div className="header-agent">
+      <div className="container-AgentDetail" id="agent-details-panel">
+        <div className="header-AgentDetail">
           <h3>Agent Details</h3>
           {/* Toggle Button - Only visible when expanded */}
           {isVisible && (
             <button 
-              className="agent-details-toggle"
+              className="agent-details-toggle-AgentDetail"
               onClick={toggleVisibility}
+              onTouchEnd={isMobile ? toggleVisibility : undefined}
               aria-label="Hide agent details"
             >
-              <div className="hamburger-icon">
+              <div className="hamburger-icon-AgentDetail">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -83,13 +173,13 @@ const AgentDetails = ({ agent }) => {
             </button>
           )}
         </div>
-        <div className={`content-agent ${hasLongContent ? 'always-visible-scroll' : ''}`}>
-          <div className="info-agent">
-            <div className="avatar-large-agent">🤖</div>
+        <div className={`content-AgentDetail ${hasLongContent ? 'always-visible-scroll-AgentDetail' : ''}`}>
+          <div className="info-AgentDetail">
+            <div className="avatar-large-AgentDetail">🤖</div>
             <h4>{info.name}</h4>
             <p>{info.description}</p>
           </div>
-          <div className="capabilities-agent">
+          <div className="capabilities-AgentDetail">
             <h5>Capabilities</h5>
             <ul>
               {info.capabilities.map((capability, index) => (
@@ -97,32 +187,18 @@ const AgentDetails = ({ agent }) => {
               ))}
             </ul>
           </div>
-          <div className="tools-agent">
+          <div className="tools-AgentDetail">
             <h5>Available Tools</h5>
-            <div className="list-agent">
+            <div className="list-AgentDetail">
               {info.tools.map((tool, index) => (
-                <span key={index} className="tag-agent">{tool}</span>
+                <span key={index} className="tag-AgentDetail">{tool}</span>
               ))}
             </div>
           </div>
         </div>
       </div>
-      
-      {/* Collapsed State Toggle Button - Only visible when collapsed */}
-      {/* {!isVisible && (
-        <button 
-          className="agent-details-toggle collapsed-toggle"
-          onClick={toggleVisibility}
-          aria-label="Show agent details"
-        >
-          <div className="hamburger-icon">
-            <span></span>
-            <span></span>
-            <span></span>
-          </div>
-        </button>
-      )} */}
-    </div>
+      </div>
+    </>
   );
 };
 

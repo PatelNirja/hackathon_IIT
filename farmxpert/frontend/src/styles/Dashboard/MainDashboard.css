@@ -1,29 +1,42 @@
 .main-dashboard-layout {
   display: flex;
   min-height: 100vh;
-  background-color: #f8fafc;
+  background-color: var(--primary-bg);
+  transition: background-color 0.3s ease;
 }
 
 .main-dashboard-content {
   flex: 1;
-  margin-left: 15.625%; /* Same width as sidebar */
-  padding: 0;
-  background-color: #f8fafc;
+  /* default: desktop baseline; will be overridden by media queries and toggle state */
+  margin-left: 15.625%;
+  width: 100%;
+  background-color: var(--secondary-bg);
   min-height: 100vh;
-  transition: margin-left 0.3s ease;
+  transition: margin-left 0.3s ease, background-color 0.3s ease;
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
+/* Responsive adjustments per requirements */
+@media (min-width: 1025px) {
   .main-dashboard-content {
-    margin-left: 200px; /* Adjust for smaller sidebar */
+    margin-left: 15.625%;
   }
 }
 
-@media (max-width: 480px) {
+@media (min-width: 768px) and (max-width: 1024px) {
   .main-dashboard-content {
-    margin-left: 60px; /* Adjust for mobile sidebar */
+    margin-left: 8%;
   }
+}
+
+@media (max-width: 767px) {
+  .main-dashboard-content {
+    margin-left: 0;
+  }
+}
+
+/* When sidebar/menu is toggled off, force margin-left: 0 for all sizes */
+.sidebar-closed .main-dashboard-content {
+  margin-left: 0 !important;
 }
 
 /* Ensure content doesn't get cut off */

@@ -146,14 +146,20 @@
   top: 0;
   left: 0;
   width: 15.625%;
-  height: 100vh;
+  height: 100%;
   background: var(--primary-bg);
   backdrop-filter: blur(20px);
   border-right: 1px solid var(--glass-border);
   z-index: 1000;
   overflow-x: hidden;
   transform: translateX(0);
-  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: transform 0.5s ease, margin-left 0.3s ease;
+}
+
+/* Ensure no artificial delay on open/close for responsiveness */
+.sidebar-sidebar.sidebar-open-sidebar,
+.sidebar-sidebar:not(.sidebar-open-sidebar) {
+  transition-delay: 0s;
 }
 
 .sidebar-sidebar.sidebar-open-sidebar1 {
@@ -986,8 +992,8 @@
 
 @media (max-width: 768px) {
   .sidebar-sidebar {
-    width: 100vw;
-    transform: translateX(-100vw);
+    width: 50vw; /* Responsive: take 50% of viewport width */
+    transform: translateX(-50vw);
   }
 
   .sidebar-sidebar.sidebar-open-sidebar {
@@ -1278,4 +1284,119 @@
   .sidebar-user-profile-sidebar .profile-dropdown-sidebar {
     border: 2px solid var(--border-medium);
   }
+}
+
+.sidebar-toggle-btn-sidebar {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1001;
+  width: 48px;
+  height: 48px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 20px var(--shadow-light);
+  backdrop-filter: blur(10px);
+  color: var(--text-primary);
+}
+
+.sidebar-toggle-btn-sidebar:hover {
+  background: var(--tertiary-bg);
+  transform: scale(1.05);
+  box-shadow: 0 8px 30px var(--shadow-medium);
+  border-color: var(--brand-primary);
+}
+
+.sidebar-toggle-btn-sidebar:active {
+  transform: scale(0.95);
+}
+
+.sidebar-toggle-btn-sidebar svg {
+  transition: all 0.3s ease;
+}
+
+.sidebar-toggle-btn-sidebar:hover svg {
+  stroke: var(--brand-primary);
+}
+
+/* Adjust sidebar position when closed on desktop */
+@media (min-width: 769px) {
+  .sidebar-sidebar {
+    transform: translateX(0);
+  }
+  
+  .sidebar-sidebar:not(.sidebar-open-sidebar) {
+    transform: translateX(-100%);
+  }
+  
+  /* When sidebar is closed, move toggle button to left edge */
+  body:has(.sidebar-sidebar:not(.sidebar-open-sidebar)) .sidebar-toggle-btn-sidebar {
+    left: 1rem;
+  }
+  
+  /* When sidebar is open, move toggle button to right of sidebar */
+  body:has(.sidebar-sidebar.sidebar-open-sidebar) .sidebar-toggle-btn-sidebar {
+    left: calc(11.625% + 1rem);
+  }
+}
+
+/* Mobile adjustments */
+@media (max-width: 768px) {
+  .sidebar-toggle-btn-sidebar {
+    width: 44px;
+    height: 44px;
+    top: 0.75rem;
+    left: 0.75rem;
+  }
+  
+  /* Always show at left on mobile */
+  body:has(.sidebar-sidebar.sidebar-open-sidebar) .sidebar-toggle-btn-sidebar {
+    left: 0.75rem;
+    z-index: 1002;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar-toggle-btn-sidebar {
+    width: 40px;
+    height: 40px;
+    top: 0.5rem;
+    left: 0.5rem;
+  }
+}
+
+/* Animation for toggle button */
+@keyframes slideInToggle {
+  from {
+    opacity: 0;
+    transform: translateX(-20px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.sidebar-toggle-btn-sidebar {
+  animation: slideInToggle 0.3s ease-out;
+}
+
+/* Pulse animation on first load */
+@keyframes pulseToggle {
+  0%, 100% {
+    box-shadow: 0 4px 20px var(--shadow-light);
+  }
+  50% {
+    box-shadow: 0 4px 30px var(--brand-primary);
+  }
+}
+
+.sidebar-toggle-btn-sidebar.pulse-animation {
+  animation: pulseToggle 2s ease-in-out 3;
 }

@@ -1,6 +1,30 @@
-import { useMemo } from "react"
+import { useMemo, useEffect, useState } from "react"
 
 export default function SoilGauge({ value, type }) {
+  const [theme, setTheme] = useState(() => {
+    if (typeof window === 'undefined') return 'dark'
+    const stored = window.localStorage?.getItem('theme')
+    if (stored) return stored
+    return document.documentElement.getAttribute('data-theme') || 'dark'
+  })
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    const updateTheme = () => {
+      const attr = document.documentElement.getAttribute('data-theme')
+      const stored = window.localStorage?.getItem('theme')
+      setTheme(stored || attr || 'dark')
+    }
+    const observer = new MutationObserver(updateTheme)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    window.addEventListener('storage', updateTheme)
+    // Sync immediately on mount in case Sidebar hasn't set attribute yet
+    updateTheme()
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('storage', updateTheme)
+    }
+  }, [])
   const { color, unit } = useMemo(() => {
     switch (type) {
       case "moisture":
@@ -41,13 +65,14 @@ export default function SoilGauge({ value, type }) {
   const circumference = 2 * Math.PI * 45
   const strokeDasharray = circumference
   const strokeDashoffset = circumference - (value / 100) * circumference
+  const trackColor = useMemo(() => (theme === 'dark' ? '#3a3a3a' : '#c7c9cc'), [theme])
 
   return (
     <div style={{ display: "flex", justifyContent: "center", marginTop: "1rem" }}>
       <div style={{ position: "relative", width: "120px", height: "120px" }}>
         <svg width="120" height="120" style={{ transform: "rotate(-90deg)" }}>
           {/* Background circle */}
-          <circle cx="60" cy="60" r="45" stroke="#454545" strokeWidth="8" fill="transparent" />
+          <circle cx="60" cy="60" r="45" stroke={trackColor} strokeWidth="8" fill="transparent" />
           {/* Progress circle */}
           <circle
             cx="60"

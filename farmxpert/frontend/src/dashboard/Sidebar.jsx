@@ -3,11 +3,11 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import "../styles/Dashboard/Sidebar.css";
 
-const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
+const Sidebar = ({ onLogout }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  console.log("Sidebar rendered, isOpen:", isOpen);
+  const [isOpen, setIsOpen] = useState(true);
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem("theme") || "dark";
   });
@@ -20,20 +20,46 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
   });
   const [showProfileMenu, setShowProfileMenu] = useState(false);
 
+  // Handle window resize
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth <= 768);
+      const mobile = window.innerWidth <= 768;
+      setIsMobile(mobile);
+      
+      // Auto-close sidebar on mobile, auto-open on desktop
+      if (mobile) {
+        setIsOpen(false);
+      } else {
+        setIsOpen(true);
+      }
     };
+
+    // Set initial state
+    handleResize();
 
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  // Reflect sidebar open/closed state on the root element for CSS to react to
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isOpen) {
+      root.classList.add("sidebar-open");
+      root.classList.remove("sidebar-closed");
+    } else {
+      root.classList.add("sidebar-closed");
+      root.classList.remove("sidebar-open");
+    }
+  }, [isOpen]);
+
+  // Handle theme
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("theme", theme);
   }, [theme]);
 
+  // Close profile menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
@@ -73,10 +99,9 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
   };
 
   const handleNavigation = (path) => {
-    console.log("SidebarForDashboard: Navigating to:", path);
     navigate(path);
-    if (isMobile && onClose) {
-      onClose();
+    if (isMobile) {
+      setIsOpen(false);
     }
   };
 
@@ -84,12 +109,53 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
     setShowProfileMenu(!showProfileMenu);
   };
 
+  const toggleSidebar = () => {
+    setIsOpen(!isOpen);
+  };
+
+  const closeSidebar = () => {
+    setIsOpen(false);
+  };
+
   return (
     <>
+      {/* Hamburger Toggle Button - Visible on all screens */}
+      <button
+        className="sidebar-toggle-btn-sidebar"
+        onClick={toggleSidebar}
+        aria-label={isOpen ? "Close sidebar" : "Open sidebar"}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {isOpen ? (
+            <>
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </>
+          ) : (
+            <>
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </>
+          )}
+        </svg>
+      </button>
+
+      {/* Overlay for mobile */}
       {isMobile && isOpen && (
-        <div className="sidebar-overlay-sidebar" onClick={onClose}></div>
+        <div className="sidebar-overlay-sidebar" onClick={closeSidebar}></div>
       )}
 
+      {/* Sidebar */}
       <div
         className={`sidebar-sidebar ${isOpen ? "sidebar-open-sidebar" : ""}`}
       >
@@ -108,7 +174,7 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
             </div>
 
             {isMobile && (
-              <button className="close-btn-sidebar" onClick={onClose}>
+              <button className="close-btn-sidebar" onClick={closeSidebar}>
                 <span className="close-icon-sidebar">×</span>
               </button>
             )}
@@ -232,6 +298,7 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
                 <NavLink
                   className={({ isActive }) => `agent-item-sidebar ${isActive ? 'active' : ''}`}
                   to="/dashboard/farm-information"
+                  onClick={() => handleNavigation("/dashboard/farm-information")}
                 >
                   <svg
                     className="agent-icon-sidebar"
@@ -256,6 +323,7 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
                 <NavLink
                   className={({ isActive }) => `agent-item-sidebar ${isActive ? 'active' : ''}`}
                   to="/dashboard/orchestrator"
+                  onClick={() => handleNavigation("/dashboard/orchestrator")}
                 >
                   <svg
                     className="agent-icon-sidebar"
@@ -268,7 +336,6 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   >
-                    {/* Main chip body */}
                     <rect
                       x="7"
                       y="7"
@@ -277,8 +344,6 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
                       rx="1.5"
                       strokeWidth="2"
                     />
-
-                    {/* Inner core */}
                     <rect
                       x="10"
                       y="10"
@@ -288,34 +353,22 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
                       fill="currentColor"
                       opacity="0.2"
                     />
-
-                    {/* Top connections */}
                     <line x1="9" y1="7" x2="9" y2="4" strokeWidth="1.5" />
                     <line x1="12" y1="7" x2="12" y2="3" strokeWidth="1.5" />
                     <line x1="15" y1="7" x2="15" y2="4" strokeWidth="1.5" />
-
-                    {/* Right connections */}
                     <line x1="17" y1="9" x2="20" y2="9" strokeWidth="1.5" />
                     <line x1="17" y1="12" x2="21" y2="12" strokeWidth="1.5" />
                     <line x1="17" y1="15" x2="20" y2="15" strokeWidth="1.5" />
-
-                    {/* Bottom connections */}
                     <line x1="9" y1="17" x2="9" y2="20" strokeWidth="1.5" />
                     <line x1="12" y1="17" x2="12" y2="21" strokeWidth="1.5" />
                     <line x1="15" y1="17" x2="15" y2="20" strokeWidth="1.5" />
-
-                    {/* Left connections */}
                     <line x1="7" y1="9" x2="4" y2="9" strokeWidth="1.5" />
                     <line x1="7" y1="12" x2="3" y2="12" strokeWidth="1.5" />
                     <line x1="7" y1="15" x2="4" y2="15" strokeWidth="1.5" />
-
-                    {/* Corner accent dots */}
                     <circle cx="8.5" cy="8.5" r="0.8" fill="currentColor" />
                     <circle cx="15.5" cy="8.5" r="0.8" fill="currentColor" />
                     <circle cx="8.5" cy="15.5" r="0.8" fill="currentColor" />
                     <circle cx="15.5" cy="15.5" r="0.8" fill="currentColor" />
-
-                    {/* Center accent lines */}
                     <line
                       x1="10.5"
                       y1="12"
@@ -337,7 +390,11 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
                   <span className="agent-status-sidebar active-sidebar"></span>
                 </NavLink>
 
-                <NavLink className={({ isActive }) => `agent-item-sidebar ${isActive ? 'active' : ''}`} to="/dashboard/profile">
+                <NavLink 
+                  className={({ isActive }) => `agent-item-sidebar ${isActive ? 'active' : ''}`} 
+                  to="/dashboard/profile"
+                  onClick={() => handleNavigation("/dashboard/profile")}
+                >
                   <svg
                     className="agent-icon-sidebar"
                     viewBox="0 0 24 24"
@@ -467,7 +524,6 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
                     <button
                       className="profile-menu-item-sidebar logout-btn-sidebar"
                       onClick={() => {
-                        console.log("Logout button clicked in sidebar");
                         onLogout();
                       }}
                     >

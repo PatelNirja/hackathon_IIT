@@ -12,9 +12,9 @@ const ChatPanel = ({ agent, farmData, sessionId }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const messagesEndRef = useRef(null);
+  const textareaRef = useRef(null);
 
-  // Debug logging
-  console.log('ChatPanel rendered with agent:', agent);
+  // Debug logging removed
 
   useEffect(() => {
     setMessages([{
@@ -42,6 +42,14 @@ const ChatPanel = ({ agent, farmData, sessionId }) => {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // Auto-resize textarea
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = textareaRef.current.scrollHeight + 'px';
+    }
+  }, [inputValue]);
 
   const getAgentDisplayName = (name) => {
     const map = {
@@ -84,7 +92,6 @@ const ChatPanel = ({ agent, farmData, sessionId }) => {
   ];
 
   const handleAgentChange = (selectedAgent) => {
-    console.log('Changing agent to:', selectedAgent.name, 'Path:', selectedAgent.path);
     navigate(selectedAgent.path);
     setIsDropdownOpen(false);
   };
@@ -301,38 +308,9 @@ const ChatPanel = ({ agent, farmData, sessionId }) => {
   const setSuggestionText = (text) => {
     setInputValue(text);
     // Optional: Auto-focus the textarea after setting text
-    const textarea = document.querySelector('.chat-input-wrapper textarea');
-    if (textarea) {
-      textarea.focus();
+    if (textareaRef.current) {
+      textareaRef.current.focus();
     }
-  };
-
-  const testFormatting = () => {
-    const testMessage = {
-      id: Date.now(),
-      type: 'assistant',
-      content: `Direct Answer:
-Focus on crops that thrive in monsoon conditions.
-
-Recommendations:
- Rice (Oryza sativa): A staple crop, well-suited to abundant rainfall
- Bajra (Pennisetum glaucum): A drought-resistant millet that can tolerate fluctuating rainfall
- Maize (Zea mays): A versatile crop that performs well in warm, humid climates
- Vegetables (e.g., Okra, Spinach, Bitter Gourd): Many vegetables flourish during the rainy season
-
-Scientific Reasoning:
-Rice requires consistent moisture and thrives in flooded fields. Bajra has drought tolerance, making it reliable even with inconsistent rainfall. Maize prefers warm temperatures and ample moisture, aligning with rainy season conditions.
-
-Warnings / Considerations:
- Waterlogging: Excessive rainfall can damage crops; proper drainage is essential
- Pest and Disease Management: Humid conditions increase pressure; proactive strategies are advised
-
-Additional Information:
-Soil testing is crucial for determining nutrient levels and adjusting fertilizer application. Consult local agricultural extension offices for tailored advice.`,
-      timestamp: new Date().toISOString(),
-      isStreaming: false
-    };
-    setMessages((prev) => [...prev, testMessage]);
   };
 
   return (
@@ -350,13 +328,11 @@ Soil testing is crucial for determining nutrient levels and adjusting fertilizer
                 <div>
                   {renderStructuredText(m.content)}
                   {m.isStreaming && (
-
-                    // <span className="streaming-cursor">|</span>
-                  <div className="typing-indicator">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                  </div>
+                    <div className="typing-indicator">
+                      <span></span>
+                      <span></span>
+                      <span></span>
+                    </div>
                   )}
                 </div>
               ) : (
@@ -365,19 +341,6 @@ Soil testing is crucial for determining nutrient levels and adjusting fertilizer
             </div>
           </div>
         ))}
-        {/* {isLoading && (
-          <div className="message" data-type="assistant">
-            <div className="message-header">
-              <span className="message-agent">Farm Orchestrator</span>
-              <span className="message-time">{formatTime(new Date().toISOString())}</span>
-            </div>
-            <div className="typing-indicator">
-              <span></span>
-              <span></span>
-              <span></span>
-            </div>
-          </div>
-        )} */}
         <div ref={messagesEndRef} />
       </div>
       <div className="chat-input-container">
@@ -395,7 +358,7 @@ Soil testing is crucial for determining nutrient levels and adjusting fertilizer
               <div className="agent-dropdown-menu">
                 {agentOptions.map((option, index) => {
                   const Icon = option.icon;
-                  const isGroupSeparator = index === 1 || index === 9 || index === 13; // After Super Agent, Farm Operations, and Analytics
+                  const isGroupSeparator = index === 1 || index === 9 || index === 13;
                   const isCurrentAgent = option.id === agent || (agent === 'super-agent' && option.id === 'orchestrator');
                   return (
                     <button
@@ -415,10 +378,11 @@ Soil testing is crucial for determining nutrient levels and adjusting fertilizer
         </div>
         <div className="chat-input-wrapper">
           <textarea
+            ref={textareaRef}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyPress={handleKeyPress}
-            placeholder="Ask me anything about farming... (e.g., 'What crops should I plant this season?')"
+            placeholder="Ask me anything about farming..."
             rows="1"
             disabled={isLoading}
           />
@@ -444,9 +408,6 @@ Soil testing is crucial for determining nutrient levels and adjusting fertilizer
           </button>
           <button className="suggestion-chip" onClick={() => setSuggestionText("What's the weather forecast for my area?")}>
             Weather forecast
-          </button>
-          <button className="suggestion-chip" onClick={() => testFormatting()}>
-            Test Formatting
           </button>
         </div>
       </div>
