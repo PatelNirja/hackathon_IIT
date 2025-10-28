@@ -230,7 +230,7 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
                 key={`main_menu_${animationKeys.main_menu}`}
               >
                 <NavLink
-                  className="agent-item-sidebar"
+                  className={({ isActive }) => `agent-item-sidebar ${isActive ? 'active' : ''}`}
                   to="/dashboard/farm-information"
                 >
                   <svg
@@ -253,9 +253,9 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
                   <span className="agent-status-sidebar active-sidebar"></span>
                 </NavLink>
 
-                <div
-                  className="agent-item-sidebar"
-                  onClick={() => handleNavigation("/dashboard/orchestrator")}
+                <NavLink
+                  className={({ isActive }) => `agent-item-sidebar ${isActive ? 'active' : ''}`}
+                  to="/dashboard/orchestrator"
                 >
                   <svg
                     className="agent-icon-sidebar"
@@ -335,9 +335,9 @@ const Sidebar = ({ isOpen = true, onClose, onLogout }) => {
                   </svg>
                   <span className="agent-name-sidebar">AI</span>
                   <span className="agent-status-sidebar active-sidebar"></span>
-                </div>
+                </NavLink>
 
-                <NavLink className="agent-item-sidebar" to="/dashboard/profile">
+                <NavLink className={({ isActive }) => `agent-item-sidebar ${isActive ? 'active' : ''}`} to="/dashboard/profile">
                   <svg
                     className="agent-icon-sidebar"
                     viewBox="0 0 24 24"

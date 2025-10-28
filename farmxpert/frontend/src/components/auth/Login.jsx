@@ -47,7 +47,7 @@ const Login = () => {
       if (result.success) {
         setSuccess('Login successful! Redirecting...');
         setTimeout(() => {
-          navigate('/dashboard/orchestrator');
+          navigate('/dashboard/farm-information');
         }, 1000);
       } else {
         setError(result.error || 'Login failed');
