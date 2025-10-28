@@ -19,7 +19,6 @@ Thumbs.db
 .DS_Store
 
 # Local config
-.env
 
 # Byte-compiled / optimized / DLL files
 build/
