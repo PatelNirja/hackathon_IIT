@@ -10,10 +10,10 @@ export default function Home() {
 
       {/* Hero Section with Video Background */}
       <section
-        className="hero-section"
+        className="hero-section-landingpage"
         style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}
       >
-        <video
+        {/* <video
           src="/video/3-d-paths-greenmodel.mp4"
           autoPlay
           muted
@@ -28,9 +28,9 @@ export default function Home() {
             objectFit: 'cover',
             zIndex: 0,
           }}
-        />
+        /> */}
         <div
-          className="hero-content"
+          className="hero-content-landingpage"
           style={{
             position: 'relative',
             zIndex: 1,
@@ -41,16 +41,16 @@ export default function Home() {
             textAlign: 'center',
           }}
         >
-          <h1 className="hero-title">Smart Agriculture for the Modern Farmer</h1>
-          <p className="hero-subtitle">
+          <h1 className="hero-title-landingpage">Smart Agriculture for the Modern Farmer</h1>
+          <p className="hero-subtitle-landingpage">
             Monitor your soil conditions, receive personalized recommendations, and optimize your crop yield with our
             advanced farming platform powered by cutting-edge technology.
           </p>
-          <div className="hero-actions">
-            <a href="/register" className="btn btn-primary">
+          <div className="hero-actions-landingpage">
+            <a href="/register" className="btn-landingpage btn-primary-landingpage">
               Get Started <ArrowRight className="ml-2" style={{ width: "16px", height: "16px" }} />
             </a>
-            <a href="/about" className="btn btn-secondary-1">
+            <a href="/about" className="btn-landingpage btn-secondary-1-landingpage">
               Learn More
             </a>
           </div>
@@ -58,42 +58,42 @@ export default function Home() {
       </section>
 
       {/* Features Section */}
-      <section className="features-section">
+      <section className="features-section-landingpage">
         <div className="container">
-          <div className="section-header">
-            <h2 className="section-title">Smart Farming Features</h2>
-            <p className="section-subtitle">
+          <div className="section-header-landingpage">
+            <h2 className="section-title-landingpage">Smart Farming Features</h2>
+            <p className="section-subtitle-landingpage">
               Our platform provides everything you need to monitor and optimize your farm's performance with real-time
               data and AI-powered insights.
             </p>
           </div>
-          <div className="features-grid">
-            <div className="feature-card animate-fade-in-up">
-              <div className="feature-icon">
+          <div className="features-grid-landingpage">
+            <div className="feature-card-landingpage animate-fade-in-up">
+              <div className="feature-icon-landingpage">
                 <Droplets />
               </div>
-              <h3 className="feature-title">Soil Moisture Monitoring</h3>
-              <p className="feature-description">
+              <h3 className="feature-title-landingpage">Soil Moisture Monitoring</h3>
+              <p className="feature-description-landingpage">
                 Track soil moisture levels in real-time with precision sensors and receive intelligent watering
                 recommendations based on crop type and weather conditions.
               </p>
             </div>
-            <div className="feature-card animate-fade-in-up" style={{ animationDelay: "0.2s" }}>
-              <div className="feature-icon">
+            <div className="feature-card-landingpage animate-fade-in-up" style={{ animationDelay: "0.2s" }}>
+              <div className="feature-icon-landingpage">
                 <FlaskRound />
               </div>
-              <h3 className="feature-title">pH Level Analysis</h3>
-              <p className="feature-description">
+              <h3 className="feature-title-landingpage">pH Level Analysis</h3>
+              <p className="feature-description-landingpage">
                 Monitor soil pH levels continuously and get personalized fertilizer recommendations for optimal crop
                 growth and maximum yield potential.
               </p>
             </div>
-            <div className="feature-card animate-fade-in-up" style={{ animationDelay: "0.4s" }}>
-              <div className="feature-icon">
+            <div className="feature-card-landingpage animate-fade-in-up" style={{ animationDelay: "0.4s" }}>
+              <div className="feature-icon-landingpage">
                 <Thermometer />
               </div>
-              <h3 className="feature-title">Temperature Tracking</h3>
-              <p className="feature-description">
+              <h3 className="feature-title-landingpage">Temperature Tracking</h3>
+              <p className="feature-description-landingpage">
                 Keep track of soil temperature variations and receive alerts for extreme conditions that could affect
                 your crops' health and growth.
               </p>
@@ -103,54 +103,54 @@ export default function Home() {
       </section>
 
       {/* How It Works Section */}
-      <section className="how-it-works-section">
+      <section className="how-it-works-section-landingpage">
         <div className="container">
-          <div className="section-header">
-            <h2 className="section-title" style={{ color: "white" }}>
+          <div className="section-header-landingpage">
+            <h2 className="section-title-landingpage">
               How It Works
             </h2>
-            <p className="section-subtitle" style={{ color: "#cbd5e1" }}>
+            <p className="section-subtitle-landingpage">
               Our platform makes it easy to monitor and optimize your farm's performance with a simple three-step
               process.
             </p>
           </div>
-          <div className="features-grid">
-            <div className="feature-card glass" style={{ animationDelay: "0s" }}>
-              <div className="feature-icon">
+          <div className="features-grid-landingpage">
+            <div className="feature-card-landingpage glass" style={{ animationDelay: "0s" }}>
+              <div className="feature-icon-landingpage">
                 <span>1</span>
               </div>
-              <h3 className="feature-title">
+              <h3 className="feature-title-landingpage">
                 Create an Account
               </h3>
-              <p className="feature-description">
+              <p className="feature-description-landingpage">
                 Sign up as a farmer and verify your email to get started with our comprehensive agriculture platform.
               </p>
             </div>
             <div
-              className="feature-card glass"
+              className="feature-card-landingpage glass"
               style={{ animationDelay: "0.2s" }}
             >
-              <div className="feature-icon">
+              <div className="feature-icon-landingpage">
                 <span>2</span>
               </div>
-              <h3 className="feature-title">
+              <h3 className="feature-title-landingpage">
                 Set Up Your Farm
               </h3>
-              <p className="feature-description">
+              <p className="feature-description-landingpage">
                 Add your farm details and let our admin team input your soil data while we prepare sensor integration.
               </p>
             </div>
             <div
-              className="feature-card glass"
+              className="feature-card-landingpage glass"
               style={{ animationDelay: "0.4s" }}
             >
-              <div className="feature-icon">
+              <div className="feature-icon-landingpage">
                 <span>3</span>
               </div>
-              <h3 className="feature-title">
+              <h3 className="feature-title-landingpage">
                 Get Insights
               </h3>
-              <p className="feature-description">
+              <p className="feature-description-landingpage">
                 View your dashboard for real-time soil data, personalized recommendations, and actionable farming
                 insights.
               </p>
@@ -160,9 +160,9 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section className="cta-dark-bg" style={{ padding: "6rem 0", color: "white" }}>
+      <section className="cta-dark-bg-landingpage" style={{ padding: "6rem 0", color: "white" }}>
         <div className="container text-center">
-          <h2 className="section-title" style={{ color: "white", marginBottom: "1rem" }}>
+          <h2 className="section-title-landingpage">
             Ready to Optimize Your Farm?
           </h2>
           <p
@@ -172,6 +172,7 @@ export default function Home() {
               opacity: 0.9,
               maxWidth: "600px",
               margin: "0 auto 2rem",
+              color: "var(--landing-subtitle-color)",
             }}
           >
             Join thousands of farmers who are already using our platform to improve their crop yield and farming
@@ -179,10 +180,8 @@ export default function Home() {
           </p>
           <a
             href="/register"
-            className="btn"
+            className="btn-landingpage-new"
             style={{
-              background: "#292929",
-              color: "#22c55e",
               fontSize: "1.125rem",
               padding: "16px 32px",
             }}

@@ -8,8 +8,8 @@ import NavbarLanding from '../../LandingPage/NavbarLanding';
 
 // Loading spinner component
 const LoadingSpinner = () => (
-  <div className="loading-spinner">
-    <div className="spinner"></div>
+  <div className="loading-spinner-login">
+    <div className="spinner-login"></div>
   </div>
 );
 
@@ -60,111 +60,108 @@ const Login = () => {
   };
 
   return (
-    <div className="dashboard-container-log">
-      <NavbarLanding />
-      <div className="infinity-glow-background">
-      <InfinityGlowBackground/>
+    <div className="dashboard-container-login">
+      <div className="navbar-wrapper-login">
+        <NavbarLanding />
       </div>
       
-      <div className="container-log">
-        <div className="card-log">
-          <div className="card-header-log">
-            <div style={{ display: "inline-block", marginBottom: "1rem" }}>
-              <div style={{ 
-                fontSize: "48px", 
-                color: "#22c55e",
-                filter: "drop-shadow(0 4px 8px rgba(34, 197, 94, 0.3))"
-              }}>
+      <div className="infinity-glow-background-login">
+        <InfinityGlowBackground/>
+      </div>
+      
+      <div className="container-login">
+        <div className="card-login">
+          <div className="card-header-login">
+            <div className="icon-wrapper-login">
+              <div className="emoji-icon-login">
                 🌾
               </div>
             </div>
-            <h1 className="card-title-log">
+            <h1 className="card-title-login">
               Welcome Back
             </h1>
-            <p className="card-description-log">Sign in to access your farm management dashboard</p>
+            <p className="card-description-login">Sign in to access your farm management dashboard</p>
           </div>
 
-          <div>
+          <div className="form-content-login">
             {error && (
-              <div className="alert-log alert-warning-log">
-                {error}
+              <div className="alert-login alert-warning-login">
+                <span className="alert-icon-login">⚠️</span>
+                <span>{error}</span>
               </div>
             )}
 
             {success && (
-              <div className="alert-log alert-success-log">
-                {success}
+              <div className="alert-login alert-success-login">
+                <span className="alert-icon-login">✓</span>
+                <span>{success}</span>
               </div>
             )}
 
-            <div className="form-group-log">
-              <label className="form-label-log">Username or Email</label>
-              <input 
-                className="form-input-log" 
-                type="text" 
-                name="username"
-                placeholder="Enter your username or email" 
-                value={formData.username}
-                onChange={handleChange}
-                disabled={loading}
-              />
-            </div>
+            <form onSubmit={handleSubmit}>
+              <div className="form-group-login">
+                <label className="form-label-login">Username or Email</label>
+                <input 
+                  className="form-input-login" 
+                  type="text" 
+                  name="username"
+                  placeholder="Enter your username or email" 
+                  value={formData.username}
+                  onChange={handleChange}
+                  disabled={loading}
+                  autoComplete="username"
+                />
+              </div>
 
-            <div className="form-group-log">
-              <label className="form-label-log">Password</label>
-              <PasswordInput
-                className="form-input-log"
-                name="password"
-                placeholder="Enter your password" 
-                value={formData.password}
-                onChange={handleChange}
-                disabled={loading}
-              />
-            </div>
+              <div className="form-group-login">
+                <label className="form-label-login">Password</label>
+                <PasswordInput
+                  className="form-input-login"
+                  name="password"
+                  placeholder="Enter your password" 
+                  value={formData.password}
+                  onChange={handleChange}
+                  disabled={loading}
+                />
+              </div>
 
-            <div style={{ textAlign: "right", fontSize: "0.875rem", marginBottom: "1.5rem" }}>
-              <Link to="/forgot-password" style={{ color: "#22c55e", textDecoration: "none" }}>
-                Forgot password?
-              </Link>
-            </div>
+              <div className="forgot-password-login">
+                <Link to="/forgot-password" className="forgot-link-login">
+                  Forgot password?
+                </Link>
+              </div>
 
-            <button 
-              type="button"
-              onClick={handleSubmit}
-              className="btn-log btn-primary-log" 
-              disabled={loading || !formData.username || !formData.password}
-            >
-              {loading ? (
-                <>
-                  <div className="spinner" style={{ 
-                    width: "16px", 
-                    height: "16px", 
-                    border: "2px solid transparent", 
-                    borderTop: "2px solid white", 
-                    borderRadius: "50%", 
-                    animation: "spin 1s linear infinite",
-                    marginRight: "8px" 
-                  }} />
-                  Signing in...
-                </>
-              ) : (
-                "Sign In"
-              )}
-            </button>
+              <button 
+                type="submit"
+                className="btn-login btn-primary-login" 
+                disabled={loading || !formData.username || !formData.password}
+              >
+                {loading ? (
+                  <>
+                    <div className="spinner-inline-login" />
+                    Signing in...
+                  </>
+                ) : (
+                  "Sign In"
+                )}
+              </button>
+            </form>
           </div>
 
-          <div style={{ textAlign: "center", marginTop: "1.5rem", fontSize: "0.875rem" }}>
+          <div className="signup-link-login">
             Don't have an account?{" "}
-            <Link to="/register" style={{ color: "#22c55e", fontWeight: "600", textDecoration: "none" }}>
+            <Link to="/register" className="signup-link-highlight-login">
               Sign up here
             </Link>
           </div>
 
-          <div className="demo-section">
-            <p className="demo-title">Demo Accounts:</p>
-            <p>Farmer: farmer@demo.com</p>
-            <p>Admin: admin@demo.com</p>
-            <p style={{ marginTop: "8px" }}>Password: any password</p>
+          <div className="demo-section-login">
+            <p className="demo-title-login">Demo Accounts:</p>
+            <div className="demo-content-login">
+              <p>Farmer: farmer@demo.com</p>
+              <p>Admin: admin@demo.com</p>
+              <p className="demo-password-login">Password: any password</p>
+            </div>
           </div>
         </div>
       </div>

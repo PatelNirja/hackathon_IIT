@@ -1,5 +1,3 @@
-/* ===== ROOT THEME VARIABLES ===== */
-
 /* LIGHT THEME (Default) */
 :root {
   /* Primary Colors */
@@ -72,6 +70,57 @@
   --card-bg: var(--secondary-bg);
   --card-border: var(--border-light);
   --card-shadow: var(--shadow-light);
+
+  /* Landing Page Specific Colors */
+  --landing-hero-text: #727272;
+  --landing-section-black: #000000;
+  --landing-card-dark: rgba(20, 20, 20, 0.9);
+  --landing-card-darker: rgba(0, 0, 0, 0.8);
+  --landing-cta-dark: #0a0a0a;
+  --landing-icon-dark: #111111;
+  
+  /* Gradient Colors for "How It Works" */
+  --gradient-orange-pink: linear-gradient(135deg, #ff6a00 0%, #ee0979 100%);
+  --gradient-brown-gold: linear-gradient(135deg, #8B4513 0%, #FFD700 100%);
+  --gradient-blue-navy: linear-gradient(135deg, #6b9dbb 0%, #3b5998 100%);
+  
+  /* Shadow Colors with Green Tint */
+  --shadow-green-light: rgba(34, 197, 94, 0.3);
+  --shadow-green-medium: rgba(34, 197, 94, 0.4);
+  --shadow-green-dark: rgba(34, 197, 94, 0.2);
+  
+  /* White Colors */
+  --white-full: #ffffff;
+  --white-translucent-10: rgba(255, 255, 255, 0.1);
+  --white-translucent-20: rgba(255, 255, 255, 0.2);
+  --white-translucent-05: rgba(255, 255, 255, 0.05);
+  
+  /* Green Translucent */
+  --green-translucent-10: rgba(34, 197, 94, 0.1);
+
+  /* Landing Page Theme-Responsive Variables - LIGHT THEME */
+  --landing-section-bg: #f5f5f5;
+  --landing-section-alternate-bg: #ffffff;
+  --landing-cta-bg: #fafafa;
+  --landing-card-bg: rgba(255, 255, 255, 0.95);
+  --landing-card-alternate-bg: rgba(255, 255, 255, 0.9);
+  --landing-card-border: rgba(0, 0, 0, 0.1);
+  --landing-card-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  --landing-card-shadow-hover: 0 20px 60px rgba(34, 197, 94, 0.15);
+  --landing-card-shimmer: linear-gradient(90deg, transparent, rgba(34, 197, 94, 0.1), transparent);
+  --landing-title-color: #2c2c2c;
+  --landing-subtitle-color: #666666;
+  --landing-description-color: #666666;
+  --landing-hero-color: #ffffff;
+  --landing-hero-gradient: linear-gradient(135deg, #2c2c2c 0%, var(--brand-primary) 100%);
+  --landing-hero-title-gradient: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-accent) 100%);
+  --btn-secondary-landing: rgba(255, 255, 255, 0.9);
+  --btn-secondary-landing-hover: rgba(255, 255, 255, 1);
+  
+  /* How It Works section - Light theme specific */
+  --how-it-works-title-color: #2c2c2c;
+  --how-it-works-subtitle-color: #666666;
+  --transparent-light: rgba(255, 255, 255, 0.5);
 }
 
 /* DARK THEME */
@@ -146,6 +195,57 @@
   --card-bg: var(--secondary-bg);
   --card-border: var(--border-light);
   --card-shadow: var(--shadow-medium);
+
+  /* Landing Page Specific Colors - Dark Theme */
+  --landing-hero-text: #cbd5e1;
+  --landing-section-black: #000000;
+  --landing-card-dark: rgba(20, 20, 20, 0.9);
+  --landing-card-darker: rgba(0, 0, 0, 0.8);
+  --landing-cta-dark: #0a0a0a;
+  --landing-icon-dark: #111111;
+  
+  /* Gradients remain same in dark theme */
+  --gradient-orange-pink: linear-gradient(135deg, #ff6a00 0%, #ee0979 100%);
+  --gradient-brown-gold: linear-gradient(135deg, #8B4513 0%, #FFD700 100%);
+  --gradient-blue-navy: linear-gradient(135deg, #6b9dbb 0%, #3b5998 100%);
+  
+  /* Shadow Colors with Green Tint - Dark Theme */
+  --shadow-green-light: rgba(34, 197, 94, 0.3);
+  --shadow-green-medium: rgba(34, 197, 94, 0.4);
+  --shadow-green-dark: rgba(34, 197, 94, 0.2);
+  
+  /* White Colors remain same */
+  --white-full: #ffffff;
+  --white-translucent-10: rgba(255, 255, 255, 0.1);
+  --white-translucent-20: rgba(255, 255, 255, 0.2);
+  --white-translucent-05: rgba(255, 255, 255, 0.05);
+  
+  /* Green Translucent */
+  --green-translucent-10: rgba(34, 197, 94, 0.1);
+
+  /* Landing Page Theme-Responsive Variables - DARK THEME */
+  --landing-section-bg: #000000;
+  --landing-section-alternate-bg: #0a0a0a;
+  --landing-cta-bg: #0a0a0a;
+  --landing-card-bg: rgba(20, 20, 20, 0.9);
+  --landing-card-alternate-bg: rgba(0, 0, 0, 0.8);
+  --landing-card-border: rgba(255, 255, 255, 0.1);
+  --landing-card-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  --landing-card-shadow-hover: 0 20px 60px rgba(34, 197, 94, 0.2);
+  --landing-card-shimmer: linear-gradient(90deg, transparent, rgba(34, 197, 94, 0.1), transparent);
+  --landing-title-color: #ffffff;
+  --landing-subtitle-color: #cbd5e1;
+  --landing-description-color: #cbd5e1;
+  --landing-hero-color: #ffffff;
+  --landing-hero-gradient: linear-gradient(135deg, #ffffff 0%, var(--brand-primary) 100%);
+  --landing-hero-title-gradient: linear-gradient(135deg, #ffffff 0%, var(--brand-primary) 50%, var(--brand-light) 100%);
+  --btn-secondary-landing: rgba(255, 255, 255, 0.1);
+  --btn-secondary-landing-hover: rgba(255, 255, 255, 0.2);
+  
+  /* How It Works section - Dark theme specific */
+  --how-it-works-title-color: #ffffff;
+  --how-it-works-subtitle-color: #cbd5e1;
+  --transparent-light: rgba(37, 37, 37, 0.247);
 }
 
 * {

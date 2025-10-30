@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const InfinityGlowBackground = ({ className = "", children }) => {
   const canvasRef = useRef(null);
   const animationRef = useRef(null);
   const timeRef = useRef(0);
   const trailRef = useRef([]);
+  const [isDarkTheme, setIsDarkTheme] = useState(false);
 
   const params = useRef({
     speed: 1.0,
@@ -13,6 +14,68 @@ const InfinityGlowBackground = ({ className = "", children }) => {
     showTrail: true,
     maxTrailLength: 150
   });
+
+  // Get CSS variable value
+  const getCSSVariable = (variable) => {
+    return getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
+  };
+
+  // Convert hex to rgba
+  const hexToRgba = (hex, alpha = 1) => {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    if (result) {
+      const r = parseInt(result[1], 16);
+      const g = parseInt(result[2], 16);
+      const b = parseInt(result[3], 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+    return `rgba(0, 0, 0, ${alpha})`;
+  };
+
+  // Detect theme changes
+  useEffect(() => {
+    const checkTheme = () => {
+      const theme = document.documentElement.getAttribute('data-theme');
+      setIsDarkTheme(theme === 'dark');
+    };
+
+    // Initial check
+    checkTheme();
+
+    // Watch for theme changes
+    const observer = new MutationObserver(checkTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme']
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const getThemeColors = () => {
+    // Get colors from CSS variables
+    const primaryBg = getCSSVariable('--primary-bg');
+    const brandPrimary = getCSSVariable('--brand-primary');
+    const brandSecondary = getCSSVariable('--brand-secondary');
+    const brandLight = getCSSVariable('--brand-light');
+
+    // Convert hex colors to rgba format for gradient use
+    const primaryRgba = hexToRgba(brandPrimary, 0);
+    const r = parseInt(brandPrimary.slice(1, 3), 16);
+    const g = parseInt(brandPrimary.slice(3, 5), 16);
+    const b = parseInt(brandPrimary.slice(5, 7), 16);
+
+    return {
+      background: primaryBg,
+      canvasBackground: primaryBg,
+      glowColor: { r, g, b },
+      glowColorRgb: `rgba(${r}, ${g}, ${b},`,
+      trailColor: brandPrimary,
+      coreColor: `rgba(${r}, ${g}, ${b},`,
+      midColor: hexToRgba(brandSecondary, 0).replace('0)', ''),
+      highlightColor: hexToRgba(brandLight, 0).replace('0)', '')
+    };
+  };
 
   const initCanvas = (canvas) => {
     if (!canvas || !canvas.parentElement) return;
@@ -26,7 +89,6 @@ const InfinityGlowBackground = ({ className = "", children }) => {
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
 
-    // Swap X and Y for vertical layout
     const y = centerY + scale * Math.cos(t) / (1 + Math.sin(t) * Math.sin(t));
     const x = centerX + scale * Math.sin(t) * Math.cos(t) / (1 + Math.sin(t) * Math.sin(t));
 
@@ -34,6 +96,7 @@ const InfinityGlowBackground = ({ className = "", children }) => {
   };
 
   const drawGlowObject = (ctx, x, y, rotation, time) => {
+    const colors = getThemeColors();
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(rotation);
@@ -42,24 +105,28 @@ const InfinityGlowBackground = ({ className = "", children }) => {
     const pulseAmount = 0.8 + 0.2 * Math.sin(time * 5);
     const currentSize = baseSize * pulseAmount;
 
+    // Glow layers
     for (let i = 0; i < 5; i++) {
       const glowSize = currentSize + (i * 8 * params.current.glowIntensity);
       const alpha = (0.1 - i * 0.02) * params.current.glowIntensity;
       const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, glowSize);
-      gradient.addColorStop(0, `rgba(0, 255, 136, ${alpha})`);
-      gradient.addColorStop(0.5, `rgba(0, 255, 136, ${alpha * 0.5})`);
-      gradient.addColorStop(1, 'rgba(0, 255, 136, 0)');
+      gradient.addColorStop(0, `${colors.glowColorRgb} ${alpha})`);
+      gradient.addColorStop(0.5, `${colors.glowColorRgb} ${alpha * 0.5})`);
+      gradient.addColorStop(1, `${colors.glowColorRgb} 0)`);
       ctx.fillStyle = gradient;
       ctx.fillRect(-glowSize, -glowSize / 3, glowSize * 2, glowSize * 2 / 3);
     }
 
-    ctx.fillStyle = `rgba(0, 255, 136, ${0.9 * pulseAmount})`;
+    // Core
+    ctx.fillStyle = `${colors.coreColor} ${0.9 * pulseAmount})`;
     ctx.fillRect(-currentSize / 2, -currentSize / 6, currentSize, currentSize / 3);
 
-    ctx.fillStyle = `rgba(136, 255, 170, ${pulseAmount})`;
+    // Mid layer
+    ctx.fillStyle = `${colors.midColor} ${pulseAmount})`;
     ctx.fillRect(-currentSize / 3, -currentSize / 10, currentSize * 2 / 3, currentSize / 5);
 
-    ctx.fillStyle = `rgba(200, 255, 200, ${pulseAmount})`;
+    // Highlight
+    ctx.fillStyle = `${colors.highlightColor} ${pulseAmount})`;
     ctx.fillRect(-currentSize / 4, -1, currentSize / 2, 2);
 
     ctx.restore();
@@ -78,12 +145,13 @@ const InfinityGlowBackground = ({ className = "", children }) => {
 
   const drawTrail = (ctx) => {
     if (!params.current.showTrail || trailRef.current.length < 2) return;
-    ctx.strokeStyle = '#00ff88';
+    const colors = getThemeColors();
+    ctx.strokeStyle = colors.trailColor;
     ctx.lineWidth = 3;
     for (let i = 1; i < trailRef.current.length; i++) {
       const current = trailRef.current[i];
       const previous = trailRef.current[i - 1];
-      ctx.globalAlpha = current.alpha * 0.6;
+      ctx.globalAlpha = current.alpha * (isDarkTheme ? 0.6 : 0.4);
       ctx.beginPath();
       ctx.moveTo(previous.x, previous.y);
       ctx.lineTo(current.x, current.y);
@@ -104,7 +172,8 @@ const InfinityGlowBackground = ({ className = "", children }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    ctx.fillStyle = '#0d0d0d';
+    const colors = getThemeColors();
+    ctx.fillStyle = colors.canvasBackground;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     timeRef.current += 0.02 * params.current.speed;
@@ -135,6 +204,16 @@ const InfinityGlowBackground = ({ className = "", children }) => {
     };
   }, []);
 
+  // Re-render when theme changes
+  useEffect(() => {
+    if (canvasRef.current) {
+      const colors = getThemeColors();
+      canvasRef.current.style.backgroundColor = colors.background;
+    }
+  }, [isDarkTheme]);
+
+  const colors = getThemeColors();
+
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
       <canvas
@@ -147,7 +226,7 @@ const InfinityGlowBackground = ({ className = "", children }) => {
           width: '100%',
           height: '100%',
           zIndex: 0,
-          backgroundColor: '#0a0a0a',
+          backgroundColor: colors.background,
           pointerEvents: 'none'
         }}
       />
