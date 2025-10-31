@@ -2,16 +2,9 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import PasswordInput from '../common/PasswordInput';
-import '../../styles/auth/Login.css';
+import '../../styles/auth/Register.css';
 import InfinityGlowBackground from '../../LandingPage/InfinityGlow';
 import NavbarLanding from '../../LandingPage/NavbarLanding';
-
-// Loading spinner component
-const LoadingSpinner = () => (
-  <div className="loading-spinner">
-    <div className="spinner"></div>
-  </div>
-);
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -37,10 +30,8 @@ const Register = () => {
       [name]: value
     }));
     
-    // Clear error when user starts typing
     if (error) setError('');
     
-    // Check password strength
     if (name === 'password') {
       checkPasswordStrength(value);
     }
@@ -111,47 +102,45 @@ const Register = () => {
   };
 
   return (
-    <div className="dashboard-container-log">
-      <NavbarLanding />
-      <div className="infinity-glow-background">
+    <div className="dashboard-container-register">
+      <div className="navbar-wrapper-register">
+        <NavbarLanding />
+      </div>
+      <div className="infinity-glow-background-register">
         <InfinityGlowBackground/>
       </div>
       
-      <div className="container-log">
-        <div className="card-log">
-          <div className="card-header-log">
-            <div style={{ display: "inline-block", marginBottom: "1rem" }}>
-              <div style={{ 
-                fontSize: "48px", 
-                color: "#22c55e",
-                filter: "drop-shadow(0 4px 8px rgba(34, 197, 94, 0.3))"
-              }}>
-                🌾
-              </div>
+      <div className="container-register">
+        <div className="card-register">
+          <div className="card-header-register">
+            <div className="icon-wrapper-register">
+              <div className="emoji-icon-register">🌾</div>
             </div>
-            <h1 className="card-title-log">
+            <h1 className="card-title-register">
               Create Account
             </h1>
-            <p className="card-description-log">Join FarmXpert to manage your farm with AI assistance</p>
+            <p className="card-description-register">Join FarmXpert to manage your farm with AI assistance</p>
           </div>
 
-          <div>
+          <div className="form-content-register">
             {error && (
-              <div className="alert-log alert-warning-log">
+              <div className="alert-register alert-warning-register">
+                <span className="alert-icon-register">⚠️</span>
                 {error}
               </div>
             )}
 
             {success && (
-              <div className="alert-log alert-success-log">
+              <div className="alert-register alert-success-register">
+                <span className="alert-icon-register">✓</span>
                 {success}
               </div>
             )}
 
-            <div className="form-group-log">
-              <label className="form-label-log">Full Name</label>
+            <div className="form-group-register">
+              <label className="form-label-register">Full Name</label>
               <input 
-                className="form-input-log" 
+                className="form-input-register" 
                 type="text" 
                 name="full_name"
                 placeholder="Enter your full name" 
@@ -161,10 +150,10 @@ const Register = () => {
               />
             </div>
 
-            <div className="form-group-log">
-              <label className="form-label-log">Username</label>
+            <div className="form-group-register">
+              <label className="form-label-register">Username</label>
               <input 
-                className="form-input-log" 
+                className="form-input-register" 
                 type="text" 
                 name="username"
                 placeholder="Choose a username" 
@@ -174,10 +163,10 @@ const Register = () => {
               />
             </div>
 
-            <div className="form-group-log">
-              <label className="form-label-log">Email Address</label>
+            <div className="form-group-register">
+              <label className="form-label-register">Email Address</label>
               <input 
-                className="form-input-log" 
+                className="form-input-register" 
                 type="email" 
                 name="email"
                 placeholder="Enter your email address" 
@@ -187,10 +176,10 @@ const Register = () => {
               />
             </div>
 
-            <div className="form-group-log">
-              <label className="form-label-log">Phone Number (Optional)</label>
+            <div className="form-group-register">
+              <label className="form-label-register">Phone Number (Optional)</label>
               <input 
-                className="form-input-log" 
+                className="form-input-register" 
                 type="tel" 
                 name="phone"
                 placeholder="Enter your phone number" 
@@ -200,10 +189,10 @@ const Register = () => {
               />
             </div>
 
-            <div className="form-group-log">
-              <label className="form-label-log">Password</label>
+            <div className="form-group-register">
+              <label className="form-label-register">Password</label>
               <PasswordInput
-                className="form-input-log"
+                className="form-input-register"
                 name="password"
                 placeholder="Create a password" 
                 value={formData.password}
@@ -211,20 +200,21 @@ const Register = () => {
                 disabled={loading}
               />
               {formData.password && (
-                <div className={`password-strength ${passwordStrength}`} style={{
-                  fontSize: "0.75rem",
-                  marginTop: "4px",
-                  color: passwordStrength === 'strong' ? '#22c55e' : passwordStrength === 'medium' ? '#f59e0b' : '#ef4444'
-                }}>
+                <div 
+                  className="password-strength"
+                  style={{
+                    color: passwordStrength === 'strong' ? '#22c55e' : passwordStrength === 'medium' ? '#f59e0b' : '#ef4444'
+                  }}
+                >
                   Password strength: {passwordStrength}
                 </div>
               )}
             </div>
 
-            <div className="form-group-log">
-              <label className="form-label-log">Confirm Password</label>
+            <div className="form-group-register">
+              <label className="form-label-register">Confirm Password</label>
               <PasswordInput
-                className="form-input-log"
+                className="form-input-register"
                 name="confirmPassword"
                 placeholder="Confirm your password" 
                 value={formData.confirmPassword}
@@ -236,20 +226,12 @@ const Register = () => {
             <button 
               type="button"
               onClick={handleSubmit}
-              className="btn-log btn-primary-log" 
+              className="btn-register btn-primary-register" 
               disabled={loading || !formData.username || !formData.email || !formData.password || !formData.full_name}
             >
               {loading ? (
                 <>
-                  <div className="spinner" style={{ 
-                    width: "16px", 
-                    height: "16px", 
-                    border: "2px solid transparent", 
-                    borderTop: "2px solid white", 
-                    borderRadius: "50%", 
-                    animation: "spin 1s linear infinite",
-                    marginRight: "8px" 
-                  }} />
+                  <div className="spinner-inline-register" />
                   Creating Account...
                 </>
               ) : (
@@ -258,18 +240,20 @@ const Register = () => {
             </button>
           </div>
 
-          <div style={{ textAlign: "center", marginTop: "1.5rem", fontSize: "0.875rem" }}>
+          <div className="signup-link-register">
             Already have an account?{" "}
-            <Link to="/login" style={{ color: "#22c55e", fontWeight: "600", textDecoration: "none" }}>
+            <Link to="/login" className="signup-link-highlight-register">
               Sign in here
             </Link>
           </div>
 
-          <div className="demo-section">
-            <p className="demo-title">Demo Accounts:</p>
-            <p>Farmer: farmer@demo.com</p>
-            <p>Admin: admin@demo.com</p>
-            <p style={{ marginTop: "8px" }}>Password: any password</p>
+          <div className="demo-section-register">
+            <p className="demo-title-register">Demo Accounts:</p>
+            <div className="demo-content-register">
+              <p>Farmer: farmer@demo.com</p>
+              <p>Admin: admin@demo.com</p>
+              <p className="demo-password-register">Password: any password</p>
+            </div>
           </div>
         </div>
       </div>
