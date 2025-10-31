@@ -1,4 +1,7 @@
-/* Hero Section */
+/* ============================================ */
+/* FILE 1: LandingPage.css (Complete) */
+/* ============================================ */
+
 /* Button Styles */
 .btn-landingpage {
   display: inline-flex;
@@ -61,6 +64,42 @@
   backdrop-filter: blur(10px);
 }
 
+/* Fixed Background Image */
+.landing-page-wrapper-landingpage {
+  position: relative;
+  min-height: 100vh;
+}
+
+.landing-fixed-bg-landingpage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.landing-hero-bg-landingpage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter 0.3s ease, transform 0.6s ease;
+  transform: scale(1.02);
+}
+
+/* Light theme: keep bright with gentle contrast */
+[data-theme="light"] .landing-hero-bg-landingpage {
+  filter: brightness(1.08) contrast(0.96) saturate(1.02);
+}
+
+/* Dark theme: dim background so white hero text pops */
+[data-theme="dark"] .landing-hero-bg-landingpage {
+  filter: brightness(0.55) contrast(1.15) saturate(0.9);
+}
+
+/* Hero Section */
 .hero-section-landingpage {
   position: relative;
   height: 100vh;
@@ -70,13 +109,22 @@
   justify-content: center;
 }
 
-.hero-background-landingpage {
+/* Subtle overlay for readability (theme-aware) */
+.hero-section-landingpage::after {
+  content: "";
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  transition: background 0.3s ease;
+  z-index: 0;
+}
+
+[data-theme="light"] .hero-section-landingpage::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.7) 60%, var(--landing-section-bg) 100%);
+}
+
+[data-theme="dark"] .hero-section-landingpage::after {
+  background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.7) 60%, var(--landing-section-bg) 100%);
 }
 
 .hero-content-landingpage {
@@ -86,6 +134,45 @@
   color: var(--landing-hero-color);
   max-width: 800px;
   padding: 0 2rem;
+}
+
+/* Animated Hero Title - Character by Character Animation */
+.hero-title-animated-landingpage {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 1200;
+  margin-bottom: 1.5rem;
+  color: var(--title-color);
+  display: inline-block;
+  width: 100%;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.hero-title-word-landingpage {
+  display: inline-block;
+  white-space: nowrap;
+  margin-right: 0.3em;
+}
+
+.hero-title-char-landingpage {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(50px);
+  animation: slideUpChar 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Keyframe animation for each character */
+@keyframes slideUpChar {
+  0% {
+    opacity: 0;
+    transform: translateY(50px) rotateX(-90deg);
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotateX(0deg);
+  }
 }
 
 .hero-title-landingpage {
@@ -102,8 +189,8 @@
 .hero-subtitle-landingpage {
   font-size: clamp(1.125rem, 2vw, 1.5rem);
   margin-bottom: 2rem;
-  color: var(--landing-hero-text);
-  animation: fadeInUp 1s ease-out 0.2s both;
+  color: var(--how-it-works-subtitle-color);
+  font-weight: 500;
 }
 
 .hero-actions-landingpage {
@@ -111,7 +198,12 @@
   gap: 1rem;
   justify-content: center;
   flex-wrap: wrap;
-  animation: fadeInUp 1s ease-out 0.4s both;
+}
+
+/* Scrollable Content */
+.landing-scrollable-content-landingpage {
+  position: relative;
+  z-index: 1;
 }
 
 /* Features Section */
@@ -218,30 +310,123 @@
   line-height: 1.6;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
-  .hero-actions-landingpage {
-    flex-direction: column;
-    align-items: center;
-  }
+/* How It Works section */
+.how-it-works-section-landingpage {
+  padding: 6rem 0;
+  background: var(--landing-section-bg);
+  color: var(--landing-title-color);
+}
 
-  .features-grid-landingpage {
-    grid-template-columns: 1fr;
-  }
+.how-it-works-section-landingpage .section-title-landingpage {
+  color: var(--how-it-works-title-color);
+}
 
-  .hero-title-landingpage {
-    font-size: 2.5rem;
+.how-it-works-section-landingpage .section-subtitle-landingpage {
+  color: var(--how-it-works-subtitle-color);
+}
+
+.how-it-works-section-landingpage .feature-card-landingpage {
+  background: var(--landing-card-alternate-bg);
+  border: 1px solid var(--landing-card-border);
+  box-shadow: var(--landing-card-shadow);
+}
+
+.how-it-works-section-landingpage .feature-icon-landingpage {
+  color: var(--white-full);
+  font-weight: bold;
+  font-size: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 1.5rem;
+  animation: pulse-scale 2s infinite ease-in-out;
+}
+
+@keyframes pulse-scale {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.0625);
   }
 }
 
-@media (max-width: 480px) {
-  .hero-content-landingpage {
-    padding: 0 1rem;
-  }
+/* Unique gradient backgrounds for numbers 1, 2, 3 */
+.how-it-works-section-landingpage .feature-card-landingpage:nth-child(1) .feature-icon-landingpage {
+  background: var(--gradient-orange-pink);
+}
 
-  .feature-card-landingpage {
-    padding: 1.5rem;
-  }
+.how-it-works-section-landingpage .feature-card-landingpage:nth-child(2) .feature-icon-landingpage {
+  background: var(--gradient-brown-gold);
+}
+
+.how-it-works-section-landingpage .feature-card-landingpage:nth-child(3) .feature-icon-landingpage {
+  background: var(--gradient-blue-navy);
+}
+
+.how-it-works-section-landingpage .feature-icon-landingpage span {
+  background: none !important;
+  background-clip: unset !important;
+  -webkit-text-fill-color: var(--white-full) !important;
+  color: var(--white-full) !important;
+  font-weight: bold;
+  font-size: 2rem;
+  line-height: 80px;
+  text-align: center;
+  width: 80px;
+  height: 80px;
+  display: inline-block;
+}
+
+/* CTA section */
+.cta-dark-bg-landingpage {
+  background: var(--landing-section-bg);
+  color: var(--landing-title-color);
+}
+
+.dark-bg-login-log-landingpage {
+  background-color: transparent !important;
+  min-height: 100vh;
+}
+
+.dark-bg-register-log-landingpage {
+  background-color: transparent !important;
+  min-height: 100vh;
+}
+
+.btn-landingpage-new {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  color: var(--text-primary);
+  background: var(--border-light);
+}
+
+.btn-landingpage-new::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--white-translucent-20), transparent);
+  transition: left 0.5s;
+}
+
+.btn-landingpage-new:hover::before {
+  left: 100%;
 }
 
 .btnlogin-landingpage {
@@ -274,137 +459,97 @@
   overflow: hidden;
 }
 
-/* How It Works section - adapts to theme */
-.how-it-works-section-landingpage {
-  padding: 6rem 0;
-  background: var(--landing-section-alternate-bg);
-  color: var(--landing-title-color);
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* CTA section - adapts to theme */
-.cta-dark-bg-landingpage {
-  background: var(--landing-cta-bg);
-  color: var(--landing-title-color);
-}
-
-.how-it-works-section-landingpage .section-title-landingpage {
-  color: var(--how-it-works-title-color);
-}
-
-.how-it-works-section-landingpage .section-subtitle-landingpage {
-  color: var(--how-it-works-subtitle-color);
-}
-
-.how-it-works-section-landingpage .feature-card-landingpage {
-  background: var(--landing-card-alternate-bg);
-  border: 1px solid var(--landing-card-border);
-  box-shadow: var(--landing-card-shadow);
-}
-
-.how-it-works-section-landingpage .feature-icon-landingpage {
-  color: var(--white-full);
-  font-weight: bold;
-  font-size: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  width: 80px;
-  height: 80px;
-  margin: 0 auto 1.5rem;
-  animation: none;
-}
-
-@keyframes pulse-scale {
+@keyframes pulse {
   0%, 100% {
     transform: scale(1);
   }
   50% {
-    transform: scale(1.0625);
+    transform: scale(1.05);
   }
 }
 
-.how-it-works-section-landingpage .feature-icon-landingpage {
-  animation: pulse-scale 2s infinite ease-in-out;
-  color: var(--white-full);
-  font-weight: bold;
-  font-size: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  width: 80px;
-  height: 80px;
-  margin: 0 auto 1.5rem;
+/* Responsive Design */
+@media (max-width: 768px) {
+  .hero-actions-landingpage {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .features-grid-landingpage {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-title-landingpage,
+  .hero-title-animated-landingpage {
+    font-size: 2.5rem;
+  }
+  
+  .hero-title-char-landingpage {
+    transform: translateY(30px);
+  }
+  
+  @keyframes slideUpChar {
+    0% {
+      opacity: 0;
+      transform: translateY(30px) rotateX(-90deg);
+    }
+    50% {
+      opacity: 0.5;
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) rotateX(0deg);
+    }
+  }
+  
+  .features-section-landingpage {
+    padding: 4rem 0;
+  }
+  
+  .how-it-works-section-landingpage {
+    padding: 4rem 0;
+  }
 }
 
-/* Unique gradient backgrounds for numbers 1, 2, 3 */
-.how-it-works-section-landingpage .feature-card-landingpage:nth-child(1) .feature-icon-landingpage {
-  background: var(--gradient-orange-pink);
-}
+@media (max-width: 480px) {
+  .hero-content-landingpage {
+    padding: 0 1rem;
+  }
 
-.how-it-works-section-landingpage .feature-card-landingpage:nth-child(2) .feature-icon-landingpage {
-  background: var(--gradient-brown-gold);
-}
-
-.how-it-works-section-landingpage .feature-card-landingpage:nth-child(3) .feature-icon-landingpage {
-  background: var(--gradient-blue-navy);
-}
-
-.how-it-works-section-landingpage .feature-icon-landingpage span {
-  background: none !important;
-  background-clip: unset !important;
-  -webkit-text-fill-color: var(--white-full) !important;
-  color: var(--white-full) !important;
-  font-weight: bold;
-  font-size: 2rem;
-  line-height: 80px;
-  text-align: center;
-  width: 80px;
-  height: 80px;
-  display: inline-block;
-}
-
-.dark-bg-login-log-landingpage {
-  background-color: transparent !important;
-  min-height: 100vh;
-}
-
-.dark-bg-register-log-landingpage {
-  background-color: transparent !important;
-  min-height: 100vh;
-}
-
-/* Hero Section */
-/* Button Styles */
-.btn-landingpage-new {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 24px;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-  color: var(--text-primary);
-  background: var(--border-light);
-}
-
-.btn-landingpage-new::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, var(--white-translucent-20), transparent);
-  transition: left 0.5s;
-}
-
-.btn-landingpage-new:hover::before {
-  left: 100%;
+  .feature-card-landingpage {
+    padding: 1.5rem;
+  }
+  
+  .section-header-landingpage {
+    margin-bottom: 3rem;
+  }
+  
+  .btn-landingpage {
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+  
+  .hero-title-animated-landingpage {
+    font-size: 2.5rem;
+  }
+  
+  .hero-title-word-landingpage {
+    margin-right: 0.25em;
+  }
+  
+  .hero-subtitle-landingpage {
+    font-size: 1rem;
+  }
 }
