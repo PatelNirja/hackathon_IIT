@@ -12,7 +12,10 @@ const InfinityGlowBackground = ({ className = "", children }) => {
     size: 1.2,
     glowIntensity: 1.0,
     showTrail: true,
-    maxTrailLength: 150
+    maxTrailLength: 150,
+    // Fixed dimensions for infinity pattern
+    fixedWidth: 1920,
+    fixedHeight: 1080
   });
 
   // Get CSS variable value
@@ -84,10 +87,14 @@ const InfinityGlowBackground = ({ className = "", children }) => {
     canvas.height = rect.height;
   };
 
-  const getInfinityPosition = (t, canvas) => {
-    const scale = Math.min(canvas.width, canvas.height) * 0.29;
-    const centerX = canvas.width / 2;
-    const centerY = canvas.height / 2;
+  const getInfinityPosition = (t) => {
+    // Use fixed dimensions for calculation
+    const fixedWidth = params.current.fixedWidth;
+    const fixedHeight = params.current.fixedHeight;
+    
+    const scale = Math.min(fixedWidth, fixedHeight) * 0.29;
+    const centerX = fixedWidth / 2;
+    const centerY = fixedHeight / 2;
 
     const y = centerY + scale * Math.cos(t) / (1 + Math.sin(t) * Math.sin(t));
     const x = centerX + scale * Math.sin(t) * Math.cos(t) / (1 + Math.sin(t) * Math.sin(t));
@@ -143,7 +150,7 @@ const InfinityGlowBackground = ({ className = "", children }) => {
     });
   };
 
-  const drawTrail = (ctx) => {
+  const drawTrail = (ctx, offsetX, offsetY) => {
     if (!params.current.showTrail || trailRef.current.length < 2) return;
     const colors = getThemeColors();
     ctx.strokeStyle = colors.trailColor;
@@ -153,16 +160,16 @@ const InfinityGlowBackground = ({ className = "", children }) => {
       const previous = trailRef.current[i - 1];
       ctx.globalAlpha = current.alpha * (isDarkTheme ? 0.6 : 0.4);
       ctx.beginPath();
-      ctx.moveTo(previous.x, previous.y);
-      ctx.lineTo(current.x, current.y);
+      ctx.moveTo(previous.x + offsetX, previous.y + offsetY);
+      ctx.lineTo(current.x + offsetX, current.y + offsetY);
       ctx.stroke();
     }
     ctx.globalAlpha = 1.0;
   };
 
-  const getRotationAngle = (t, canvas) => {
-    const current = getInfinityPosition(t, canvas);
-    const future = getInfinityPosition(t + 0.01, canvas);
+  const getRotationAngle = (t) => {
+    const current = getInfinityPosition(t);
+    const future = getInfinityPosition(t + 0.01);
     return Math.atan2(future.y - current.y, future.x - current.x);
   };
 
@@ -177,12 +184,16 @@ const InfinityGlowBackground = ({ className = "", children }) => {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     timeRef.current += 0.02 * params.current.speed;
-    const pos = getInfinityPosition(timeRef.current, canvas);
-    const rotation = getRotationAngle(timeRef.current, canvas);
+    const pos = getInfinityPosition(timeRef.current);
+    const rotation = getRotationAngle(timeRef.current);
+
+    // Calculate offset to center the pattern in the actual canvas
+    const offsetX = (canvas.width - params.current.fixedWidth) / 2;
+    const offsetY = (canvas.height - params.current.fixedHeight) / 2;
 
     updateTrail(pos.x, pos.y);
-    drawTrail(ctx);
-    drawGlowObject(ctx, pos.x, pos.y, rotation, timeRef.current);
+    drawTrail(ctx, offsetX, offsetY);
+    drawGlowObject(ctx, pos.x + offsetX, pos.y + offsetY, rotation, timeRef.current);
 
     animationRef.current = requestAnimationFrame(animate);
   };
