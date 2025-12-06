@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import PasswordInput from '../common/PasswordInput';
 import '../../styles/auth/ResetPassword.css';
+import InfinityGlowBackground from '../../LandingPage/InfinityGlow';
+import NavbarLanding from '../../LandingPage/NavbarLanding';
 
 const ResetPassword = () => {
   const [formData, setFormData] = useState({
@@ -131,21 +133,44 @@ const ResetPassword = () => {
 
   if (tokenValid === false) {
     return (
-      <div className="reset-container">
-        <div className="auth-card">
-          <div className="auth-logo">
-            <div className="auth-logo-icon">🌾</div>
-            FarmXpert
+      <div className="dashboard-container-reset">
+        <div className="navbar-wrapper-reset">
+          <NavbarLanding />
+        </div>
+        
+        <div className="infinity-glow-background-reset">
+          <InfinityGlowBackground/>
+        </div>
+        
+        <div className="container-reset">
+          <div className="card-reset">
+            <div className="card-header-reset">
+              <div className="icon-wrapper-reset">
+                <div className="emoji-icon-reset">
+                  🌾
+                </div>
+              </div>
+              <h1 className="card-title-reset">
+                Invalid Reset Link
+              </h1>
+              <p className="card-description-reset">This password reset link is invalid or has expired.</p>
+            </div>
+
+            <div className="form-content-reset">
+              {error && (
+                <div className="alert-reset alert-warning-reset">
+                  <span className="alert-icon-reset">⚠️</span>
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <div className="signup-link-reset">
+                <Link to="/forgot-password" className="signup-link-highlight-reset">
+                  Request a new password reset
+                </Link>
+              </div>
+            </div>
           </div>
-
-          <h1 className="auth-title">Invalid Reset Link</h1>
-          <p className="auth-subtitle">This password reset link is invalid or has expired.</p>
-
-          {error && <div className="auth-error">{error}</div>}
-
-          <p className="auth-link-text">
-            <Link to="/forgot-password">Request a new password reset</Link>
-          </p>
         </div>
       </div>
     );
@@ -153,72 +178,136 @@ const ResetPassword = () => {
 
   if (tokenValid === null) {
     return (
-      <div className="reset-container">
-        <div className="auth-card">
-          <div className="auth-logo">
-            <div className="auth-logo-icon">🌾</div>
-            FarmXpert
+      <div className="dashboard-container-reset">
+        <div className="navbar-wrapper-reset">
+          <NavbarLanding />
+        </div>
+        
+        <div className="infinity-glow-background-reset">
+          <InfinityGlowBackground/>
+        </div>
+        
+        <div className="container-reset">
+          <div className="card-reset">
+            <div className="card-header-reset">
+              <div className="icon-wrapper-reset">
+                <div className="emoji-icon-reset">
+                  🌾
+                </div>
+              </div>
+              <h1 className="card-title-reset">
+                Verifying Reset Link...
+              </h1>
+              <p className="card-description-reset">Please wait while we verify your reset link.</p>
+            </div>
           </div>
-          <h1 className="auth-title">Verifying Reset Link...</h1>
-          <p className="auth-subtitle">Please wait while we verify your reset link.</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="reset-container">
-      <div className="auth-card">
-        <div className="auth-logo">
-          <div className="auth-logo-icon">🌾</div>
-          FarmXpert
-        </div>
+    <div className="dashboard-container-reset">
+      <div className="navbar-wrapper-reset">
+        <NavbarLanding />
+      </div>
+      
+      <div className="infinity-glow-background-reset">
+        <InfinityGlowBackground/>
+      </div>
+      
+      <div className="container-reset">
+        <div className="card-reset">
+          <div className="card-header-reset">
+            <div className="icon-wrapper-reset">
+              <div className="emoji-icon-reset">
+                🌾
+              </div>
+            </div>
+            <h1 className="card-title-reset">
+              Reset Your Password
+            </h1>
+            <p className="card-description-reset">Enter your new password below.</p>
+          </div>
 
-        <h1 className="auth-title">Reset Your Password</h1>
-        <p className="auth-subtitle">Enter your new password below.</p>
-
-        <form className="auth-form" onSubmit={handleSubmit}>
-          {error && <div className="auth-error">{error}</div>}
-          {success && <div className="auth-success">{success}</div>}
-
-          <div className="auth-form-group">
-            <label className="auth-label" htmlFor="newPassword">New Password</label>
-            <PasswordInput
-              id="newPassword"
-              name="newPassword"
-              value={formData.newPassword}
-              onChange={handleChange}
-              placeholder="Enter your new password"
-              required
-              disabled={loading}
-            />
-            {formData.newPassword && (
-              <div className={`password-strength ${passwordStrength}`}>
-                Password strength: {passwordStrength}
+          <div className="form-content-reset">
+            {error && (
+              <div className="alert-reset alert-warning-reset">
+                <span className="alert-icon-reset">⚠️</span>
+                <span>{error}</span>
               </div>
             )}
+
+            {success && (
+              <div className="alert-reset alert-success-reset">
+                <span className="alert-icon-reset">✓</span>
+                <span>{success}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit}>
+              <div className="form-group-reset">
+                <label className="form-label-reset" htmlFor="newPassword">New Password</label>
+                <PasswordInput
+                  className="form-input-reset"
+                  id="newPassword"
+                  name="newPassword"
+                  value={formData.newPassword}
+                  onChange={handleChange}
+                  placeholder="Enter your new password"
+                  required
+                  disabled={loading}
+                />
+                {formData.newPassword && (
+                  <div 
+                    className="password-strength"
+                    style={{
+                      color: passwordStrength === 'strong' ? '#22c55e' : passwordStrength === 'medium' ? '#f59e0b' : '#ef4444'
+                    }}
+                  >
+                    Password strength: {passwordStrength}
+                  </div>
+                )}
+              </div>
+
+              <div className="form-group-reset">
+                <label className="form-label-reset" htmlFor="confirmPassword">Confirm New Password</label>
+                <PasswordInput
+                  className="form-input-reset"
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  placeholder="Confirm your new password"
+                  required
+                  disabled={loading}
+                />
+              </div>
+
+              <button 
+                type="submit"
+                className="btn-reset btn-primary-reset" 
+                disabled={loading || !formData.newPassword || !formData.confirmPassword}
+              >
+                {loading ? (
+                  <>
+                    <div className="spinner-inline-reset" />
+                    Resetting Password...
+                  </>
+                ) : (
+                  "Reset Password"
+                )}
+              </button>
+            </form>
           </div>
 
-          <div className="auth-form-group">
-            <label className="auth-label" htmlFor="confirmPassword">Confirm New Password</label>
-            <PasswordInput
-              id="confirmPassword"
-              name="confirmPassword"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              placeholder="Confirm your new password"
-              required
-              disabled={loading}
-            />
+          <div className="signup-link-reset">
+            Remember your password?{" "}
+            <Link to="/login" className="signup-link-highlight-reset">
+              Sign in here
+            </Link>
           </div>
-
-          <button className="auth-button" type="submit" disabled={loading || !formData.newPassword || !formData.confirmPassword}>
-            {loading && <span className="loading-spinner" />}
-            {loading ? 'Resetting Password...' : 'Reset Password'}
-          </button>
-        </form>
-
-        <p className="auth-link-text">Remember your password? <Link to="/login">Sign in here</Link></p>
+        </div>
       </div>
     </div>
   );
