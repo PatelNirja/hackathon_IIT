@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../../styles/auth/ForgotPassword.css';
+import InfinityGlowBackground from '../../LandingPage/InfinityGlow';
+import NavbarLanding from '../../LandingPage/NavbarLanding';
 
  
 
@@ -58,42 +60,84 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="forgot-container">
-      <div className="auth-card">
-        <div className="auth-logo">
-          <div className="auth-logo-icon">🌾</div>
-          FarmXpert
-        </div>
-
-        <h1 className="auth-title">Forgot Password?</h1>
-        <p className="auth-subtitle">No worries! Enter your email address and we'll send you a link to reset your password.</p>
-
-        <form className="auth-form" onSubmit={handleSubmit}>
-          {error && <div className="auth-error">{error}</div>}
-          {success && <div className="auth-success">{success}</div>}
-
-          <div className="auth-form-group">
-            <label className="auth-label" htmlFor="email">Email Address</label>
-            <input
-              className="auth-input"
-              type="email"
-              id="email"
-              name="email"
-              value={email}
-              onChange={handleChange}
-              placeholder="Enter your email address"
-              required
-              disabled={loading}
-            />
+    <div className="dashboard-container-forgot">
+      <div className="navbar-wrapper-forgot">
+        <NavbarLanding />
+      </div>
+      
+      <div className="infinity-glow-background-forgot">
+        <InfinityGlowBackground/>
+      </div>
+      
+      <div className="container-forgot">
+        <div className="card-forgot">
+          <div className="card-header-forgot">
+            <div className="icon-wrapper-forgot">
+              <div className="emoji-icon-forgot">
+                🌾
+              </div>
+            </div>
+            <h1 className="card-title-forgot">
+              Forgot Password?
+            </h1>
+            <p className="card-description-forgot">No worries! Enter your email address and we'll send you a link to reset your password.</p>
           </div>
 
-          <button className="auth-button" type="submit" disabled={loading || !email}>
-            {loading && <span className="loading-spinner" />}
-            {loading ? 'Sending...' : 'Send Reset Link'}
-          </button>
-        </form>
+          <div className="form-content-forgot">
+            {error && (
+              <div className="alert-forgot alert-warning-forgot">
+                <span className="alert-icon-forgot">⚠️</span>
+                <span>{error}</span>
+              </div>
+            )}
 
-        <p className="auth-link-text">Remember your password? <Link to="/login">Sign in here</Link></p>
+            {success && (
+              <div className="alert-forgot alert-success-forgot">
+                <span className="alert-icon-forgot">✓</span>
+                <span>{success}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit}>
+              <div className="form-group-forgot">
+                <label className="form-label-forgot" htmlFor="email">Email Address</label>
+                <input
+                  className="form-input-forgot"
+                  type="email"
+                  id="email"
+                  name="email"
+                  value={email}
+                  onChange={handleChange}
+                  placeholder="Enter your email address"
+                  required
+                  disabled={loading}
+                />
+              </div>
+
+              <button 
+                type="submit"
+                className="btn-forgot btn-primary-forgot" 
+                disabled={loading || !email}
+              >
+                {loading ? (
+                  <>
+                    <div className="spinner-inline-forgot" />
+                    Sending...
+                  </>
+                ) : (
+                  "Send Reset Link"
+                )}
+              </button>
+            </form>
+          </div>
+
+          <div className="signup-link-forgot">
+            Remember your password?{" "}
+            <Link to="/login" className="signup-link-highlight-forgot">
+              Sign in here
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );
