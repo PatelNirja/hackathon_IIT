@@ -29,7 +29,7 @@ export default function SoilGauge({ value, type }) {
     switch (type) {
       case "moisture":
         return {
-          color: value < 40 ? "#f59e0b" : value > 80 ? "#ef4444" : "#47A87B",
+          color: value < 40 ? "#f59e0b" : value > 80 ? "#ef4444" : "#22c55e",
           label: "Moisture",
           unit: "%",
           min: 0,
@@ -37,7 +37,7 @@ export default function SoilGauge({ value, type }) {
         }
       case "temperature":
         return {
-          color: value < 30 ? "#3b82f6" : value > 70 ? "#ef4444" : "#47A87B",
+          color: value < 30 ? "#3b82f6" : value > 70 ? "#ef4444" : "#22c55e",
           label: "Temperature",
           unit: "°C",
           min: 0,
@@ -45,7 +45,7 @@ export default function SoilGauge({ value, type }) {
         }
       case "ph":
         return {
-          color: value < 30 ? "#ef4444" : value > 80 ? "#f59e0b" : "#47A87B",
+          color: value < 30 ? "#ef4444" : value > 80 ? "#f59e0b" : "#22c55e",
           label: "pH",
           unit: "",
           min: 0,
@@ -53,7 +53,7 @@ export default function SoilGauge({ value, type }) {
         }
       default:
         return {
-          color: "#47A87B",
+          color: "#22c55e",
           label: "Value",
           unit: "",
           min: 0,
@@ -65,7 +65,7 @@ export default function SoilGauge({ value, type }) {
   const circumference = 2 * Math.PI * 45
   const strokeDasharray = circumference
   const strokeDashoffset = circumference - (value / 100) * circumference
-  const trackColor = useMemo(() => (theme === 'dark' ? '#3a3a3a' : '#DCE3DF'), [theme])
+  const trackColor = useMemo(() => (theme === 'dark' ? '#3a3a3a' : '#c7c9cc'), [theme])
 
   return (
     <div style={{ display: "flex", justifyContent: "center", marginTop: "1rem" }}>

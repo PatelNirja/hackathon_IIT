@@ -14,10 +14,10 @@ export default function MoistureSVGChart({ width = 600, height = 300 }) {
   return (
     <SVGChart
       data={moistureData}
-      lineColor="#47A87B"
+      lineColor="#22c55e"
       label="Moisture Level"
       tooltipLabel="Moisture"
-      tooltipValueColor="#47A87B"
+      tooltipValueColor="#32fc83"
       yAxisMin={45}
       yAxisMax={80}
       width={width}

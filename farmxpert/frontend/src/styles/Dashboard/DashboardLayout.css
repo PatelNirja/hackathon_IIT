@@ -3,8 +3,7 @@
   display: flex;
   height: 100vh;
   width: 100%;
-  background: var(--surface-soft);
-  transition: all 0.25s ease;
+  background: var(--bg-primary);
 }
 
 .chat-wrapper {
@@ -13,8 +12,7 @@
   flex-direction: column;
   height: 100%;
   min-height: 500px;
-  transition: all 0.25s ease;
-  position: relative;
+  transition: margin-right 0.3s ease;
 }
 
 /* Dashboard Layout Animations */
@@ -157,8 +155,7 @@
     overflow: hidden;
     position: relative;
     z-index: 1;
-    background: var(--surface-soft);
-    transition: all 0.25s ease;
+    background: var(--card-bg);
     /* Add top padding to account for fixed header */
     /* padding-top: 80px; */
   }
@@ -178,21 +175,20 @@
 
   /* Chat Section - Takes full width by default */
   .chat-section {
-    background: var(--surface-main);
+    background: var(--card-bg);
     overflow: hidden;
     position: relative;
     animation: scaleIn 0.7s cubic-bezier(0.4, 0, 0.2, 1);
     animation-delay: 0.5s;
     animation-fill-mode: both;
-    transition: all 0.25s ease;
-    border-radius: 20px;
-    box-shadow: var(--card-shadow);
-    border: 1px solid var(--border-color);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .chat-section:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 28px rgba(26, 43, 33, 0.12);
+    transform: translateY(-2px);
+    box-shadow: 
+      0 8px 30px var(--shadow-medium),
+      0 2px 6px rgba(0, 0, 0, 0.1);
   }
 
   .chat-section::before {
@@ -305,17 +301,14 @@
 
   /* Agent Details Container */
   .container-agent {
-    background: var(--surface-main);
+    background: var(--card-bg);
     overflow: hidden;
     position: relative;
     width: 300px;
     height: 100%;
     opacity: 0;
     transform: translateX(20px);
-    transition: all 0.25s ease;
-    border-radius: 20px;
-    box-shadow: var(--card-shadow);
-    border: 1px solid var(--border-color);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   /* Show agent details when hovering */
@@ -589,7 +582,7 @@
     background: linear-gradient(
       135deg,
       transparent 0%,
-      rgba(39, 80, 41, 0.03) 25%,
+      rgba(102, 187, 106, 0.03) 25%,
       transparent 50%,
       rgba(102, 187, 106, 0.03) 75%,
       transparent 100%
@@ -604,25 +597,3 @@
   .content-grid > *:active {
     transform: scale(0.998);
   }
-
-/* ===== DARK THEME ENHANCEMENTS ===== */
-[data-theme="dark"] .chat-agent-container {
-  background: var(--surface-soft);
-}
-
-[data-theme="dark"] .chat-section {
-  background: var(--surface-main);
-  border: 1px solid var(--border-color);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-}
-
-[data-theme="dark"] .chat-section:hover {
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-  border-color: var(--green-accent);
-}
-
-[data-theme="dark"] .agent-details-wrapper {
-  background: var(--surface-main);
-  border: 1px solid var(--border-color);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-}
