@@ -124,6 +124,38 @@
   --how-it-works-subtitle-color: #666666;
   --transparent-light: rgba(255, 255, 255, 0.5);
   --transparent: #ffffff00;
+  
+  /* Dashboard Light Theme Colors - Modern Professional Palette */
+  --light-bg: #F5F7FA;               /* dashboard background */
+  --light-surface: #FFFFFF;          /* card & container surfaces */
+  --light-panel: #EEF0F3;            /* sidebar + section background */
+  --light-border: #E1E4E8;           /* soft neutral border */
+  --light-shadow: rgba(0,0,0,0.06);  /* very soft card shadow */
+  
+  /* Calm green accents for farm theme */
+  --accent-green: #4CAF50;
+  --accent-green-soft: #66BB6A;
+  --accent-green-light: #E8F5E9;
+  
+  /* Premium Green Spectrum - FarmXpert Signature */
+  --green-primary: #2E7D5F;         /* deep forest green */
+  --green-accent: #47A87B;          /* soft minty green */
+  --green-light: #E6F4EC;           /* faint natural green wash */
+  --green-hover: #3D916C;           /* hover shade */
+  --green-gradient: linear-gradient(135deg, #2E7D5F, #47A87B);
+  
+  /* Neutral Surfaces */
+  --surface-main: #FFFFFF;
+  --surface-soft: #F8FAF9;          /* very soft near-white */
+  --surface-panel: #F0F3F2;         /* sidebar background */
+  
+  /* Borders & Shadows */
+  --border-color: #DCE3DF;
+  --card-shadow: 0 8px 22px rgba(26, 43, 33, 0.08);
+  
+  /* Text */
+  --text-title: #1A1F1B;
+  --text-body: #5E6561;
 }
 
 /* DARK THEME */
@@ -270,6 +302,21 @@ body {
   color: var(--text-primary);
   line-height: 1.6;
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Global Dashboard Transitions */
+.main-dashboard-layout *,
+.main-dashboard-content *,
+.dashboard-container-farminformation *,
+.chart-container-farminformation *,
+.stat-card-farminformation *,
+.agent-item-sidebar,
+.chart-button-farminformation,
+.btn-farminformation,
+.alert-farminformation,
+.chat-section,
+.container-agent {
+  transition: all 0.25s ease;
 }
 
 code {

@@ -38,6 +38,12 @@ const Profile = () => {
     }));
   };
 
+  // Extract year from join date
+  const getMemberYear = () => {
+    const date = new Date(profileData.joinDate);
+    return date.getFullYear().toString();
+  };
+
   return (
     <div className="container-profile">
       <div className="wrapper-profile">
@@ -101,8 +107,8 @@ const Profile = () => {
                 <Calendar size={24} />
               </div>
               <div className="stat-content-profile">
-                <p className="stat-value-profile">Member</p>
-                <p className="stat-label-profile">Since 2024</p>
+                <p className="stat-value-profile">{getMemberYear()}</p>
+                <p className="stat-label-profile">Member Since</p>
               </div>
             </div>
           </div>

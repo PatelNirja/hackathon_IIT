@@ -1,46 +1,103 @@
 .main-dashboard-layout {
-  display: flex;
+  display: block;
   min-height: 100vh;
-  background-color: var(--primary-bg);
-  transition: background-color 0.3s ease;
+  background-color: var(--surface-soft);
+  transition: all 0.25s ease;
+  width: 100%;
+  position: relative;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+  top: 0;
+  left: 0;
 }
 
 .main-dashboard-content {
-  flex: 1;
-  /* default: desktop baseline; will be overridden by media queries and toggle state */
-  margin-left: 15.625%;
   width: 100%;
-  background-color: var(--secondary-bg);
+  background-color: var(--surface-soft);
   min-height: 100vh;
-  transition: margin-left 0.3s ease, background-color 0.3s ease;
+  padding: 24px 32px;
+  transition: margin-left 0.25s ease;
+  box-sizing: border-box;
+  position: relative;
+  top: 0;
+  left: 0;
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
-/* Responsive adjustments per requirements */
-@media (min-width: 1025px) {
+/* Desktop: Sidebar behavior (≥768px) */
+@media (min-width: 768px) {
+  /* Default: sidebar is visible, content has margin matching sidebar width */
   .main-dashboard-content {
     margin-left: 15.625%;
+    margin-top: 0;
+    width: calc(100% - 15.625%);
+    top: 0;
+  }
+  
+  /* When sidebar is closed (using root class) - content expands to full width */
+  .sidebar-closed .main-dashboard-content {
+    margin-left: 0;
+    margin-top: 0;
+    width: 100%;
+    top: 0;
+  }
+  
+  /* When sidebar is open (using root class) - content shifts right */
+  .sidebar-open .main-dashboard-content {
+    margin-left: 15.625%;
+    margin-top: 0;
+    width: calc(100% - 15.625%);
+    top: 0;
+  }
+  
+  /* Using :has() selector for sidebar element state */
+  body:has(.sidebar-sidebar.sidebar-open-sidebar) .main-dashboard-content {
+    margin-left: 15.625%;
+    margin-top: 0;
+    width: calc(100% - 15.625%);
+    top: 0;
+  }
+  
+  body:has(.sidebar-sidebar:not(.sidebar-open-sidebar)) .main-dashboard-content {
+    margin-left: 0;
+    margin-top: 0;
+    width: 100%;
+    top: 0;
   }
 }
 
-@media (min-width: 768px) and (max-width: 1024px) {
-  .main-dashboard-content {
-    margin-left: 8%;
-  }
-}
-
+/* Mobile: Always full width, sidebar is overlay (<768px) */
 @media (max-width: 767px) {
   .main-dashboard-content {
-    margin-left: 0;
+    margin-left: 0 !important;
+    margin-top: 0 !important;
+    width: 100%;
+    top: 0;
   }
-}
-
-/* When sidebar/menu is toggled off, force margin-left: 0 for all sizes */
-.sidebar-closed .main-dashboard-content {
-  margin-left: 0 !important;
 }
 
 /* Ensure content doesn't get cut off */
 .main-dashboard-content > * {
   width: 100%;
   box-sizing: border-box;
+}
+
+/* Prevent any vertical offset from child elements */
+.main-dashboard-content > *:first-child {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* Ensure layout starts at top of viewport */
+.main-dashboard-layout,
+.main-dashboard-content {
+  vertical-align: top;
+}
+
+/* Override any potential margin from Routes or other wrappers */
+.main-dashboard-content > div {
+  margin-top: 0;
+  padding-top: 0;
 }

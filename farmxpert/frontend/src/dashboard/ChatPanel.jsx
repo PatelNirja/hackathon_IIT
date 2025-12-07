@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, Bot, BarChart3, Droplets, ThermometerSun, FlaskConical, Sprout, Calendar, Zap, Circle, Bug, Cloud, TrendingUp, Clock, Truck, MapPin, DollarSign, Leaf } from 'lucide-react';
+import { ChevronDown, Bot, BarChart3, Droplets, ThermometerSun, FlaskConical, Sprout, Calendar, Zap, Circle, Bug, Cloud, TrendingUp, Clock, Truck, MapPin, DollarSign, Leaf, X } from 'lucide-react';
 import '../styles/Dashboard/ChatPanel.css';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
@@ -197,7 +197,15 @@ const ChatPanel = ({ agent, farmData, sessionId }) => {
     return renderMarkdownText(cleanedText);
   };
 
-  const formatTime = (timestamp) => new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const formatTime = (timestamp) => {
+    const date = new Date(timestamp);
+    const hours = date.getHours();
+    const minutes = date.getMinutes();
+    const period = hours >= 12 ? 'PM' : 'AM';
+    const displayHours = hours % 12 || 12;
+    const displayMinutes = minutes.toString().padStart(2, '0');
+    return `${displayHours}:${displayMinutes} ${period}`;
+  };
 
   const sendMessage = async () => {
     const text = inputValue.trim();
@@ -315,12 +323,21 @@ const ChatPanel = ({ agent, farmData, sessionId }) => {
 
   return (
     <div className="communication-panel">
-      <h3>{agent === 'super-agent' ? 'Farm Orchestrator Chat' : `${getAgentDisplayName(agent)} Chat`}</h3>
+      <div className="chat-header">
+        {/* <button className="chat-header-close" aria-label="Close chat">
+          <X size={20} />
+        </button> */}
+        <h3 className="chat-header-title">
+          {agent === 'super-agent' ? 'Farm Orchestrator Chat' : `${getAgentDisplayName(agent)} Chat`}
+        </h3>
+        <div className="chat-header-spacer"></div>
+      </div>
       <div className="message-container">
         {messages.map((m) => (
           <div key={m.id} className="message" data-type={m.type}>
             <div className="message-header">
-              <span className="message-agent">{m.type === 'user' ? 'You' : 'Farm Orchestrator'}</span>
+              <span className="message-agent">{m.type === 'user' ? 'YOU' : 'FARM ORCHESTRATOR'}</span>
+              <span className="message-separator">•</span>
               <span className="message-time">{formatTime(m.timestamp)}</span>
             </div>
             <div className="message-content">

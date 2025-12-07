@@ -218,13 +218,13 @@ export default function SVGChart({
         <rect width={width} height={height} fill={backgroundColor || "#959595"} />
 
         {/* Label */}
-        <text x={padding} y={30} fill="#959595" fontSize="18" fontFamily="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">
+        <text x={padding} y={30} fill="#5E6561" fontSize="18" fontFamily="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" fontWeight="600">
           {label}
         </text>
 
         {/* Axes */}
-        <line x1={padding} y1={padding} x2={padding} y2={height - padding} stroke="#ccc" strokeWidth={1} />
-        <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="#ccc" strokeWidth={1} />
+        <line x1={padding} y1={padding} x2={padding} y2={height - padding} stroke="rgba(0,0,0,0.05)" strokeWidth={1} />
+        <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="rgba(0,0,0,0.05)" strokeWidth={1} />
 
         {/* Grid lines */}
         {[1, 2, 3, 4, 5].map((i) => {
@@ -236,7 +236,7 @@ export default function SVGChart({
               y1={y}
               x2={width - padding}
               y2={y}
-              stroke="#959595"
+              stroke="rgba(0,0,0,0.05)"
               strokeWidth={1}
               strokeDasharray="5,5"
             />
@@ -246,8 +246,8 @@ export default function SVGChart({
         {/* Gradient fill below curve */}
         <defs>
           <linearGradient id="gradient" x1="0" y1={padding} x2="0" y2={height - padding} gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor={lineColor} stopOpacity={0.5} />
-            <stop offset="100%" stopColor={lineColor} stopOpacity={0.1} />
+            <stop offset="0%" stopColor={lineColor} stopOpacity={0.35} />
+            <stop offset="100%" stopColor={lineColor} stopOpacity={0.05} />
           </linearGradient>
           <clipPath id="animationClip">
             <rect 
@@ -308,7 +308,7 @@ export default function SVGChart({
               key={index}
               x={x}
               y={y}
-              fill="#959595"
+              fill="#5E6561"
               fontSize="14"
               fontFamily="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif"
               textAnchor="middle"
@@ -319,10 +319,10 @@ export default function SVGChart({
         })}
 
         {/* Y axis labels */}
-        <text x={5} y={height - padding} fill="#959595" fontSize="14" fontFamily="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">
+        <text x={5} y={height - padding} fill="#5E6561" fontSize="14" fontFamily="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">
           {minValue.toFixed(1)}
         </text>
-        <text x={5} y={padding + 15} fill="#959595" fontSize="14" fontFamily="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">
+        <text x={5} y={padding + 15} fill="#5E6561" fontSize="14" fontFamily="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">
           {maxValue.toFixed(1)}
         </text>
       </svg>
