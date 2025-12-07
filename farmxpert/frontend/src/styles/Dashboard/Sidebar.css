@@ -1456,3 +1456,82 @@
 .sidebar-toggle-btn-sidebar.pulse-animation {
   animation: pulseToggle 2s ease-in-out 3;
 }
+
+/* ===== DARK THEME ENHANCEMENTS ===== */
+[data-theme="dark"] .sidebar-sidebar {
+  background: var(--surface-panel);
+  backdrop-filter: blur(20px);
+  border-right: 1px solid var(--border-color);
+}
+
+[data-theme="dark"] .sidebar-sidebar::before {
+  background: linear-gradient(180deg, rgba(71, 168, 123, 0.05) 0%, transparent 100%);
+}
+
+[data-theme="dark"] .agent-item-sidebar {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+[data-theme="dark"] .agent-item-sidebar:hover {
+  background: rgba(71, 168, 123, 0.12);
+  color: var(--green-accent);
+  border-left-color: var(--green-accent);
+}
+
+[data-theme="dark"] .agent-item-sidebar.active {
+  background: rgba(71, 168, 123, 0.15);
+  color: var(--green-accent);
+  border-left-color: var(--green-accent);
+}
+
+[data-theme="dark"] .agent-icon-sidebar {
+  stroke: rgba(255, 255, 255, 0.5);
+}
+
+[data-theme="dark"] .agent-item-sidebar:hover .agent-icon-sidebar,
+[data-theme="dark"] .agent-item-sidebar.active .agent-icon-sidebar {
+  stroke: var(--green-accent);
+}
+
+[data-theme="dark"] .logo-text-sidebar {
+  color: var(--text-title);
+}
+
+[data-theme="dark"] .category-title-sidebar {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+[data-theme="dark"] .category-icon-sidebar {
+  stroke: rgba(255, 255, 255, 0.4);
+}
+
+[data-theme="dark"] .category-header-sidebar:hover .category-icon-sidebar {
+  stroke: rgba(255, 255, 255, 0.7);
+}
+
+[data-theme="dark"] .sidebar-user-profile-sidebar {
+  border-top: 1px solid var(--border-color);
+  background: rgba(22, 26, 29, 0.5);
+}
+
+[data-theme="dark"] .sidebar-user-profile-sidebar .user-name-sidebar {
+  color: var(--text-title);
+}
+
+[data-theme="dark"] .sidebar-user-profile-sidebar .user-role-sidebar {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+[data-theme="dark"] .sidebar-toggle-btn-sidebar {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-color);
+  color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .sidebar-toggle-btn-sidebar:hover {
+  background: rgba(71, 168, 123, 0.15);
+  border-color: var(--green-accent);
+  color: var(--green-accent);
+  box-shadow: 0 4px 16px rgba(71, 168, 123, 0.2);
+}

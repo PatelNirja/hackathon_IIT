@@ -1034,3 +1034,154 @@
 .suggestion-chip {
   will-change: transform;
 }
+
+/* ===== DARK THEME ENHANCEMENTS ===== */
+[data-theme="dark"] .communication-panel {
+  background: var(--surface-soft);
+}
+
+[data-theme="dark"] .chat-header {
+  background: linear-gradient(to bottom, var(--surface-main), var(--surface-panel));
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .chat-header-title {
+  color: var(--text-title);
+}
+
+[data-theme="dark"] .chat-header-close {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+[data-theme="dark"] .chat-header-close:hover {
+  background: rgba(71, 168, 123, 0.15);
+  color: var(--green-accent);
+}
+
+[data-theme="dark"] .message-container {
+  background: var(--surface-soft);
+}
+
+[data-theme="dark"] .message-agent {
+  color: var(--green-accent);
+}
+
+[data-theme="dark"] .message-time {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+[data-theme="dark"] .message[data-type="user"] .message-content {
+  background: linear-gradient(135deg, rgba(71, 168, 123, 0.25), rgba(46, 125, 95, 0.2));
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(71, 168, 123, 0.2);
+}
+
+[data-theme="dark"] .message[data-type="assistant"] .message-content {
+  background: var(--surface-main);
+  border: 1px solid var(--border-color);
+  color: var(--text-title);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .message[data-type="system"] .message-content {
+  background: rgba(71, 168, 123, 0.15);
+  border: 1px solid rgba(71, 168, 123, 0.2);
+  color: var(--green-accent);
+}
+
+[data-theme="dark"] .chat-input-container {
+  background: var(--surface-main);
+  border-top: 1px solid var(--border-color);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .agent-dropdown-button {
+  background: var(--surface-main);
+  border: 1px solid var(--border-color);
+  color: var(--text-title);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .agent-dropdown-button:hover {
+  background: rgba(71, 168, 123, 0.15);
+  border-color: var(--green-accent);
+  color: var(--green-accent);
+}
+
+[data-theme="dark"] .agent-dropdown-menu {
+  background: var(--surface-main);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .agent-dropdown-item {
+  color: var(--text-title);
+}
+
+[data-theme="dark"] .agent-dropdown-item:hover {
+  background: rgba(71, 168, 123, 0.15);
+  color: var(--green-accent);
+}
+
+[data-theme="dark"] .agent-dropdown-item.active {
+  background: rgba(71, 168, 123, 0.2);
+  color: var(--green-accent);
+}
+
+[data-theme="dark"] .chat-input-wrapper {
+  background: var(--surface-main);
+  border: 2px solid var(--border-color);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] .chat-input-wrapper:focus-within {
+  border-color: var(--green-accent);
+  box-shadow: 0 0 0 3px rgba(71, 168, 123, 0.15), inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] .chat-input-wrapper textarea {
+  color: var(--text-title);
+}
+
+[data-theme="dark"] .chat-input-wrapper textarea::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+[data-theme="dark"] .send-button {
+  background: var(--green-gradient);
+  box-shadow: 0 4px 12px rgba(71, 168, 123, 0.3);
+}
+
+[data-theme="dark"] .send-button:hover:not(:disabled) {
+  box-shadow: 0 6px 16px rgba(71, 168, 123, 0.4);
+}
+
+[data-theme="dark"] .suggestion-chip {
+  background: var(--surface-panel);
+  color: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--border-color);
+}
+
+[data-theme="dark"] .suggestion-chip:hover {
+  background: rgba(71, 168, 123, 0.15);
+  color: var(--green-accent);
+  border-color: var(--green-accent);
+}
+
+[data-theme="dark"] .typing-indicator {
+  background: var(--surface-main);
+  border: 1px solid var(--border-color);
+}
+
+[data-theme="dark"] .code-block {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-color);
+  color: var(--text-title);
+}
+
+[data-theme="dark"] .inline-code {
+  background: rgba(71, 168, 123, 0.15);
+  border: 1px solid rgba(71, 168, 123, 0.2);
+  color: var(--green-accent);
+}

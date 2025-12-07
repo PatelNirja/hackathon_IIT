@@ -406,3 +406,105 @@
       font-size: 1rem;
     }
   }
+
+/* ===== DARK THEME ENHANCEMENTS ===== */
+[data-theme="dark"] .dashboard-container-farminformation {
+  background: var(--surface-soft);
+  color: var(--text-title);
+}
+
+[data-theme="dark"] .dashboard-title-farminformation {
+  background: var(--green-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+[data-theme="dark"] .dashboard-subtitle-farminformation {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+[data-theme="dark"] .stat-card-farminformation {
+  background: var(--surface-main);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  color: var(--text-title);
+}
+
+[data-theme="dark"] .stat-card-farminformation:hover {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  border-color: var(--green-accent);
+}
+
+[data-theme="dark"] .stat-value-farminformation {
+  color: var(--green-accent);
+}
+
+[data-theme="dark"] .stat-label-farminformation {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+[data-theme="dark"] .stat-icon-farminformation {
+  background: var(--green-gradient);
+  box-shadow: 0 4px 12px rgba(71, 168, 123, 0.25);
+}
+
+[data-theme="dark"] .chart-container-farminformation {
+  background: var(--surface-main);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .chart-container-farminformation:hover {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  border-color: var(--green-accent);
+}
+
+[data-theme="dark"] .chart-title-farminformation {
+  color: var(--text-title);
+}
+
+[data-theme="dark"] .chart-button-farminformation {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-color);
+  color: var(--text-title);
+}
+
+[data-theme="dark"] .chart-button-farminformation:hover {
+  background: rgba(71, 168, 123, 0.15);
+  border-color: var(--green-accent);
+  color: var(--green-accent);
+}
+
+[data-theme="dark"] .chart-button-farminformation.active {
+  background: var(--green-gradient);
+  border-color: var(--green-accent);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(71, 168, 123, 0.3);
+}
+
+[data-theme="dark"] .btn-primary-farminformation {
+  background: var(--green-gradient);
+  box-shadow: 0 4px 12px rgba(71, 168, 123, 0.3);
+}
+
+[data-theme="dark"] .btn-primary-farminformation:hover {
+  box-shadow: 0 6px 16px rgba(71, 168, 123, 0.4);
+}
+
+[data-theme="dark"] .alert-farminformation {
+  background: rgba(71, 168, 123, 0.15);
+  border: 1px solid rgba(71, 168, 123, 0.3);
+  color: var(--green-accent);
+}
+
+[data-theme="dark"] .recommendation-card-farminformation {
+  background: var(--surface-main);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .recommendation-card-farminformation:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  border-color: var(--green-accent);
+}

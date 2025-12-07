@@ -101,3 +101,12 @@
   margin-top: 0;
   padding-top: 0;
 }
+
+/* ===== DARK THEME ENHANCEMENTS ===== */
+[data-theme="dark"] .main-dashboard-layout {
+  background-color: var(--surface-soft);
+}
+
+[data-theme="dark"] .main-dashboard-content {
+  background-color: var(--surface-soft);
+}

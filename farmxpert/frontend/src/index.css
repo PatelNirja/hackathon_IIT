@@ -158,28 +158,28 @@
   --text-body: #5E6561;
 }
 
-/* DARK THEME */
+/* DARK THEME - Premium Modern Palette */
 [data-theme="dark"] {
-  /* Primary Colors */
-  --primary-bg: #1a1a1a;
-  --secondary-bg: #222222;
-  --tertiary-bg: #2d2d2d;
-  --accent-bg: #142015;
+  /* Primary Colors - Soft Charcoal Tones */
+  --primary-bg: #0F1214;
+  --secondary-bg: #161A1D;
+  --tertiary-bg: #1C2124;
+  --accent-bg: #0F1A12;
   --for-background: #efefef;
 
-  /* Text Colors */
-  --text-primary: #e5e5e5;
-  --text-secondary: #b0b0b0;
-  --text-muted: #808080;
-  --text-inverse: #1a1a1a;
+  /* Text Colors - Soft White Tones */
+  --text-primary: #F5F7F8;
+  --text-secondary: rgba(255, 255, 255, 0.65);
+  --text-muted: rgba(255, 255, 255, 0.45);
+  --text-inverse: #0F1214;
 
-  /* Brand Colors (Dark Adjusted) */
-  --brand-primary: #22c55e; /* Same main green */
-  --brand-secondary: #16a34a;
-  --brand-accent: #15803d;
-  --brand-light: #4ade80;
-  --brand-light-green: #166534;
-  --brand-dark-green: #14532d;
+  /* Brand Colors - Softened Green for Dark Mode */
+  --brand-primary: #2E7D5F; /* Softened from light theme */
+  --brand-secondary: #3D916C;
+  --brand-accent: #47A87B;
+  --brand-light: #5AB88A;
+  --brand-light-green: #1A3A2A;
+  --brand-dark-green: #0F2418;
 
   /* Interactive Elements */
   --btn-primary: var(--brand-primary);
@@ -191,24 +191,24 @@
   --btn-danger: #ef4444;
   --btn-danger-hover: #dc2626;
 
-  /* Border Colors */
-  --border-light: #333333;
-  --border-medium: #444444;
-  --border-dark: #555555;
-  --border-accent: var(--brand-accent);
+  /* Border Colors - Low Opacity White */
+  --border-light: rgba(255, 255, 255, 0.08);
+  --border-medium: rgba(255, 255, 255, 0.12);
+  --border-dark: rgba(255, 255, 255, 0.16);
+  --border-accent: rgba(71, 168, 123, 0.3);
 
-  /* Shadow Colors */
-  --shadow-light: rgba(0, 0, 0, 0.3);
-  --shadow-medium: rgba(0, 0, 0, 0.5);
-  --shadow-dark: rgba(0, 0, 0, 0.7);
+  /* Shadow Colors - Soft Dark Shadows */
+  --shadow-light: rgba(0, 0, 0, 0.4);
+  --shadow-medium: rgba(0, 0, 0, 0.6);
+  --shadow-dark: rgba(0, 0, 0, 0.8);
 
   --title-color: rgb(50, 182, 120);
 
-  /* Transparent Colors */
-  --overlay-light: rgba(26, 26, 26, 0.9);
-  --overlay-medium: rgba(26, 26, 26, 0.8);
-  --overlay-dark: rgba(0, 0, 0, 0.8);
-  --glass-bg: rgba(43, 43, 43, 0.253);
+  /* Transparent Colors - Glass Effects */
+  --overlay-light: rgba(15, 18, 20, 0.9);
+  --overlay-medium: rgba(15, 18, 20, 0.8);
+  --overlay-dark: rgba(0, 0, 0, 0.85);
+  --glass-bg: rgba(22, 26, 29, 0.6);
   --glass-border: rgba(255, 255, 255, 0.1);
 
   /* Status Colors */
@@ -229,9 +229,29 @@
   --input-placeholder: var(--text-muted);
 
   /* Card Colors */
-  --card-bg: var(--secondary-bg);
+  --card-bg: var(--tertiary-bg);
   --card-border: var(--border-light);
   --card-shadow: var(--shadow-medium);
+
+  /* Dashboard Dark Theme Colors - Premium Modern Palette */
+  --green-primary: #3D916C;         /* Softened green for dark */
+  --green-accent: #5AB88A;          /* Lighter accent */
+  --green-light: rgba(71, 168, 123, 0.15); /* Subtle green wash */
+  --green-hover: #47A87B;           /* Hover shade */
+  --green-gradient: linear-gradient(135deg, #3D916C, #5AB88A);
+
+  /* Neutral Surfaces - Dark Mode */
+  --surface-main: #1C2124;          /* Card background */
+  --surface-soft: #0F1214;          /* Main background */
+  --surface-panel: #161A1D;         /* Sidebar background */
+
+  /* Borders & Shadows - Dark Mode */
+  --border-color: rgba(255, 255, 255, 0.08);
+  --card-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+
+  /* Text - Dark Mode */
+  --text-title: #F5F7F8;
+  --text-body: rgba(255, 255, 255, 0.65);
 
   /* Landing Page Specific Colors - Dark Theme */
   --landing-hero-text: #cbd5e1;
