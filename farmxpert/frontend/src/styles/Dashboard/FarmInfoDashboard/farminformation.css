@@ -85,15 +85,39 @@
     padding: 28px;
     box-shadow: var(--card-shadow);
     border: 1px solid var(--border-color);
-    transition: all 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
     overflow: hidden;
     color: var(--text-primary);
+    cursor: pointer;
+  }
+  
+  .stat-card-farminformation::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(71, 168, 123, 0.05) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
   }
   
   .stat-card-farminformation:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 28px rgba(26, 43, 33, 0.12);
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 12px 32px rgba(26, 43, 33, 0.15);
+    border-color: var(--green-accent);
+  }
+  
+  .stat-card-farminformation:hover::before {
+    opacity: 1;
+  }
+  
+  .stat-card-farminformation:hover .stat-icon-farminformation {
+    transform: scale(1.1) rotate(5deg);
+    box-shadow: 0 6px 16px rgba(71, 168, 123, 0.3);
   }
   
   .stat-header-farminformation {
@@ -113,6 +137,7 @@
     width: 24px;
     height: 24px;
     color: var(--text-secondary);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
   
   .stat-value-farminformation {
@@ -148,12 +173,37 @@
     border: 1px solid var(--border-color);
     margin-bottom: 2rem;
     color: var(--text-primary);
-    transition: all 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  
+  .chart-container-farminformation::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(71, 168, 123, 0.05) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
   }
   
   .chart-container-farminformation:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 28px rgba(26, 43, 33, 0.12);
+    transform: translateY(-6px) scale(1.01);
+    box-shadow: 0 12px 32px rgba(26, 43, 33, 0.15);
+    border-color: var(--green-accent);
+  }
+  
+  .chart-container-farminformation:hover::before {
+    opacity: 1;
+  }
+  
+  .chart-container-farminformation:hover .chart-title-farminformation {
+    color: var(--green-primary);
   }
   
   .chart-header-farminformation {
@@ -165,6 +215,7 @@
     font-weight: 700;
     color: var(--green-primary);
     margin-bottom: 0.5rem;
+    transition: color 0.3s ease;
   }
   
   .chart-description-farminformation {
@@ -258,13 +309,34 @@
     align-items: flex-start;
     background: var(--surface-main);
     border: 1px solid var(--border-color);
-    transition: all 0.25s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: var(--card-shadow);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .alert-farminformation::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(71, 168, 123, 0.05) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
   }
   
   .alert-farminformation:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 28px rgba(26, 43, 33, 0.12);
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 12px 32px rgba(26, 43, 33, 0.15);
+    border-color: var(--green-accent);
+  }
+  
+  .alert-farminformation:hover::before {
+    opacity: 1;
   }
   
   .alert-info-farminformation {
@@ -432,8 +504,18 @@
 }
 
 [data-theme="dark"] .stat-card-farminformation:hover {
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
   border-color: var(--green-accent);
+}
+
+[data-theme="dark"] .stat-card-farminformation:hover::before {
+  opacity: 1;
+}
+
+[data-theme="dark"] .stat-card-farminformation:hover .stat-icon-farminformation {
+  transform: scale(1.1) rotate(5deg);
+  box-shadow: 0 6px 16px rgba(71, 168, 123, 0.4);
 }
 
 [data-theme="dark"] .stat-value-farminformation {
@@ -456,8 +538,17 @@
 }
 
 [data-theme="dark"] .chart-container-farminformation:hover {
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
   border-color: var(--green-accent);
+}
+
+[data-theme="dark"] .chart-container-farminformation:hover::before {
+  opacity: 1;
+}
+
+[data-theme="dark"] .chart-container-farminformation:hover .chart-title-farminformation {
+  color: var(--green-accent);
 }
 
 [data-theme="dark"] .chart-title-farminformation {
@@ -504,7 +595,32 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
+[data-theme="dark"] .recommendation-card-farminformation {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+[data-theme="dark"] .recommendation-card-farminformation::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(71, 168, 123, 0.05) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
 [data-theme="dark"] .recommendation-card-farminformation:hover {
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
   border-color: var(--green-accent);
+}
+
+[data-theme="dark"] .recommendation-card-farminformation:hover::before {
+  opacity: 1;
 }
