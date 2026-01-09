@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: radial-gradient(circle at 50% 45%, var(--glass-bg), var(--overlay-dark));
+  background: radial-gradient(circle at 50% 46%, var(--glass-bg), var(--overlay-dark));
 }
 
 .handsfree-voice-center {
