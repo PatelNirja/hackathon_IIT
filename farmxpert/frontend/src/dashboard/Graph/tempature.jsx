@@ -1,6 +1,6 @@
 import SVGChart from "./SVG-graph"
 
-const temperatureData = [
+export const temperatureData = [
   { time: "Mon", value: 22 },
   { time: "Tue", value: 24 },
   { time: "Wed", value: 26 },

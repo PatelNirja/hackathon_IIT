@@ -1,6 +1,6 @@
 import SVGChart from "./SVG-graph"
 
-const moistureData = [
+export const moistureData = [
   { time: "Mon", value: 65 },
   { time: "Tue", value: 62 },
   { time: "Wed", value: 58 },

@@ -4,6 +4,10 @@ const padding = 50
 
 export default function SVGChart({
   data,
+  datasets,
+  useIndependentYAxis = false,
+  showPoints = true,
+  hoverRadius = 15,
   width = 600,
   height = 300,
   lineColor = "#2563eb",
@@ -19,6 +23,7 @@ export default function SVGChart({
     y: 0,
     time: "",
     value: 0,
+    values: null,
     visible: false,
   })
   const [hoveredPointIndex, setHoveredPointIndex] = useState(null)
@@ -29,18 +34,39 @@ export default function SVGChart({
   const animationRef = useRef(null)
   const observerRef = useRef(null)
 
+  const isMultiDataset = Array.isArray(datasets) && datasets.length > 0
+  const primaryData = isMultiDataset ? datasets[0].data : data
+
   // Calculate chart points
-  const maxValue = yAxisMax !== undefined ? yAxisMax : Math.max(...data.map((d) => d.value))
-  const minValue = yAxisMin !== undefined ? yAxisMin : Math.min(...data.map((d) => d.value))
+  const allValues = isMultiDataset
+    ? datasets.flatMap((ds) => ds.data.map((d) => d.value))
+    : data.map((d) => d.value)
+  const maxValue = yAxisMax !== undefined ? yAxisMax : Math.max(...allValues)
+  const minValue = yAxisMin !== undefined ? yAxisMin : Math.min(...allValues)
   const valueRange = maxValue - minValue || 1
-  const xStep = (width - 2 * padding) / (data.length - 1)
+  const xStep = (width - 2 * padding) / (primaryData.length - 1)
   const yScale = (height - 2 * padding) / valueRange
 
-  const points = data.map((point, index) => {
-    const x = padding + index * xStep
-    const y = height - padding - (point.value - minValue) * yScale
-    return { x, y, time: point.time, value: point.value, index }
-  })
+  const buildPoints = (seriesData, seriesMinValue, seriesMaxValue) =>
+    seriesData.map((point, index) => {
+      const x = padding + index * xStep
+      const seriesRange = seriesMaxValue - seriesMinValue || 1
+      const seriesScale = (height - 2 * padding) / seriesRange
+      const y = height - padding - (point.value - seriesMinValue) * seriesScale
+      return { x, y, time: point.time, value: point.value, index }
+    })
+
+  const points = buildPoints(primaryData, minValue, maxValue)
+  const datasetPoints = isMultiDataset
+    ? datasets.map((ds) => ({
+        ...ds,
+        points: buildPoints(
+          ds.data,
+          useIndependentYAxis && ds.yAxisMin !== undefined ? ds.yAxisMin : minValue,
+          useIndependentYAxis && ds.yAxisMax !== undefined ? ds.yAxisMax : maxValue
+        ),
+      }))
+    : null
 
   // Generate smooth Bezier curve path
   function getSmoothPath(points) {
@@ -77,6 +103,7 @@ export default function SVGChart({
   }
 
   const pathData = getSmoothPath(points)
+  const datasetPaths = isMultiDataset ? datasetPoints.map((ds) => getSmoothPath(ds.points)) : null
 
   // Animation function
   const animateLine = useCallback(() => {
@@ -164,27 +191,37 @@ export default function SVGChart({
     const mouseX = event.clientX - rect.left
     const mouseY = event.clientY - rect.top
 
-    const hoverRadius = 15
-
     let foundPoint = null
     let foundIndex = null
 
-    for (let i = 0; i < points.length; i++) {
-      const point = points[i]
+    const candidatePoints = isMultiDataset ? datasetPoints.flatMap((ds) => ds.points) : points
+
+    for (let i = 0; i < candidatePoints.length; i++) {
+      const point = candidatePoints[i]
       const distance = Math.sqrt(Math.pow(mouseX - point.x, 2) + Math.pow(mouseY - point.y, 2))
       if (distance <= hoverRadius) {
         foundPoint = point
-        foundIndex = i
+        foundIndex = point.index
         break
       }
     }
 
     if (foundPoint) {
+      let values = null
+      if (isMultiDataset) {
+        values = {}
+        datasetPoints.forEach((ds) => {
+          const v = ds.data[foundIndex]?.value
+          values[ds.tooltipLabel] = v
+        })
+      }
+
       setTooltip({
         x: foundPoint.x,
         y: foundPoint.y,
         time: foundPoint.time,
         value: foundPoint.value,
+        values,
         visible: true,
       })
       setHoveredPointIndex(foundIndex)
@@ -249,6 +286,21 @@ export default function SVGChart({
             <stop offset="0%" stopColor={lineColor} stopOpacity={0.5} />
             <stop offset="100%" stopColor={lineColor} stopOpacity={0.1} />
           </linearGradient>
+          {isMultiDataset &&
+            datasetPoints.map((ds, i) => (
+              <linearGradient
+                key={i}
+                id={`gradient-${i}`}
+                x1="0"
+                y1={padding}
+                x2="0"
+                y2={height - padding}
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stopColor={ds.lineColor} stopOpacity={ds.fillOpacityTop ?? 0.35} />
+                <stop offset="100%" stopColor={ds.lineColor} stopOpacity={ds.fillOpacityBottom ?? 0.08} />
+              </linearGradient>
+            ))}
           <clipPath id="animationClip">
             <rect 
               x={0} 
@@ -259,48 +311,94 @@ export default function SVGChart({
           </clipPath>
         </defs>
 
-        {/* Animated gradient fill below curve */}
-        <path
-          d={`${pathData} L ${points[points.length - 1].x} ${height - padding} L ${points[0].x} ${height - padding} Z`}
-          fill="url(#gradient)"
-          clipPath="url(#animationClip)"
-        />
-
-        {/* Animated smooth curve line */}
-        <path 
-          d={pathData} 
-          fill="none" 
-          stroke={lineColor} 
-          strokeWidth={3}
-          clipPath="url(#animationClip)"
-        />
-
-        {/* Animated data points */}
-        {points.map((point, index) => {
-          const pointProgress = (point.x - padding) / (width - 2 * padding)
-          const shouldShow = animationProgress >= pointProgress
-          const isHovered = hoveredPointIndex === index && !isAnimating
-          
-          return (
-            <circle
-              key={index}
-              cx={point.x}
-              cy={point.y}
-              r={isHovered ? 8 : 6}
-              fill={lineColor}
-              stroke="#ffffffaa"
-              strokeWidth={isHovered ? 4 : 3}
-              style={{ 
-                filter: isHovered ? "drop-shadow(0 0 6px " + lineColor + ")" : "none",
-                opacity: shouldShow ? 1 : 0,
-                transition: isAnimating ? "opacity 0.2s ease" : "none"
-              }}
+        {!isMultiDataset && (
+          <>
+            {/* Animated gradient fill below curve */}
+            <path
+              d={`${pathData} L ${points[points.length - 1].x} ${height - padding} L ${points[0].x} ${height - padding} Z`}
+              fill="url(#gradient)"
+              clipPath="url(#animationClip)"
             />
-          )
-        })}
 
+            {/* Animated smooth curve line */}
+            <path 
+              d={pathData} 
+              fill="none" 
+              stroke={lineColor} 
+              strokeWidth={3}
+              clipPath="url(#animationClip)"
+            />
+          </>
+        )}
+
+        {isMultiDataset &&
+          datasetPoints.map((ds, i) => (
+            <React.Fragment key={i}>
+              <path
+                d={`${datasetPaths[i]} L ${ds.points[ds.points.length - 1].x} ${height - padding} L ${ds.points[0].x} ${height - padding} Z`}
+                fill={`url(#gradient-${i})`}
+                clipPath="url(#animationClip)"
+              />
+              <path
+                d={datasetPaths[i]}
+                fill="none"
+                stroke={ds.lineColor}
+                strokeWidth={3}
+                clipPath="url(#animationClip)"
+              />
+            </React.Fragment>
+          ))}
+        {showPoints && !isMultiDataset &&
+          points.map((point, index) => {
+            const pointProgress = (point.x - padding) / (width - 2 * padding)
+            const shouldShow = animationProgress >= pointProgress
+            const isHovered = hoveredPointIndex === index && !isAnimating
+
+            return (
+              <circle
+                key={index}
+                cx={point.x}
+                cy={point.y}
+                r={isHovered ? 8 : 6}
+                fill={lineColor}
+                stroke="#ffffffaa"
+                strokeWidth={isHovered ? 4 : 3}
+                style={{
+                  filter: isHovered ? "drop-shadow(0 0 6px " + lineColor + ")" : "none",
+                  opacity: shouldShow ? 1 : 0,
+                  transition: isAnimating ? "opacity 0.2s ease" : "none",
+                }}
+              />
+            )
+          })}
+
+        {showPoints && isMultiDataset &&
+          datasetPoints.map((ds, datasetIndex) =>
+            ds.points.map((point) => {
+              const pointProgress = (point.x - padding) / (width - 2 * padding)
+              const shouldShow = animationProgress >= pointProgress
+              const isHovered = hoveredPointIndex === point.index && !isAnimating
+
+              return (
+                <circle
+                  key={`${datasetIndex}-${point.index}`}
+                  cx={point.x}
+                  cy={point.y}
+                  r={isHovered ? 8 : 6}
+                  fill={ds.lineColor}
+                  stroke="#ffffffaa"
+                  strokeWidth={isHovered ? 4 : 3}
+                  style={{
+                    filter: isHovered ? "drop-shadow(0 0 6px " + ds.lineColor + ")" : "none",
+                    opacity: shouldShow ? 1 : 0,
+                    transition: isAnimating ? "opacity 0.2s ease" : "none",
+                  }}
+                />
+              )
+            })
+          )}
         {/* X axis labels */}
-        {data.map((point, index) => {
+        {primaryData.map((point, index) => {
           const x = padding + index * xStep
           const y = height - padding + 20
           return (
@@ -317,7 +415,6 @@ export default function SVGChart({
             </text>
           )
         })}
-
         {/* Y axis labels */}
         <text x={5} y={height - padding} fill="#959595" fontSize="14" fontFamily="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">
           {minValue.toFixed(1)}
@@ -348,15 +445,32 @@ export default function SVGChart({
             minWidth: "100px",
           }}
         >
-          <div style={{ fontSize: "13px", fontWeight: "600", marginBottom: "2px", color: "white" }}>{tooltip.time}</div>
-          <div style={{ color: "#9ca3af", fontSize: "12px" }}>
-            <span style={{ color: "#d1d5db" }}>{tooltipLabel || "None"}: </span>
-            <span style={{ fontWeight: "600", color: tooltipValueColor || "#32fc83" }}>
-              {tooltipLabel && tooltipLabel.toLowerCase().includes("ph")
-                ? tooltip.value.toFixed(2)
-                : tooltip.value.toFixed(0)}
-            </span>
-          </div>
+          <div style={{ fontSize: "13px", fontWeight: "600", marginBottom: "2px", color: "white" }}>{tooltip.values ? `Day: ${tooltip.time}` : tooltip.time}</div>
+
+          {!tooltip.values && (
+            <div style={{ color: "#9ca3af", fontSize: "12px" }}>
+              <span style={{ color: "#d1d5db" }}>{tooltipLabel || "None"}: </span>
+              <span style={{ fontWeight: "600", color: tooltipValueColor || "#32fc83" }}>
+                {tooltipLabel && tooltipLabel.toLowerCase().includes("ph") ? tooltip.value.toFixed(2) : tooltip.value.toFixed(0)}
+              </span>
+            </div>
+          )}
+
+          {tooltip.values && (
+            <>
+              {["Moisture", "Temperature", "pH"].map((k) => (
+                <div key={k} style={{ color: "#9ca3af", fontSize: "12px" }}>
+                  <span style={{ color: "#d1d5db" }}>{k}: </span>
+                  <span style={{ fontWeight: "600", color: "white" }}>
+                    {typeof tooltip.values?.[k] === "number"
+                      ? tooltip.values[k].toFixed(k.toLowerCase().includes("ph") ? 2 : 0)
+                      : "-"}
+                  </span>
+                </div>
+              ))}
+            </>
+          )}
+
           <div
             style={{
               position: "absolute",

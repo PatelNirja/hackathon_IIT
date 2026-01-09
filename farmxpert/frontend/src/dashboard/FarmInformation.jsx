@@ -4,6 +4,7 @@ import { Droplets, ThermometerSun, FlaskRoundIcon as Flask, Info, RefreshCw, Cal
 import MoistureSVGChart from "./Graph/moisture"
 import TemperatureSVGChart from "./Graph/tempature"
 import PhSVGChart from "./Graph/ph"
+import AllSVGChart from "./Graph/all"
 import SoilGauge from "./Graph/soil-gauge"
 import "../styles/Dashboard/FarmInfoDashboard/farminformation.css"
 
@@ -38,6 +39,7 @@ function ResponsiveChartContainer({ selectedChart }) {
       {selectedChart === "moisture" && <MoistureSVGChart width={dimensions.width} height={dimensions.height} />}
       {selectedChart === "temperature" && <TemperatureSVGChart width={dimensions.width} height={dimensions.height} />}
       {selectedChart === "ph" && <PhSVGChart width={dimensions.width} height={dimensions.height} />}
+      {selectedChart === "all" && <AllSVGChart width={dimensions.width} height={dimensions.height} />}
     </div>
   )
 }
@@ -291,6 +293,12 @@ export default function FarmerDashboard() {
                   onClick={() => setSelectedChart("ph")}
                 >
                   pH Graph
+                </button>
+                <button
+                  className={`chart-button-farminformation ${selectedChart === "all" ? "active-farminformation" : ""}`}
+                  onClick={() => setSelectedChart("all")}
+                >
+                  All
                 </button>
               </div>
               <ResponsiveChartContainer selectedChart={selectedChart} />

@@ -25,7 +25,7 @@ const Sidebar = ({ onLogout }) => {
     const handleResize = () => {
       const mobile = window.innerWidth <= 768;
       setIsMobile(mobile);
-      
+
       // Auto-close sidebar on mobile, auto-open on desktop
       if (mobile) {
         setIsOpen(false);
@@ -160,9 +160,8 @@ const Sidebar = ({ onLogout }) => {
         className={`sidebar-sidebar ${isOpen ? "sidebar-open-sidebar" : ""}`}
       >
         <div
-          className={`sidebar-sidebar-content ${
-            isOpen ? "sidebar-open-sidebar1" : ""
-          }`}
+          className={`sidebar-sidebar-content ${isOpen ? "sidebar-open-sidebar1" : ""
+            }`}
         >
           <div className="sidebar-header-sidebar">
             <div className="logo-container-sidebar">
@@ -182,9 +181,8 @@ const Sidebar = ({ onLogout }) => {
 
           <div className="theme-toggle-container-sidebar">
             <button
-              className={`theme-toggle-sidebar ${
-                theme === "dark" ? "dark-mode-sidebar" : "light-mode-sidebar"
-              }`}
+              className={`theme-toggle-sidebar ${theme === "dark" ? "dark-mode-sidebar" : "light-mode-sidebar"
+                }`}
               onClick={toggleTheme}
               title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
             >
@@ -279,9 +277,8 @@ const Sidebar = ({ onLogout }) => {
                   <span className="category-title-sidebar">Main Menu</span>
                 </div>
                 <span
-                  className={`category-toggle-sidebar ${
-                    expandedCategories.main_menu ? "expanded-sidebar" : ""
-                  }`}
+                  className={`category-toggle-sidebar ${expandedCategories.main_menu ? "expanded-sidebar" : ""
+                    }`}
                 >
                   <svg viewBox="0 0 24 24" width="16" height="16">
                     <path d="M7 10l5 5 5-5z" fill="currentColor" />
@@ -290,9 +287,8 @@ const Sidebar = ({ onLogout }) => {
               </div>
 
               <div
-                className={`agent-list-sidebar ${
-                  expandedCategories.main_menu ? "expanded-sidebar" : ""
-                }`}
+                className={`agent-list-sidebar ${expandedCategories.main_menu ? "expanded-sidebar" : ""
+                  }`}
                 key={`main_menu_${animationKeys.main_menu}`}
               >
                 <NavLink
@@ -386,12 +382,12 @@ const Sidebar = ({ onLogout }) => {
                       opacity="0.6"
                     />
                   </svg>
-                  <span className="agent-name-sidebar">AI</span>
+                  <span className="agent-name-sidebar">Smart Chat</span>
                   <span className="agent-status-sidebar active-sidebar"></span>
                 </NavLink>
 
-                <NavLink 
-                  className={({ isActive }) => `agent-item-sidebar ${isActive ? 'active' : ''}`} 
+                <NavLink
+                  className={({ isActive }) => `agent-item-sidebar ${isActive ? 'active' : ''}`}
                   to="/dashboard/profile"
                   onClick={() => handleNavigation("/dashboard/profile")}
                 >
@@ -410,6 +406,144 @@ const Sidebar = ({ onLogout }) => {
                     <circle cx="12" cy="7" r="4" />
                   </svg>
                   <span className="agent-name-sidebar">Profile</span>
+                  <span className="agent-status-sidebar active-sidebar"></span>
+                </NavLink>
+
+                <NavLink
+                  className={({ isActive }) =>
+                    `agent-item-sidebar ${isActive ? "active" : ""}`
+                  }
+                  to="/dashboard/farm-map"
+                  onClick={() => handleNavigation("/dashboard/farm-map")}
+                >
+                  <svg
+                    className="agent-icon-sidebar"
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M21 10c0 6-9 13-9 13S3 16 3 10a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <span className="agent-name-sidebar">Farm Map</span>
+                  <span className="agent-status-sidebar active-sidebar"></span>
+                </NavLink>
+
+                <NavLink
+                  className={({ isActive }) =>
+                    `agent-item-sidebar ${isActive ? "active" : ""}`
+                  }
+                  to="/dashboard/voice"
+                  onClick={() => handleNavigation("/dashboard/voice")}
+                >
+                  <svg
+                    className="agent-icon-sidebar"
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z" />
+                    <path d="M19 11a7 7 0 0 1-14 0" />
+                    <line x1="12" y1="18" x2="12" y2="22" />
+                    <line x1="8" y1="22" x2="16" y2="22" />
+                  </svg>
+                  <span className="agent-name-sidebar">Hands-Free Voice</span>
+                  <span className="agent-status-sidebar active-sidebar"></span>
+                </NavLink>
+
+                <NavLink
+                  className={({ isActive }) =>
+                    `agent-item-sidebar ${isActive ? "active" : ""}`
+                  }
+                  to="/dashboard/agents"
+                  onClick={() => handleNavigation("/dashboard/agents")}
+                >
+                  <svg
+                    className="agent-icon-sidebar"
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                    <rect x="14" y="14" width="7" height="7" rx="1" />
+                  </svg>
+                  <span className="agent-name-sidebar">Agent Catalog</span>
+                  <span className="agent-status-sidebar active-sidebar"></span>
+                </NavLink>
+
+                <NavLink
+                  className={({ isActive }) =>
+                    `agent-item-sidebar ${isActive ? "active" : ""}`
+                  }
+                  to="/dashboard/hardware"
+                  onClick={() => handleNavigation("/dashboard/hardware")}
+                >
+                  <svg
+                    className="agent-icon-sidebar"
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <rect x="7" y="7" width="10" height="10" rx="2" />
+                    <line x1="9" y1="1" x2="9" y2="3" />
+                    <line x1="15" y1="1" x2="15" y2="3" />
+                    <line x1="9" y1="21" x2="9" y2="23" />
+                    <line x1="15" y1="21" x2="15" y2="23" />
+                    <line x1="1" y1="9" x2="3" y2="9" />
+                    <line x1="1" y1="15" x2="3" y2="15" />
+                    <line x1="21" y1="9" x2="23" y2="9" />
+                    <line x1="21" y1="15" x2="23" y2="15" />
+                    <path d="M12 11v2" />
+                    <path d="M11 12h2" />
+                  </svg>
+                  <span className="agent-name-sidebar">Hardware IoT</span>
+                  <span className="agent-status-sidebar active-sidebar"></span>
+                </NavLink>
+
+                <NavLink
+                  className={({ isActive }) =>
+                    `agent-item-sidebar ${isActive ? "active" : ""}`
+                  }
+                  to="/dashboard/settings"
+                  onClick={() => handleNavigation("/dashboard/settings")}
+                >
+                  <svg
+                    className="agent-icon-sidebar"
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.4 15a1.7 1.7 0 0 0 .33 1.87l.06.06a2 2 0 0 1-1.42 3.42h-.17a1.7 1.7 0 0 0-1.6 1.13 2 2 0 0 1-3.8 0 1.7 1.7 0 0 0-1.6-1.13H8.9a2 2 0 0 1-1.42-3.42l.06-.06A1.7 1.7 0 0 0 7.87 15a1.7 1.7 0 0 0-1.13-1.6 2 2 0 0 1 0-3.8A1.7 1.7 0 0 0 7.87 8.4a1.7 1.7 0 0 0-.33-1.87l-.06-.06A2 2 0 0 1 8.9 3.05h.17a1.7 1.7 0 0 0 1.6-1.13 2 2 0 0 1 3.8 0 1.7 1.7 0 0 0 1.6 1.13h.17a2 2 0 0 1 1.42 3.42l-.06.06A1.7 1.7 0 0 0 19.4 8.4a1.7 1.7 0 0 0 1.13 1.6 2 2 0 0 1 0 3.8 1.7 1.7 0 0 0-1.13 1.6z" />
+                  </svg>
+                  <span className="agent-name-sidebar">Settings</span>
                   <span className="agent-status-sidebar active-sidebar"></span>
                 </NavLink>
               </div>

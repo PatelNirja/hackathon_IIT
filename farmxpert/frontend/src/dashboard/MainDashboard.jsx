@@ -4,6 +4,8 @@ import FarmInformation from './FarmInformation';
 import Profile from './Profile';
 import Sidebar from './Sidebar';
 import Ai from "./DashboardLayout"
+import FarmMap from "./FarmMap";
+import HandsFreeVoice from "./HandsFreeVoice";
 import { useAuth } from '../contexts/AuthContext';
 import '../styles/Dashboard/MainDashboard.css';
 
@@ -31,6 +33,8 @@ const MainDashboard = () => {
       <div className="main-dashboard-content">
         <Routes>
           <Route path="/farm-information" element={<FarmInformation />} />
+          <Route path="/farm-map" element={<FarmMap />} />
+          <Route path="/voice" element={<HandsFreeVoice />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/orchestrator/*" element={<Ai />} />
           <Route path="/" element={<Navigate to="/dashboard/farm-information" replace />} />
