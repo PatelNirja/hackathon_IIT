@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, Bot, BarChart3, Droplets, ThermometerSun, FlaskConical, Sprout, Calendar, Zap, Circle, Bug, Cloud, TrendingUp, Clock, Truck, MapPin, DollarSign, Leaf } from 'lucide-react';
+import { ChevronDown, Bot, BarChart3, Droplets, ThermometerSun, FlaskConical, Sprout, Calendar, Zap, Circle, Bug, Cloud, TrendingUp, Clock, Truck, MapPin, DollarSign, Leaf, Package, ShoppingCart, Shield, GraduationCap, Users } from 'lucide-react';
 import '../styles/Dashboard/ChatPanel.css';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
@@ -55,10 +55,20 @@ const ChatPanel = ({ agent, farmData, sessionId }) => {
     const map = {
       'super-agent': 'SuperAgent',
       'crop_selector': 'Crop Selector Agent',
+      'seed_selection': 'Seed Selection Agent',
       'soil_health': 'Soil Health Agent',
       'fertilizer_advisor': 'Fertilizer Advisor Agent',
       'irrigation_planner': 'Irrigation Planner Agent',
+      'pest_diagnostic': 'Pest & Disease Diagnostic Agent',
+      'weather_watcher': 'Weather Watcher Agent',
+      'growth_monitor': 'Growth Stage Monitor Agent',
+      'task_scheduler': 'Task Scheduler Agent',
+      'machinery_manager': 'Machinery & Equipment Agent',
+      'drone_commander': 'Drone Command Agent',
+      'layout_mapper': 'Farm Layout & Mapping Agent',
       'yield_predictor': 'Yield Predictor Agent',
+      'profit_optimizer': 'Profit Optimization Agent',
+      'sustainability_tracker': 'Carbon & Sustainability Agent',
       'market_intelligence': 'Market Intelligence Agent'
     };
     return map[name] || name;
@@ -88,7 +98,17 @@ const ChatPanel = ({ agent, farmData, sessionId }) => {
     { id: 'yield-predictor', name: 'Yield Predictor', icon: BarChart3, path: '/dashboard/orchestrator/yield-predictor' },
     { id: 'profit-optimizer', name: 'Profit Optimization', icon: DollarSign, path: '/dashboard/orchestrator/profit-optimizer' },
     { id: 'sustainability-tracker', name: 'Carbon & Sustainability', icon: Leaf, path: '/dashboard/orchestrator/sustainability-tracker' },
-    { id: 'market-intelligence', name: 'Market Intelligence', icon: Calendar, path: '/dashboard/orchestrator/market-intelligence' }
+    { id: 'market-intelligence', name: 'Market Intelligence', icon: Calendar, path: '/dashboard/orchestrator/market-intelligence' },
+
+    // Supply Chain & Market Access
+    { id: 'logistics-storage', name: 'Logistics & Storage', icon: Package, path: '/dashboard/orchestrator/logistics-storage' },
+    { id: 'input-procurement', name: 'Input Procurement', icon: ShoppingCart, path: '/dashboard/orchestrator/input-procurement' },
+    { id: 'crop-insurance-risk', name: 'Crop Insurance & Risk', icon: Shield, path: '/dashboard/orchestrator/crop-insurance-risk' },
+
+    // Farmer Support & Education
+    { id: 'farmer-coach', name: 'Farmer Coach', icon: GraduationCap, path: '/dashboard/orchestrator/farmer-coach' },
+    { id: 'compliance-certification', name: 'Compliance & Certification', icon: Shield, path: '/dashboard/orchestrator/compliance-certification' },
+    { id: 'community-engagement', name: 'Community Engagement', icon: Users, path: '/dashboard/orchestrator/community-engagement' }
   ];
 
   const handleAgentChange = (selectedAgent) => {

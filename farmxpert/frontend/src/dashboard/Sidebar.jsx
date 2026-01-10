@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { Cpu, LayoutDashboard, Map, MessageSquare, Mic, Settings, Users } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import "../styles/Dashboard/Sidebar.css";
 
@@ -296,22 +297,7 @@ const Sidebar = ({ onLogout }) => {
                   to="/dashboard/farm-information"
                   onClick={() => handleNavigation("/dashboard/farm-information")}
                 >
-                  <svg
-                    className="agent-icon-sidebar"
-                    viewBox="0 0 24 24"
-                    width="20"
-                    height="20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <rect x="3" y="3" width="7" height="7" />
-                    <rect x="14" y="3" width="7" height="7" />
-                    <rect x="14" y="14" width="7" height="7" />
-                    <rect x="3" y="14" width="7" height="7" />
-                  </svg>
+                  <LayoutDashboard className="agent-icon-sidebar" size={20} />
                   <span className="agent-name-sidebar">Dashboard</span>
                   <span className="agent-status-sidebar active-sidebar"></span>
                 </NavLink>
@@ -321,91 +307,8 @@ const Sidebar = ({ onLogout }) => {
                   to="/dashboard/orchestrator"
                   onClick={() => handleNavigation("/dashboard/orchestrator")}
                 >
-                  <svg
-                    className="agent-icon-sidebar"
-                    viewBox="0 0 24 24"
-                    width="20"
-                    height="20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <rect
-                      x="7"
-                      y="7"
-                      width="10"
-                      height="10"
-                      rx="1.5"
-                      strokeWidth="2"
-                    />
-                    <rect
-                      x="10"
-                      y="10"
-                      width="4"
-                      height="4"
-                      rx="0.5"
-                      fill="currentColor"
-                      opacity="0.2"
-                    />
-                    <line x1="9" y1="7" x2="9" y2="4" strokeWidth="1.5" />
-                    <line x1="12" y1="7" x2="12" y2="3" strokeWidth="1.5" />
-                    <line x1="15" y1="7" x2="15" y2="4" strokeWidth="1.5" />
-                    <line x1="17" y1="9" x2="20" y2="9" strokeWidth="1.5" />
-                    <line x1="17" y1="12" x2="21" y2="12" strokeWidth="1.5" />
-                    <line x1="17" y1="15" x2="20" y2="15" strokeWidth="1.5" />
-                    <line x1="9" y1="17" x2="9" y2="20" strokeWidth="1.5" />
-                    <line x1="12" y1="17" x2="12" y2="21" strokeWidth="1.5" />
-                    <line x1="15" y1="17" x2="15" y2="20" strokeWidth="1.5" />
-                    <line x1="7" y1="9" x2="4" y2="9" strokeWidth="1.5" />
-                    <line x1="7" y1="12" x2="3" y2="12" strokeWidth="1.5" />
-                    <line x1="7" y1="15" x2="4" y2="15" strokeWidth="1.5" />
-                    <circle cx="8.5" cy="8.5" r="0.8" fill="currentColor" />
-                    <circle cx="15.5" cy="8.5" r="0.8" fill="currentColor" />
-                    <circle cx="8.5" cy="15.5" r="0.8" fill="currentColor" />
-                    <circle cx="15.5" cy="15.5" r="0.8" fill="currentColor" />
-                    <line
-                      x1="10.5"
-                      y1="12"
-                      x2="13.5"
-                      y2="12"
-                      strokeWidth="1"
-                      opacity="0.6"
-                    />
-                    <line
-                      x1="12"
-                      y1="10.5"
-                      x2="12"
-                      y2="13.5"
-                      strokeWidth="1"
-                      opacity="0.6"
-                    />
-                  </svg>
+                  <MessageSquare className="agent-icon-sidebar" size={20} />
                   <span className="agent-name-sidebar">Smart Chat</span>
-                  <span className="agent-status-sidebar active-sidebar"></span>
-                </NavLink>
-
-                <NavLink
-                  className={({ isActive }) => `agent-item-sidebar ${isActive ? 'active' : ''}`}
-                  to="/dashboard/profile"
-                  onClick={() => handleNavigation("/dashboard/profile")}
-                >
-                  <svg
-                    className="agent-icon-sidebar"
-                    viewBox="0 0 24 24"
-                    width="20"
-                    height="20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                    <circle cx="12" cy="7" r="4" />
-                  </svg>
-                  <span className="agent-name-sidebar">Profile</span>
                   <span className="agent-status-sidebar active-sidebar"></span>
                 </NavLink>
 
@@ -416,20 +319,7 @@ const Sidebar = ({ onLogout }) => {
                   to="/dashboard/farm-map"
                   onClick={() => handleNavigation("/dashboard/farm-map")}
                 >
-                  <svg
-                    className="agent-icon-sidebar"
-                    viewBox="0 0 24 24"
-                    width="20"
-                    height="20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M21 10c0 6-9 13-9 13S3 16 3 10a9 9 0 0 1 18 0z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
+                  <Map className="agent-icon-sidebar" size={20} />
                   <span className="agent-name-sidebar">Farm Map</span>
                   <span className="agent-status-sidebar active-sidebar"></span>
                 </NavLink>
@@ -441,22 +331,7 @@ const Sidebar = ({ onLogout }) => {
                   to="/dashboard/voice"
                   onClick={() => handleNavigation("/dashboard/voice")}
                 >
-                  <svg
-                    className="agent-icon-sidebar"
-                    viewBox="0 0 24 24"
-                    width="20"
-                    height="20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z" />
-                    <path d="M19 11a7 7 0 0 1-14 0" />
-                    <line x1="12" y1="18" x2="12" y2="22" />
-                    <line x1="8" y1="22" x2="16" y2="22" />
-                  </svg>
+                  <Mic className="agent-icon-sidebar" size={20} />
                   <span className="agent-name-sidebar">Hands-Free Voice</span>
                   <span className="agent-status-sidebar active-sidebar"></span>
                 </NavLink>
@@ -468,22 +343,7 @@ const Sidebar = ({ onLogout }) => {
                   to="/dashboard/agents"
                   onClick={() => handleNavigation("/dashboard/agents")}
                 >
-                  <svg
-                    className="agent-icon-sidebar"
-                    viewBox="0 0 24 24"
-                    width="20"
-                    height="20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <rect x="3" y="3" width="7" height="7" rx="1" />
-                    <rect x="14" y="3" width="7" height="7" rx="1" />
-                    <rect x="3" y="14" width="7" height="7" rx="1" />
-                    <rect x="14" y="14" width="7" height="7" rx="1" />
-                  </svg>
+                  <Users className="agent-icon-sidebar" size={20} />
                   <span className="agent-name-sidebar">Agent Catalog</span>
                   <span className="agent-status-sidebar active-sidebar"></span>
                 </NavLink>
@@ -492,32 +352,10 @@ const Sidebar = ({ onLogout }) => {
                   className={({ isActive }) =>
                     `agent-item-sidebar ${isActive ? "active" : ""}`
                   }
-                  to="/dashboard/hardware"
-                  onClick={() => handleNavigation("/dashboard/hardware")}
+                  to="/dashboard/hardware-iot"
+                  onClick={() => handleNavigation("/dashboard/hardware-iot")}
                 >
-                  <svg
-                    className="agent-icon-sidebar"
-                    viewBox="0 0 24 24"
-                    width="20"
-                    height="20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <rect x="7" y="7" width="10" height="10" rx="2" />
-                    <line x1="9" y1="1" x2="9" y2="3" />
-                    <line x1="15" y1="1" x2="15" y2="3" />
-                    <line x1="9" y1="21" x2="9" y2="23" />
-                    <line x1="15" y1="21" x2="15" y2="23" />
-                    <line x1="1" y1="9" x2="3" y2="9" />
-                    <line x1="1" y1="15" x2="3" y2="15" />
-                    <line x1="21" y1="9" x2="23" y2="9" />
-                    <line x1="21" y1="15" x2="23" y2="15" />
-                    <path d="M12 11v2" />
-                    <path d="M11 12h2" />
-                  </svg>
+                  <Cpu className="agent-icon-sidebar" size={20} />
                   <span className="agent-name-sidebar">Hardware IoT</span>
                   <span className="agent-status-sidebar active-sidebar"></span>
                 </NavLink>
@@ -529,20 +367,7 @@ const Sidebar = ({ onLogout }) => {
                   to="/dashboard/settings"
                   onClick={() => handleNavigation("/dashboard/settings")}
                 >
-                  <svg
-                    className="agent-icon-sidebar"
-                    viewBox="0 0 24 24"
-                    width="20"
-                    height="20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="12" cy="12" r="3" />
-                    <path d="M19.4 15a1.7 1.7 0 0 0 .33 1.87l.06.06a2 2 0 0 1-1.42 3.42h-.17a1.7 1.7 0 0 0-1.6 1.13 2 2 0 0 1-3.8 0 1.7 1.7 0 0 0-1.6-1.13H8.9a2 2 0 0 1-1.42-3.42l.06-.06A1.7 1.7 0 0 0 7.87 15a1.7 1.7 0 0 0-1.13-1.6 2 2 0 0 1 0-3.8A1.7 1.7 0 0 0 7.87 8.4a1.7 1.7 0 0 0-.33-1.87l-.06-.06A2 2 0 0 1 8.9 3.05h.17a1.7 1.7 0 0 0 1.6-1.13 2 2 0 0 1 3.8 0 1.7 1.7 0 0 0 1.6 1.13h.17a2 2 0 0 1 1.42 3.42l-.06.06A1.7 1.7 0 0 0 19.4 8.4a1.7 1.7 0 0 0 1.13 1.6 2 2 0 0 1 0 3.8 1.7 1.7 0 0 0-1.13 1.6z" />
-                  </svg>
+                  <Settings className="agent-icon-sidebar" size={20} />
                   <span className="agent-name-sidebar">Settings</span>
                   <span className="agent-status-sidebar active-sidebar"></span>
                 </NavLink>

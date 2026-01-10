@@ -76,6 +76,18 @@ const DashboardLayout = () => {
         return 'sustainability_tracker';
       case 'market-intelligence':
         return 'market_intelligence';
+      case 'logistics-storage':
+        return 'logistics_storage';
+      case 'input-procurement':
+        return 'input_procurement';
+      case 'crop-insurance-risk':
+        return 'crop_insurance_risk';
+      case 'farmer-coach':
+        return 'farmer_coach';
+      case 'compliance-certification':
+        return 'compliance_certification';
+      case 'community-engagement':
+        return 'community_engagement';
       default:
         return 'super-agent';
     }
@@ -106,6 +118,12 @@ const DashboardLayout = () => {
             <Route path="profit-optimizer" element={<ChatPanel agent="profit_optimizer" farmData={farmData} sessionId={sessionId} />} />
             <Route path="sustainability-tracker" element={<ChatPanel agent="sustainability_tracker" farmData={farmData} sessionId={sessionId} />} />
             <Route path="market-intelligence" element={<ChatPanel agent="market_intelligence" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="logistics-storage" element={<ChatPanel agent="logistics_storage" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="input-procurement" element={<ChatPanel agent="input_procurement" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="crop-insurance-risk" element={<ChatPanel agent="crop_insurance_risk" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="farmer-coach" element={<ChatPanel agent="farmer_coach" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="compliance-certification" element={<ChatPanel agent="compliance_certification" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="community-engagement" element={<ChatPanel agent="community_engagement" farmData={farmData} sessionId={sessionId} />} />
             <Route path="" element={<ChatPanel agent="super-agent" farmData={farmData} sessionId={sessionId} />} />
             <Route path="*" element={<Navigate to="/dashboard/orchestrator" replace />} />
           </Routes>
