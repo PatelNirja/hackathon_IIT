@@ -8,11 +8,10 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from typing import Optional
 from datetime import datetime
-
-from models.user_models import User
-from services.auth_service import AuthService
-from models.database import get_db
-from interfaces.api.schemas.auth_schemas import (
+from farmxpert.models.user_models import User
+from farmxpert.services.auth_service import AuthService
+from farmxpert.models.database import get_db
+from farmxpert.interfaces.api.schemas.auth_schemas import (
     UserRegister, UserLogin, UserResponse, TokenResponse, 
     UserProfileUpdate, PasswordChange, ForgotPasswordRequest,
     ResetPasswordRequest, VerifyTokenRequest

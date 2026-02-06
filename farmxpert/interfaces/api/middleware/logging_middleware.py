@@ -3,8 +3,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
 import time
-
-from core.utils.logger import get_logger
+from farmxpert.core.utils.logger import get_logger
 
 
 class RequestLoggingMiddleware(BaseHTTPMiddleware):

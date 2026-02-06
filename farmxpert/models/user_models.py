@@ -3,13 +3,12 @@ User and Authentication Models
 """
 
 from sqlalchemy import Column, Integer, String, DateTime, Boolean, Text, Float, ForeignKey
-from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
 from datetime import datetime
 import hashlib
 import secrets
 
-Base = declarative_base()
+from farmxpert.models.database import Base
 
 class User(Base):
     """User model for authentication and profile management"""

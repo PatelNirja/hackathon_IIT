@@ -8,7 +8,7 @@ import ssl
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from typing import Optional
-from config.settings import get_settings
+from farmxpert.config.settings import get_settings
 
 settings = get_settings()
 

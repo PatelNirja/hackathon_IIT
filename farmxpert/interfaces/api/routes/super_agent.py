@@ -11,10 +11,9 @@ import uuid
 import json
 import asyncio
 from datetime import datetime
-
-from core.super_agent import super_agent, SuperAgentResponse
-from core.utils.logger import get_logger
-from services.gemini_service import gemini_service
+from farmxpert.core.super_agent import super_agent, SuperAgentResponse
+from farmxpert.core.utils.logger import get_logger
+from farmxpert.services.gemini_service import gemini_service
 
 router = APIRouter(prefix="/super-agent", tags=["Super Agent"])
 logger = get_logger("super_agent_api")

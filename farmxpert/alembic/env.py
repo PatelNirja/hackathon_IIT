@@ -2,9 +2,9 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 from alembic import context
-from config.settings import settings
-from models.database import Base
-from models.farm_models import *
+from farmxpert.config.settings import settings
+from farmxpert.models.database import Base
+from farmxpert.models.farm_models import *
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 // Base URL for backend API
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+const API_BASE_URL = process.env.REACT_APP_API_URL || '';
 
 const AgentContext = createContext();
 
@@ -26,20 +26,19 @@ export const AgentProvider = ({ children }) => {
       setLoading(true);
       setError(null);
 
-      const [agentsResponse, categoriesResponse] = await Promise.all([
-        fetch(`${API_BASE_URL}/api/agents/list`),
-        fetch(`${API_BASE_URL}/api/agents/categories`)
-      ]);
-
-      if (!agentsResponse.ok || !categoriesResponse.ok) {
+      const agentsResponse = await fetch(`${API_BASE_URL}/api/agents`);
+      if (!agentsResponse.ok) {
         throw new Error('Failed to fetch agents data');
       }
 
       const agentsData = await agentsResponse.json();
-      const categoriesData = await categoriesResponse.json();
+      const agentList = Object.entries(agentsData || {}).map(([name, description]) => ({
+        name,
+        description,
+      }));
 
-      setAgents(agentsData.agents);
-      setCategories(categoriesData.categories);
+      setAgents(agentList);
+      setCategories([]);
     } catch (err) {
       console.error('Error fetching agents:', err);
       setError(err.message);

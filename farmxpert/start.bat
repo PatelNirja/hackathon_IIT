@@ -1,8 +1,8 @@
 @echo off
 setlocal enableextensions enabledelayedexpansion
 
-REM Project root directory
-set ROOT=%~dp0
+REM Project root directory (repo root, parent of this farmxpert folder)
+set ROOT=%~dp0..
 pushd "%ROOT%"
 
 echo.
@@ -17,18 +17,18 @@ if not exist .venv (
 REM Upgrade pip and install backend requirements
 call .\.venv\Scripts\python -m pip install --upgrade pip setuptools wheel
 if errorlevel 1 goto :error
-call .\.venv\Scripts\pip install -r requirements.txt
+call .\.venv\Scripts\pip install -r farmxpert\requirements.txt
 if errorlevel 1 goto :error
 
 echo.
 echo Checking Node.js and installing frontend deps...
-if not exist frontend\package.json (
+if not exist farmxpert\frontend\package.json (
   echo Frontend directory not found. Skipping frontend start.
   goto :start_backend_only
 )
 
 REM Install frontend deps using npm ci when lockfile exists
-pushd frontend
+pushd farmxpert\frontend
 if exist package-lock.json (
   call npm ci --no-audit --no-fund
 ) else (
@@ -45,10 +45,10 @@ echo.
 echo Starting backend (port 8000) and frontend (port 3000) in separate windows...
 
 REM Backend window
-start "FarmXpert Backend" cmd /k "cd /d "%ROOT%" && .\.venv\Scripts\python -m uvicorn interfaces.api.main:app --reload --host 0.0.0.0 --port 8000"
+start "FarmXpert Backend" cmd /k "cd /d "%ROOT%" && .\.venv\Scripts\python -m uvicorn farmxpert.interfaces.api.main:app --reload --host 0.0.0.0 --port 8000"
 
 REM Frontend window
-start "FarmXpert Frontend" cmd /k "cd /d "%ROOT%\frontend" && npm start"
+start "FarmXpert Frontend" cmd /k "cd /d "%ROOT%\farmxpert\frontend" && npm start"
 
 echo.
 echo Servers launching. Backend: http://localhost:8000  Frontend: http://localhost:3000
@@ -58,7 +58,7 @@ goto :eof
 
 :start_backend_only
 echo Starting only backend as frontend is missing...
-start "FarmXpert Backend" cmd /k "cd /d "%ROOT%" && .\.venv\Scripts\python -m uvicorn interfaces.api.main:app --reload --host 0.0.0.0 --port 8000"
+start "FarmXpert Backend" cmd /k "cd /d "%ROOT%" && .\.venv\Scripts\python -m uvicorn farmxpert.interfaces.api.main:app --reload --host 0.0.0.0 --port 8000"
 echo Backend launching at http://localhost:8000
 echo Press any key to exit this launcher...
 pause >nul

@@ -10,10 +10,9 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 import random
-
-from models.user_models import User, Farm, Crop, SoilTest, Task, Yield
-from config.database import get_db, engine
-from models.user_models import Base
+from farmxpert.models.user_models import User, Farm, Crop, SoilTest, Task, Yield
+from farmxpert.config.database import get_db, engine
+from farmxpert.models.user_models import Base
 
 # Create tables
 Base.metadata.create_all(bind=engine)

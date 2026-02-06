@@ -1,10 +1,10 @@
 from __future__ import annotations
 from typing import Dict, Any, List
 import math
-
-from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
-from services.tools import ProfitOptimizationTool
-from services.gemini_service import gemini_service
+from datetime import datetime
+from farmxpert.core.base_agent.enhanced_base_agent import EnhancedBaseAgent
+from farmxpert.services.tools import ProfitOptimizationTool
+ 
 
 
 class ProfitOptimizationAgent(EnhancedBaseAgent):
@@ -12,82 +12,109 @@ class ProfitOptimizationAgent(EnhancedBaseAgent):
     description = "Evaluates profitability across different crop strategies and input combinations. Suggests changes to increase margins"
 
     async def handle(self, inputs: Dict[str, Any]) -> Dict[str, Any]:
-        """Analyze and optimize profitability using tools for analysis and export"""
+        """Deterministic profit optimization (no LLM).
+
+        Expected inputs (either in `context` or at top-level):
+        - crop: str
+        - area_acre: float
+        - yield_per_acre: float
+        - expenses: list[dict] (optional)
+        - market_prices: dict[str, float] (optional)
+        """
+
         tools = inputs.get("tools", {})
         context = inputs.get("context", {})
         query = inputs.get("query", "")
 
-        crops = context.get("crops", inputs.get("crops", []))
-        yield_predictions = context.get("yield_predictions", inputs.get("yield_predictions", {}))
-        market_prices = context.get("market_prices", inputs.get("market_prices", {}))
-        input_costs = context.get("input_costs", inputs.get("input_costs", {}))
-        farm_size = context.get("farm_size", inputs.get("farm_size", 0))
-        budget_constraints = context.get("budget_constraints", inputs.get("budget_constraints", {}))
-        risk_tolerance = context.get("risk_tolerance", inputs.get("risk_tolerance", "medium"))
-        constraints = context.get("constraints", {})
+        crop = context.get("crop", inputs.get("crop"))
+        area_acre = context.get("area_acre", inputs.get("area_acre"))
+        yield_per_acre = context.get("yield_per_acre", inputs.get("yield_per_acre"))
 
-        current_profitability = {}
-        crop_mix = {}
-        export_info = {}
+        expenses = context.get("expenses", inputs.get("expenses"))
+        if not isinstance(expenses, list):
+            expenses = []
 
-        if "profit_optimization" in tools:
+        market_prices = context.get("market_prices", inputs.get("market_prices"))
+        if not isinstance(market_prices, dict):
+            market_prices = {}
+
+        # Use tool-provided analysis if available, but do not require it.
+        tool_profitability: Dict[str, Any] = {}
+        if "profit_optimization" in tools and isinstance(tools.get("profit_optimization"), ProfitOptimizationTool):
             try:
-                current_profitability = await tools["profit_optimization"].calculate_profitability(
-                    crops, yield_predictions, market_prices, input_costs, farm_size
+                tool_profitability = await tools["profit_optimization"].calculate_profitability(
+                    crops=[crop] if crop else [],
+                    yield_predictions={},
+                    market_prices=market_prices,
+                    input_costs={},
+                    farm_size=float(area_acre or 0),
                 )
             except Exception as e:
-                self.logger.warning(f"Failed to calculate profitability: {e}")
+                self.logger.warning(f"Failed to calculate profitability with tool: {e}")
 
+        # Deterministic computation similar to provided profit agent1
+        total_expense = 0.0
+        for item in expenses:
+            if not isinstance(item, dict):
+                continue
             try:
-                crop_mix = await tools["profit_optimization"].optimize_crop_mix(
-                    crops, yield_predictions, market_prices, input_costs, farm_size, constraints
-                )
-            except Exception as e:
-                self.logger.warning(f"Failed to optimize crop mix: {e}")
+                amt = float(item.get("amount") or item.get("cost") or 0)
+            except Exception:
+                amt = 0.0
+            total_expense += amt
 
-            try:
-                export_info = await tools["profit_optimization"].export_profit_report(
-                    current_profitability, format=constraints.get("export_format", "csv")
-                )
-            except Exception as e:
-                self.logger.warning(f"Failed to export profit report: {e}")
+        expected_yield = None
+        try:
+            if area_acre is not None and yield_per_acre is not None:
+                expected_yield = float(area_acre) * float(yield_per_acre)
+        except Exception:
+            expected_yield = None
 
-        # Generate scenarios using existing logic for deeper insights
-        optimization_scenarios = self._generate_optimization_scenarios(
-            crops, yield_predictions, market_prices, input_costs, farm_size, budget_constraints, risk_tolerance
-        )
-        best_strategies = self._identify_best_strategies(optimization_scenarios, risk_tolerance)
-        recommendations = self._generate_profit_recommendations(
-            current_profitability or {"total_profit": 0, "profit_margin": 0, "roi": 0, "crop_analysis": {}},
-            best_strategies, budget_constraints
-        )
+        market_table: List[Dict[str, Any]] = []
+        best_market: Dict[str, Any] | None = None
+        if expected_yield is not None and market_prices:
+            for market, price in market_prices.items():
+                try:
+                    p = float(price)
+                except Exception:
+                    continue
+                revenue = expected_yield * p
+                profit = revenue - total_expense
+                row = {"market": market, "price": p, "revenue": revenue, "profit": profit}
+                market_table.append(row)
+            if market_table:
+                best_market = max(market_table, key=lambda x: float(x.get("price") or 0))
 
-        prompt = f"""
-You are a profit optimization specialist. Summarize profitability and provide a clear plan to improve margins.
-
-Query: "{query}"
-Crops: {crops}
-Current Profitability: {json.dumps(current_profitability, indent=2)}
-Optimal Crop Mix: {json.dumps(crop_mix, indent=2)}
-Export: {json.dumps(export_info, indent=2)}
-"""
-        response = await gemini_service.generate_response(prompt, {"agent": self.name, "task": "profit_optimization"})
+        if not crop or expected_yield is None:
+            response = "Provide crop, area_acre, and yield_per_acre to estimate profit."
+        elif not market_prices:
+            response = f"Profit analysis for {crop} prepared, but market prices are missing."
+        else:
+            response = f"Profit analysis for {crop} complete."
 
         return {
             "agent": self.name,
             "success": True,
             "response": response,
             "data": {
-                "current_profitability": current_profitability,
-                "optimization_scenarios": optimization_scenarios,
-                "best_strategies": best_strategies,
-                "crop_mix": crop_mix,
-                "export_info": export_info
+                "timestamp": datetime.now().isoformat(),
+                "query": query,
+                "crop": crop,
+                "area_acre": area_acre,
+                "yield_per_acre": yield_per_acre,
+                "expected_yield": expected_yield,
+                "expenses": expenses,
+                "total_expense": total_expense,
+                "market_prices": market_prices,
+                "market_comparison_table": market_table,
+                "best_market": best_market,
+                "tool_profitability": tool_profitability,
             },
-            "recommendations": recommendations,
-            "risk_analysis": self._analyze_risk_profiles(optimization_scenarios),
-            "budget_analysis": self._analyze_budget_impact(best_strategies, budget_constraints),
-            "metadata": {"model": "gemini", "tools_used": list(tools.keys())}
+            "recommendations": [
+                f"Collect 2-3 mandi prices for {crop} before selling." if crop else "Collect mandi prices before selling.",
+            ],
+            "warnings": [],
+            "metadata": {"model": "deterministic", "tools_used": list(tools.keys())},
         }
     
     def _calculate_current_profitability(self, crops: List[str], yields: Dict, 

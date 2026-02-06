@@ -1,10 +1,9 @@
 from __future__ import annotations
 from typing import Dict, Any, List, Optional
 from datetime import datetime, timedelta
-
-from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
-from services.tools import WeatherMonitoringTool, AlertSystemTool, WeatherTool
-from services.gemini_service import gemini_service
+from farmxpert.core.base_agent.enhanced_base_agent import EnhancedBaseAgent
+from farmxpert.services.tools import WeatherMonitoringTool, AlertSystemTool, WeatherTool
+from farmxpert.app.agents.weather_watcher.agent import WeatherWatcherAgent as AppWeatherWatcherAgent
 
 
 class WeatherWatcherAgent(EnhancedBaseAgent):
@@ -37,105 +36,42 @@ Always provide practical, time-sensitive recommendations with real-time alerts b
         ]
 
     async def handle(self, inputs: Dict[str, Any]) -> Dict[str, Any]:
-        """Handle weather monitoring using dynamic tools and real-time alerts"""
+        """Handle weather monitoring using the improved app weather watcher implementation (no LLM)."""
         try:
-            # Get tools from inputs
-            tools = inputs.get("tools", {})
             context = inputs.get("context", {})
-            query = inputs.get("query", "")
-            
-            # Extract parameters
-            location = context.get("farm_location", inputs.get("location", "unknown"))
-            planned_activities = context.get("planned_activities", inputs.get("planned_activities", []))
-            farmer_contacts = context.get("farmer_contacts", {})
-            alert_preferences = context.get("alert_preferences", {})
-            
-            # Initialize data containers
-            weather_data = {}
-            alert_data = {}
-            subscription_data = {}
-            
-            # Get real-time weather data
-            if "weather_monitoring" in tools:
-                try:
-                    weather_data = await tools["weather_monitoring"].get_real_time_weather(location, days=7)
-                except Exception as e:
-                    self.logger.warning(f"Failed to get real-time weather: {e}")
-            
-            # Get weather alerts
-            if "weather_monitoring" in tools:
-                try:
-                    alert_types = context.get("alert_types", ["rain", "storm", "frost", "heat", "drought"])
-                    alert_data = await tools["weather_monitoring"].get_weather_alerts(location, alert_types)
-                except Exception as e:
-                    self.logger.warning(f"Failed to get weather alerts: {e}")
-            
-            # Send alerts if needed
-            if "alert_system" in tools and alert_data and farmer_contacts:
-                try:
-                    subscription_data = await tools["alert_system"].send_weather_alert(
-                        alert_data, farmer_contacts, location
-                    )
-                except Exception as e:
-                    self.logger.warning(f"Failed to send weather alert: {e}")
-            
-            # Manage alert subscriptions
-            if "alert_system" in tools and alert_preferences:
-                try:
-                    subscription_data = await tools["alert_system"].manage_alert_subscriptions(
-                        alert_preferences, location
-                    )
-                except Exception as e:
-                    self.logger.warning(f"Failed to manage alert subscriptions: {e}")
-            
-            # Build comprehensive prompt for Gemini
-            prompt = f"""
-You are an expert weather watcher and alert system manager. Based on the following comprehensive analysis, provide detailed weather guidance and alerts for the farmer.
 
-Farmer's Query: "{query}"
+            location = context.get("location")
+            if not isinstance(location, dict):
+                location = inputs.get("location")
+            if not isinstance(location, dict):
+                location = {}
 
-Analysis Results:
-- Location: {location}
-- Planned Activities: {planned_activities}
-- Weather Data: {weather_data.get('current_conditions', {})}
-- Alert Data: {alert_data.get('active_alerts', {})}
-- Subscription Data: {subscription_data.get('delivery_status', {})}
+            result = AppWeatherWatcherAgent.analyze_weather(location)
+            ok = bool(result.get("success")) if isinstance(result, dict) else False
+            data = result.get("data") if isinstance(result, dict) else None
 
-Provide comprehensive weather guidance including:
-1. Current weather conditions and immediate recommendations
-2. Weather forecast analysis for farming activities
-3. Time-sensitive alerts and warnings
-4. Optimal timing for planned activities
-5. Weather risk assessment and mitigation strategies
-6. Alert system status and notifications
-7. Seasonal weather insights and patterns
-8. Emergency weather protocols if needed
+            weather = data.get("weather") if isinstance(data, dict) else None
+            temp = weather.get("temperature") if isinstance(weather, dict) else None
+            cond = weather.get("weather_condition") if isinstance(weather, dict) else None
+            response_text = f"Temperature: {temp}°C, {cond}" if temp is not None and cond else "Weather analysis complete"
 
-Format your response as a natural conversation with the farmer, including any urgent alerts.
-"""
-
-            response = await gemini_service.generate_response(prompt, {"agent": self.name, "task": "weather_monitoring"})
-            
             return {
                 "agent": self.name,
-                "success": True,
-                "response": response,
-                "data": {
-                    "location": location,
-                    "planned_activities": planned_activities,
-                    "weather_data": weather_data,
-                    "alert_data": alert_data,
-                    "subscription_data": subscription_data
-                },
-                "recommendations": self._extract_recommendations_from_data(weather_data, alert_data),
-                "warnings": self._extract_warnings_from_data(alert_data, weather_data),
-                "metadata": {"model": "gemini", "tools_used": list(tools.keys())}
+                "success": ok,
+                "response": response_text,
+                "data": data,
+                "recommendations": [],
+                "warnings": [],
+                "metadata": {"model": "deterministic"},
             }
-            
         except Exception as e:
             self.logger.error(f"Error in weather watcher agent: {e}")
-            # Fallback to traditional method
-            return await self._handle_traditional(inputs)
+            return {
+                "agent": self.name,
+                "success": False,
+                "response": "Weather analysis failed",
+                "error": str(e),
+            }
 
     async def _handle_traditional(self, inputs: Dict[str, Any]) -> Dict[str, Any]:
         """Handle weather analysis using traditional logic"""

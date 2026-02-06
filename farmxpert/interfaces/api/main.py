@@ -2,13 +2,19 @@ from fastapi import FastAPI
 from fastapi.responses import ORJSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-from config.settings import settings
-from interfaces.api.routes import health_routes, agent_routes, farm_routes, auth_routes, agent_info_routes, super_agent
-from interfaces.api.middleware.logging_middleware import RequestLoggingMiddleware
+from farmxpert.config.settings import settings
+from farmxpert.interfaces.api.routes import health_routes, agent_routes, farm_routes, auth_routes, agent_info_routes, super_agent
+from farmxpert.interfaces.api.middleware.logging_middleware import RequestLoggingMiddleware
+from farmxpert.models.database import Base, engine
+import farmxpert.models.user_models  # noqa: F401
 
 
 def create_app() -> FastAPI:
     app = FastAPI(title=settings.app_name, default_response_class=ORJSONResponse)
+
+    @app.on_event("startup")
+    async def _create_db_tables() -> None:
+        Base.metadata.create_all(bind=engine)
 
     # Add CORS middleware
     app.add_middleware(

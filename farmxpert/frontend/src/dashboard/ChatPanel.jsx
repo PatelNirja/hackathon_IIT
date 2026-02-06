@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronDown, Bot, BarChart3, Droplets, ThermometerSun, FlaskConical, Sprout, Calendar, Zap, Circle, Bug, Cloud, TrendingUp, Clock, Truck, MapPin, DollarSign, Leaf, Package, ShoppingCart, Shield, GraduationCap, Users } from 'lucide-react';
 import '../styles/Dashboard/ChatPanel.css';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+const API_BASE_URL = process.env.REACT_APP_API_URL || '';
 
 const ChatPanel = ({ agent, farmData, sessionId }) => {
   const navigate = useNavigate();
@@ -59,15 +59,15 @@ const ChatPanel = ({ agent, farmData, sessionId }) => {
       'soil_health': 'Soil Health Agent',
       'fertilizer_advisor': 'Fertilizer Advisor Agent',
       'irrigation_planner': 'Irrigation Planner Agent',
-      'pest_diagnostic': 'Pest & Disease Diagnostic Agent',
+      'pest_disease_diagnostic': 'Pest & Disease Diagnostic Agent',
       'weather_watcher': 'Weather Watcher Agent',
-      'growth_monitor': 'Growth Stage Monitor Agent',
+      'growth_stage_monitor': 'Growth Stage Monitor Agent',
       'task_scheduler': 'Task Scheduler Agent',
       'machinery_manager': 'Machinery & Equipment Agent',
       'drone_commander': 'Drone Command Agent',
       'layout_mapper': 'Farm Layout & Mapping Agent',
       'yield_predictor': 'Yield Predictor Agent',
-      'profit_optimizer': 'Profit Optimization Agent',
+      'profit_optimization': 'Profit Optimization Agent',
       'sustainability_tracker': 'Carbon & Sustainability Agent',
       'market_intelligence': 'Market Intelligence Agent'
     };
@@ -239,70 +239,103 @@ const ChatPanel = ({ agent, farmData, sessionId }) => {
     setMessages((prev) => [...prev, assistantMessage]);
     
     try {
-      const response = await fetch(`${API_BASE_URL}/api/super-agent/query/stream`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          query: text,
-          context: {
-            farm_location: farmData?.farm?.location || 'ahmedabad, India',
-            farm_size: farmData?.farm?.size_acres || '5 acres',
-            current_season: 'Rainy',
-            session_id: sessionId
+      if (agent === 'super-agent') {
+        const response = await fetch(`${API_BASE_URL}/api/super-agent/query/stream`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
           },
-          session_id: sessionId
-        })
-      });
+          body: JSON.stringify({
+            query: text,
+            context: {
+              farm_location: farmData?.farm?.location || 'ahmedabad, India',
+              farm_size: farmData?.farm?.size_acres || '5 acres',
+              current_season: 'Rainy',
+              session_id: sessionId
+            },
+            session_id: sessionId
+          })
+        });
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
 
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
 
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop(); // Keep the last incomplete line in buffer
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop(); // Keep the last incomplete line in buffer
 
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            try {
-              const data = JSON.parse(line.slice(6));
-              
-              if (data.type === 'chunk' && data.content) {
-                // Update the streaming message with proper formatting
-                setMessages((prev) => 
-                  prev.map(msg => 
-                    msg.id === assistantMessageId 
-                      ? { ...msg, content: msg.content + data.content }
-                      : msg
-                  )
-                );
-              } else if (data.type === 'complete') {
-                // Mark streaming as complete
-                setMessages((prev) => 
-                  prev.map(msg => 
-                    msg.id === assistantMessageId 
-                      ? { ...msg, isStreaming: false }
-                      : msg
-                  )
-                );
-              } else if (data.type === 'error') {
-                throw new Error(data.error || 'Unknown streaming error');
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              try {
+                const data = JSON.parse(line.slice(6));
+                
+                if (data.type === 'chunk' && data.content) {
+                  // Update the streaming message with proper formatting
+                  setMessages((prev) => 
+                    prev.map(msg => 
+                      msg.id === assistantMessageId 
+                        ? { ...msg, content: msg.content + data.content }
+                        : msg
+                    )
+                  );
+                } else if (data.type === 'complete') {
+                  // Mark streaming as complete
+                  setMessages((prev) => 
+                    prev.map(msg => 
+                      msg.id === assistantMessageId 
+                        ? { ...msg, isStreaming: false }
+                        : msg
+                    )
+                  );
+                } else if (data.type === 'error') {
+                  throw new Error(data.error || 'Unknown streaming error');
+                }
+              } catch (parseError) {
+                console.error('Error parsing SSE data:', parseError);
               }
-            } catch (parseError) {
-              console.error('Error parsing SSE data:', parseError);
             }
           }
         }
+      } else {
+        const response = await fetch(`${API_BASE_URL}/api/agents/${agent}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            query: text,
+            context: {
+              farm_location: farmData?.farm?.location || 'ahmedabad, India',
+              farm_size: farmData?.farm?.size_acres || '5 acres',
+              current_season: 'Rainy',
+              session_id: sessionId
+            },
+            session_id: sessionId
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        const content = typeof data?.response === 'string' ? data.response : JSON.stringify(data, null, 2);
+        setMessages((prev) => 
+          prev.map(msg => 
+            msg.id === assistantMessageId 
+              ? { ...msg, content, isStreaming: false }
+              : msg
+          )
+        );
       }
     } catch (e) {
       console.error('Streaming error:', e);
@@ -340,7 +373,7 @@ const ChatPanel = ({ agent, farmData, sessionId }) => {
         {messages.map((m) => (
           <div key={m.id} className="message" data-type={m.type}>
             <div className="message-header">
-              <span className="message-agent">{m.type === 'user' ? 'You' : 'Farm Orchestrator'}</span>
+              <span className="message-agent">{m.type === 'user' ? 'You' : (agent === 'super-agent' ? 'Farm Orchestrator' : getAgentDisplayName(agent))}</span>
               <span className="message-time">{formatTime(m.timestamp)}</span>
             </div>
             <div className="message-content">

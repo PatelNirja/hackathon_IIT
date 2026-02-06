@@ -1,9 +1,8 @@
 from __future__ import annotations
 from typing import Dict, Any, Optional, List
 from datetime import datetime
-
-from core.utils.logger import get_logger
-from core.base_agent.agent_registry import create_agent
+from farmxpert.core.utils.logger import get_logger
+from farmxpert.core.base_agent.agent_registry import create_agent
 from .intent_engine import IntentEngine, IntentResult
 from .workflow_engine import WorkflowEngine, WorkflowResult
 from .session_manager import SessionManager, ConversationTurn
@@ -365,7 +364,7 @@ class FarmOrchestrator:
         
         # Filter to only include agents that exist in the registry
         try:
-            from core.base_agent.agent_registry import AgentRegistry
+            from farmxpert.core.base_agent.agent_registry import AgentRegistry
             registry = AgentRegistry()
             available_agents = registry.list_agents().keys()
             return [agent for agent in agents if agent in available_agents]

@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import List, Dict, Any
 from .intent_engine import IntentResult
-from services.gemini_service import gemini_service
+from farmxpert.services.gemini_service import gemini_service
 import json
 
 

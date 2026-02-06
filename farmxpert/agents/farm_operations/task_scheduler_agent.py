@@ -1,8 +1,9 @@
 from typing import Dict, Any, List, Optional
 from datetime import datetime, timedelta
-from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
-from services.tools import TaskPrioritizationTool, RealTimeTrackingTool, WeatherAPITool
-from services.gemini_service import gemini_service
+import json
+from farmxpert.core.base_agent.enhanced_base_agent import EnhancedBaseAgent
+from farmxpert.services.tools import TaskPrioritizationTool, RealTimeTrackingTool, WeatherAPITool
+from farmxpert.services.gemini_service import gemini_service
 
 
 class TaskSchedulerAgent(EnhancedBaseAgent):

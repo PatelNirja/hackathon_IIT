@@ -5,9 +5,8 @@ import json
 import asyncio
 import aiohttp
 from datetime import datetime, timedelta
-
-from config.settings import settings
-from services.gemini_service import gemini_service
+from farmxpert.config.settings import settings
+from farmxpert.services.gemini_service import gemini_service
 
 
 class SoilTool:

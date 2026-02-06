@@ -1,8 +1,7 @@
 from __future__ import annotations
 from typing import Dict, Any, List
 from datetime import datetime
-
-from core.base_agent.base_agent import BaseAgent
+from farmxpert.core.base_agent.base_agent import BaseAgent
 
 
 class FarmerCoachAgent(BaseAgent):
@@ -12,33 +11,43 @@ class FarmerCoachAgent(BaseAgent):
     async def handle(self, inputs: Dict[str, Any]) -> Dict[str, Any]:
         """Provide coaching and educational support to farmers"""
         farmer_query = inputs.get("query", "")
-        farmer_experience = inputs.get("experience_level", "beginner")
-        location = inputs.get("location", "unknown")
-        season = inputs.get("season", "unknown")
-        current_crops = inputs.get("current_crops", [])
-        
-        # Generate personalized coaching response
-        coaching_response = self._generate_coaching_response(
-            farmer_query, farmer_experience, location, season, current_crops
+        context = inputs.get("context") or {}
+
+        from farmxpert.agents.support.farmcoach_agent_pkg.agent.farmer_coach import (
+            FarmerCoachAgent as _SchemeCoach,
         )
-        
-        # Provide seasonal tips
-        seasonal_tips = self._get_seasonal_tips(season, location, current_crops)
-        
-        # Generate learning resources
-        learning_resources = self._get_learning_resources(farmer_experience, farmer_query)
-        
-        # Create action plan
-        action_plan = self._create_action_plan(farmer_query, farmer_experience)
-        
+        from farmxpert.agents.support.farmcoach_agent_pkg.services.web_search_service import (
+            WebSearchService as _WebSearchService,
+        )
+        from farmxpert.agents.support.farmcoach_agent_pkg.models.input_model import (
+            FarmerQueryInput as _FarmerQueryInput,
+        )
+
+        svc = _WebSearchService()
+        schemes = svc.search_schemes(farmer_query)
+
+        language = context.get("language") or inputs.get("language") or "English"
+        coach = _SchemeCoach()
+        out = coach.process_query(
+            _FarmerQueryInput(farmer_query=farmer_query, language=language, schemes_data=schemes)
+        )
+
+        data = out.model_dump() if hasattr(out, "model_dump") else out.dict()
+        recs = []
+        if isinstance(data, dict) and isinstance(data.get("schemes"), list):
+            for s in data["schemes"][:3]:
+                if isinstance(s, dict) and s.get("scheme_name"):
+                    recs.append(f"Check eligibility for: {s['scheme_name']}")
+
         return {
             "agent": self.name,
-            "coaching_response": coaching_response,
-            "seasonal_tips": seasonal_tips,
-            "learning_resources": learning_resources,
-            "action_plan": action_plan,
-            "encouragement": self._provide_encouragement(farmer_experience),
-            "next_steps": self._suggest_next_steps(farmer_query, farmer_experience)
+            "success": True,
+            "response": "Government scheme information based on your query.",
+            "recommendations": recs,
+            "warnings": [],
+            "next_steps": ["Open the official scheme link and verify eligibility documents."],
+            "data": data,
+            "metadata": {"mode": "scheme_coach"},
         }
     
     def _generate_coaching_response(self, query: str, experience: str, location: str, 

@@ -8,8 +8,8 @@ import asyncio
 import redis.asyncio as redis
 from typing import Optional, Dict, Any, Union
 from datetime import datetime, timedelta
-from config.settings import settings
-from core.utils.logger import get_logger
+from farmxpert.config.settings import settings
+from farmxpert.core.utils.logger import get_logger
 
 
 class RedisCacheService:

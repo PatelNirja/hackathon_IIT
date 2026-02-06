@@ -1,7 +1,6 @@
 from __future__ import annotations
 import redis
-
-from config.settings import settings
+from farmxpert.config.settings import settings
 
 
 def get_redis_client() -> redis.Redis:

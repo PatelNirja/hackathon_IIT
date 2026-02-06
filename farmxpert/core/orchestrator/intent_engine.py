@@ -3,7 +3,7 @@ from typing import Dict, Any, List, Optional
 from enum import Enum
 import re
 from dataclasses import dataclass
-from core.utils.logger import get_logger
+from farmxpert.core.utils.logger import get_logger
 
 
 class IntentType(Enum):

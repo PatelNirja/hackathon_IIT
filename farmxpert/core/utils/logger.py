@@ -1,6 +1,6 @@
 import logging
 import structlog
-from config.settings import settings
+from farmxpert.config.settings import settings
 
 
 def _configure_structlog() -> None:

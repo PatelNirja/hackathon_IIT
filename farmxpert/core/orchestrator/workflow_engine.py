@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 import asyncio
 from collections import defaultdict, deque
-from core.utils.logger import get_logger
+from farmxpert.core.utils.logger import get_logger
 from .intent_engine import IntentType
 
 

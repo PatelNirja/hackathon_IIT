@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List, Dict, Any
-from models.database import get_db
-from repositories.farm_repository import FarmRepository
-from interfaces.api.schemas.farm_schemas import (
+from farmxpert.models.database import get_db
+from farmxpert.repositories.farm_repository import FarmRepository
+from farmxpert.interfaces.api.schemas.farm_schemas import (
     FarmCreate, FarmResponse, TaskCreate, TaskResponse, 
     CropCreate, CropResponse, SoilTestCreate, SoilTestResponse
 )

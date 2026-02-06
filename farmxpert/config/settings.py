@@ -1,5 +1,6 @@
 from pydantic_settings import BaseSettings
-from pydantic import Field
+from pydantic import Field, AliasChoices
+from pathlib import Path
 
 
 class Settings(BaseSettings):
@@ -10,15 +11,20 @@ class Settings(BaseSettings):
 
     log_level: str = Field(default="INFO")
 
-    openai_api_key: str | None = None
-    mistral_api_key: str | None = None
-    gemini_api_key: str | None = None
+    openai_api_key: str | None = Field(default=None, validation_alias=AliasChoices("OPENAI_API_KEY", "openai_api_key"))
+    mistral_api_key: str | None = Field(default=None, validation_alias=AliasChoices("MISTRAL_API_KEY", "mistral_api_key"))
+    gemini_api_key: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINIAPI", "gemini_api_key"),
+    )
     gemini_model: str = Field(default="gemini-flash-latest")
     gemini_temperature: float = Field(default=0.4)  # Lower for faster, more consistent responses
     gemini_request_timeout: int = Field(default=20)  # Reduced timeout for faster failure detection
-    gemini_max_output_tokens: int = Field(default=2048)  # Increased for better responses
+    gemini_max_output_tokens: int = Field(default=512)  # Keep outputs concise by default; can be overridden via .env
     gemini_top_p: float = Field(default=0.8)  # Focus on most likely tokens
     gemini_top_k: int = Field(default=40)  # Limit vocabulary for speed
+
+    low_llm_mode: bool = Field(default=True)
 
     database_url: str = Field(default="sqlite:///./farmxpert.db")
     redis_url: str = Field(default="redis://localhost:6379/0")
@@ -30,8 +36,9 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int = Field(default=7)
 
     model_config = {
-        "env_file": ".env",
+        "env_file": str(Path(__file__).resolve().parents[1] / ".env"),
         "env_file_encoding": "utf-8",
+        "extra": "ignore",
     }
 
 

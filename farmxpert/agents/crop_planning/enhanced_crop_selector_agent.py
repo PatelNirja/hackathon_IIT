@@ -6,8 +6,7 @@ Provides intelligent crop recommendations using LLM capabilities
 from __future__ import annotations
 from typing import Dict, Any, List
 from datetime import datetime
-
-from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
+from farmxpert.core.base_agent.enhanced_base_agent import EnhancedBaseAgent
 
 
 class EnhancedCropSelectorAgent(EnhancedBaseAgent):

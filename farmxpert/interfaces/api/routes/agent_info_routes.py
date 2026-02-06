@@ -5,8 +5,7 @@ Provides information about Indian agents and their capabilities
 
 from fastapi import APIRouter, HTTPException, Query
 from typing import List, Dict, Any, Optional
-
-from services.agent_config_service import agent_config_service
+from farmxpert.services.agent_config_service import agent_config_service
 
 router = APIRouter(prefix="/agents", tags=["agent-info"])
 

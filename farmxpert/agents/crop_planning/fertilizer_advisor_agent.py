@@ -1,9 +1,8 @@
 from __future__ import annotations
 from typing import Dict, Any, List, Optional
-
-from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
-from services.tools import FertilizerDatabaseTool, WeatherForecastTool, PlantGrowthSimulationTool, FertilizerTool
-from services.gemini_service import gemini_service
+from farmxpert.core.base_agent.enhanced_base_agent import EnhancedBaseAgent
+from farmxpert.services.tools import FertilizerDatabaseTool, WeatherForecastTool, PlantGrowthSimulationTool, FertilizerTool
+from farmxpert.services.gemini_service import gemini_service
 
 
 class FertilizerAdvisorAgent(EnhancedBaseAgent):

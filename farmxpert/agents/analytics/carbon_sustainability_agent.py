@@ -1,8 +1,7 @@
 from __future__ import annotations
 from typing import Dict, Any, List
 import math
-
-from core.base_agent.base_agent import BaseAgent
+from farmxpert.core.base_agent.base_agent import BaseAgent
 
 
 class CarbonSustainabilityAgent(BaseAgent):

@@ -1,7 +1,7 @@
 // API Service for fetching real data from FarmXpert backend
 import axios from 'axios';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api';
+const API_BASE_URL = process.env.REACT_APP_API_URL || '/api';
 
 // Create axios instance with default config
 const apiClient = axios.create({
@@ -117,42 +117,13 @@ export const agentAPI = {
   // Get all agents
   getAllAgents: async () => {
     try {
-      // Mock data for now - replace with real API call when backend is ready
+      const response = await apiClient.get('/agents');
+      const agentsDict = response.data || {};
       return {
-        agents: [
-          // Crop Planning & Growth Agents
-          { name: 'crop_selector', status: 'active', category: 'crop_planning', displayName: 'Crop Selector' },
-          { name: 'seed_selection', status: 'active', category: 'crop_planning', displayName: 'Seed Selection' },
-          { name: 'soil_health', status: 'active', category: 'crop_planning', displayName: 'Soil Health' },
-          { name: 'fertilizer_advisor', status: 'active', category: 'crop_planning', displayName: 'Fertilizer Advisor' },
-          { name: 'irrigation_planner', status: 'active', category: 'crop_planning', displayName: 'Irrigation Planner' },
-          { name: 'pest_diagnostic', status: 'active', category: 'crop_planning', displayName: 'Pest & Disease Diagnostic' },
-          { name: 'weather_watcher', status: 'active', category: 'crop_planning', displayName: 'Weather Watcher' },
-          { name: 'growth_monitor', status: 'active', category: 'crop_planning', displayName: 'Growth Stage Monitor' },
-          
-          // Farm Operations & Automation Agents
-          { name: 'task_scheduler', status: 'active', category: 'farm_operations', displayName: 'Task Scheduler' },
-          { name: 'machinery_manager', status: 'active', category: 'farm_operations', displayName: 'Machinery & Equipment' },
-          { name: 'drone_commander', status: 'processing', category: 'farm_operations', displayName: 'Drone Command' },
-          { name: 'layout_mapper', status: 'active', category: 'farm_operations', displayName: 'Farm Layout & Mapping' },
-          { name: 'harvest_optimizer', status: 'active', category: 'farm_operations', displayName: 'Harvest Optimizer' },
-          { name: 'storage_manager', status: 'active', category: 'farm_operations', displayName: 'Storage Manager' },
-          { name: 'logistics_coordinator', status: 'active', category: 'farm_operations', displayName: 'Logistics Coordinator' },
-          
-          // Analytics & Intelligence Agents
-          { name: 'yield_predictor', status: 'active', category: 'analytics', displayName: 'Yield Predictor' },
-          { name: 'profit_optimizer', status: 'active', category: 'analytics', displayName: 'Profit Optimization' },
-          { name: 'sustainability_tracker', status: 'active', category: 'analytics', displayName: 'Carbon & Sustainability' },
-          { name: 'market_intelligence', status: 'active', category: 'analytics', displayName: 'Market Intelligence' },
-          { name: 'risk_assessor', status: 'active', category: 'analytics', displayName: 'Risk Assessor' },
-          { name: 'climate_analyzer', status: 'active', category: 'analytics', displayName: 'Climate Analyzer' },
-          
-          // Specialized Agents
-          { name: 'organic_certifier', status: 'active', category: 'certification', displayName: 'Organic Certifier' },
-          { name: 'quality_controller', status: 'active', category: 'quality', displayName: 'Quality Controller' },
-          { name: 'compliance_monitor', status: 'active', category: 'compliance', displayName: 'Compliance Monitor' },
-          { name: 'research_assistant', status: 'active', category: 'research', displayName: 'Research Assistant' }
-        ]
+        agents: Object.entries(agentsDict).map(([name, description]) => ({
+          name,
+          description,
+        })),
       };
     } catch (error) {
       console.error('Error fetching agents:', error);
@@ -163,29 +134,7 @@ export const agentAPI = {
   // Get agent categories
   getAgentCategories: async () => {
     try {
-      // Mock data for now - replace with real API call when backend is ready
-      return {
-        categories: [
-          {
-            name: 'crop_planning',
-            title: 'CROP PLANNING & GROWTH',
-            icon: '🌾',
-            agents: ['crop_selector', 'soil_health', 'fertilizer_advisor', 'irrigation_planner', 'pest_diagnostic', 'weather_watcher', 'growth_monitor']
-          },
-          {
-            name: 'farm_operations',
-            title: 'FARM OPERATIONS & AUTOMATION',
-            icon: '🚜',
-            agents: ['task_scheduler', 'machinery_manager', 'drone_commander', 'layout_mapper']
-          },
-          {
-            name: 'analytics',
-            title: 'ANALYTICS',
-            icon: '📊',
-            agents: ['yield_predictor', 'profit_optimizer', 'sustainability_tracker']
-          }
-        ]
-      };
+      return { categories: [] };
     } catch (error) {
       console.error('Error fetching agent categories:', error);
       throw error;
@@ -195,8 +144,9 @@ export const agentAPI = {
   // Get agent details
   getAgentDetails: async (agentName) => {
     try {
-      const response = await apiClient.get(`/agents/${agentName}`);
-      return response.data;
+      const response = await apiClient.get('/agents');
+      const agentsDict = response.data || {};
+      return { name: agentName, description: agentsDict[agentName] };
     } catch (error) {
       console.error('Error fetching agent details:', error);
       throw error;

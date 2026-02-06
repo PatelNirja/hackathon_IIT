@@ -8,11 +8,11 @@ import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from sqlalchemy import create_engine
-from models.database import Base
-from models.farm_models import *
-from repositories.farm_repository import FarmRepository
+from farmxpert.models.database import Base
+from farmxpert.models.farm_models import *
+from farmxpert.repositories.farm_repository import FarmRepository
 from sqlalchemy.orm import sessionmaker
-from config.settings import settings
+from farmxpert.config.settings import settings
 from datetime import datetime, timedelta
 
 def init_database():

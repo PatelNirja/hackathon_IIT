@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 from typing import List, Optional, Dict, Any
-from models.farm_models import Farm, Field, Crop, Task, SoilTest, Yield, WeatherData, MarketPrice
+from farmxpert.models.farm_models import Farm, Field, Crop, Task, SoilTest, Yield, WeatherData, MarketPrice
 from datetime import datetime, timedelta
 
 class FarmRepository:

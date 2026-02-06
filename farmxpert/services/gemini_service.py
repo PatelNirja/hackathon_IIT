@@ -3,9 +3,9 @@ import asyncio
 import json
 import hashlib
 from typing import Dict, Any, List, AsyncGenerator, Optional
-from config.settings import settings
-from core.utils.logger import get_logger
-from services.redis_cache_service import redis_cache
+from farmxpert.config.settings import settings
+from farmxpert.core.utils.logger import get_logger
+from farmxpert.services.redis_cache_service import redis_cache
 
 class GeminiService:
     def __init__(self):
@@ -54,8 +54,19 @@ class GeminiService:
             return "Gemini API not available. Please check your API key configuration."
         
         try:
+            context = context or {}
+
+            # Check cache first to reduce API usage
+            cache_key = self._get_cache_key(prompt, context)
+            cached_response = await self._get_cached_response(cache_key)
+            if cached_response:
+                return cached_response
+
             # Build the full prompt with context
-            full_prompt = self._build_prompt(prompt, context)
+            if context.get("raw_prompt"):
+                full_prompt = prompt
+            else:
+                full_prompt = self._build_prompt(prompt, context)
             
             # Generate response
             safety_settings = None
@@ -75,7 +86,10 @@ class GeminiService:
             )
             
             # Ensure trimmed minimal text
-            return (response.text or "").strip()
+            out = (response.text or "").strip()
+            if out:
+                await self._cache_response(cache_key, out)
+            return out
         except Exception as e:
             self.logger.error(f"Error generating response: {e}")
             return f"Error generating response: {str(e)}"
@@ -199,21 +213,36 @@ class GeminiService:
         self.logger.info(f"In-memory cached response for key: {cache_key[:8]}...")
     
     def _build_prompt(self, farmer_question: str, context: Dict[str, Any] = None) -> str:
-        """Build a comprehensive prompt with strict formatting rules for FarmXpert"""
-        
-        base_prompt = f"""
-You are FarmXpert, an AI agricultural expert system.
+        """Build a prompt with formatting rules for FarmXpert.
+
+        Notes:
+        - For JSON/tooling tasks, we avoid verbose formatting wrappers to reduce token use and parsing failures.
+        """
+
+        context = context or {}
+
+        # If the caller expects JSON, keep the wrapper minimal to avoid breaking parsers and wasting tokens.
+        wants_json = bool(context.get("format") == "json") or ("format as json" in (farmer_question or "").lower())
+        if wants_json:
+            return f"""You are FarmXpert, an AI agricultural expert system.
+
+Context (JSON):
+{json.dumps(context, ensure_ascii=False)}
+
+Task:
+{farmer_question}
+"""
+
+        return f"""You are FarmXpert, an AI agricultural expert system.
 
 CRITICAL FORMATTING RULES:
 - Use proper line breaks between sections
 - Use bullet points (-) for lists
-- Each recommendation/item should be on a new line
-- Use section headers followed by a colon
-- Add blank lines between sections for readability
-- Keep text clean and well-structured
+- Each item should be on a new line
+- Keep the response short and actionable
 
 Farmer Context:
-{context or "No context provided"}
+{json.dumps(context, ensure_ascii=False, indent=2) if context else "No context provided"}
 
 Farmer Question:
 {farmer_question}
@@ -221,26 +250,21 @@ Farmer Question:
 Provide your response in this EXACT format with proper line breaks:
 
 Direct Answer:
-[Your clear answer here]
+[1-2 short sentences]
 
 Recommendations:
-- First recommendation
-- Second recommendation
-- Third recommendation
-
-Scientific Reasoning:
-[Explain why these recommendations work]
+- Recommendation 1
+- Recommendation 2
+- Recommendation 3
 
 Warnings / Considerations:
-- First warning
-- Second warning
+- Warning 1
+- Warning 2
 
-Additional Information:
-[Any extra helpful details]
-
-IMPORTANT: Use proper line breaks and bullet points (-) for lists. Each item should be on a new line.
+Next Steps:
+- Step 1
+- Step 2
 """
-        return base_prompt
     
     async def analyze_soil_data(self, soil_data: Dict[str, Any]) -> str:
         """Analyze soil data using Gemini"""

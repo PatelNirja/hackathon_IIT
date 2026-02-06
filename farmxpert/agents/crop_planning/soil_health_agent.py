@@ -3,11 +3,11 @@ from typing import Dict, Any, List, Optional
 
 import json
 import os
-from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
-from config.settings import settings
-from services.tools import SoilSensorTool, AmendmentRecommendationTool, LabTestAnalyzerTool, SoilTool
-from services.gemini_service import gemini_service
-from repositories.farm_repository import FarmRepository
+from farmxpert.core.base_agent.enhanced_base_agent import EnhancedBaseAgent
+from farmxpert.config.settings import settings
+from farmxpert.services.tools import SoilSensorTool, AmendmentRecommendationTool, LabTestAnalyzerTool, SoilTool
+from farmxpert.services.gemini_service import gemini_service
+from farmxpert.repositories.farm_repository import FarmRepository
 from sqlalchemy.orm import Session
 
 
@@ -121,6 +121,11 @@ Format your response as a natural conversation with the farmer.
 """
 
             response = await gemini_service.generate_response(prompt, {"agent": self.name, "task": "soil_health_analysis"})
+
+            # If LLM quota/rate limit is hit, fall back to deterministic output
+            resp_lower = (response or "").lower()
+            if "429" in resp_lower or "quota" in resp_lower or "rate limit" in resp_lower:
+                return await self._handle_traditional(inputs)
             
             return {
                 "agent": self.name,

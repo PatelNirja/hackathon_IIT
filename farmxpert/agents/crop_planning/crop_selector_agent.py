@@ -2,10 +2,9 @@ from __future__ import annotations
 from typing import Dict, Any, List, Optional
 from datetime import datetime
 import json
-
-from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
-from services.tools import SoilTool, WeatherTool, MarketTool, CropTool, WebScrapingTool, ClimatePredictionTool, MarketAnalysisTool
-from services.gemini_service import gemini_service
+from farmxpert.core.base_agent.enhanced_base_agent import EnhancedBaseAgent
+from farmxpert.services.tools import SoilTool, WeatherTool, MarketTool, CropTool, WebScrapingTool, ClimatePredictionTool, MarketAnalysisTool
+from farmxpert.services.gemini_service import gemini_service
 
 
 class CropSelectorAgent(EnhancedBaseAgent):
@@ -74,134 +73,63 @@ Always provide practical, actionable recommendations with clear reasoning."""
         }
 
     async def handle(self, inputs: Dict[str, Any]) -> Dict[str, Any]:
-        """Handle crop selection using dynamic tools and Gemini analysis"""
-        try:
-            # Get tools from inputs
-            tools = inputs.get("tools", {})
-            context = inputs.get("context", {})
-            query = inputs.get("query", "")
-            
-            location = context.get("farm_location", inputs.get("location", "unknown"))
-            season = context.get("entities", {}).get("time_period") or inputs.get("season", "unknown")
-            
-            # Use dynamic tools for comprehensive analysis
-            soil_data = context.get("soil_data", {})
-            weather_data = {}
-            market_data = {}
-            crop_recommendations = {}
-            
-            # Get weather information using dynamic tool
-            if "weather" in tools:
-                try:
-                    weather_data = await tools["weather"].get_weather_forecast(location, days=7)
-                except Exception as e:
-                    self.logger.warning(f"Failed to get weather data: {e}")
-            
-            # Get market information using dynamic tools
-            if "market" in tools:
-                try:
-                    # Extract crop from query for market analysis
-                    crop_mentioned = self._extract_crop_from_query(query)
-                    if crop_mentioned:
-                        market_data = await tools["market"].get_current_prices(crop_mentioned, location)
-                    else:
-                        market_data = await tools["market"].get_current_prices("wheat", location)  # Default crop
-                except Exception as e:
-                    self.logger.warning(f"Failed to get market data: {e}")
-            
-            # Get web scraping data for market trends
-            web_scraping_data = {}
-            if "web_scraping" in tools:
-                try:
-                    crop_mentioned = self._extract_crop_from_query(query)
-                    if crop_mentioned:
-                        web_scraping_data = await tools["web_scraping"].scrape_market_data(crop_mentioned, location)
-                except Exception as e:
-                    self.logger.warning(f"Failed to get web scraping data: {e}")
-            
-            # Get climate prediction data
-            climate_data = {}
-            if "climate_prediction" in tools:
-                try:
-                    climate_data = await tools["climate_prediction"].predict_climate_conditions(location, season, days=30)
-                except Exception as e:
-                    self.logger.warning(f"Failed to get climate prediction: {e}")
-            
-            # Get market analysis data
-            market_analysis_data = {}
-            if "market_analysis" in tools:
-                try:
-                    crop_mentioned = self._extract_crop_from_query(query)
-                    if crop_mentioned:
-                        market_analysis_data = await tools["market_analysis"].analyze_historical_prices(crop_mentioned, location)
-                except Exception as e:
-                    self.logger.warning(f"Failed to get market analysis: {e}")
-            
-            # Get soil analysis using dynamic tool
-            if "soil" in tools and soil_data:
-                try:
-                    soil_analysis = await tools["soil"].analyze_soil_with_gemini(soil_data, location)
-                except Exception as e:
-                    self.logger.warning(f"Failed to get soil analysis: {e}")
-                    soil_analysis = {"error": str(e)}
-            else:
-                soil_analysis = {"error": "No soil data provided"}
-            
-            # Get crop recommendations using dynamic tool
-            if "crop" in tools:
-                try:
-                    crop_recommendations = await tools["crop"].get_crop_recommendations(
-                        soil_data, location, season
-                    )
-                except Exception as e:
-                    self.logger.warning(f"Failed to get crop recommendations: {e}")
-                    crop_recommendations = {"error": str(e)}
-            
-            # Build comprehensive prompt for Gemini
-            prompt = f"""
-You are an expert crop-planning agronomist. Based on the following comprehensive analysis, recommend the best crops for the farmer.
+        """Handle crop selection using internal deterministic crop selector (no fallback)."""
+        from farmxpert.agents.crop_planning.crop_selector_pkg.agents.json_crop_selector import JSONCropSelector
 
-Farmer's Query: "{query}"
+        context = inputs.get("context") or {}
+        location = context.get("farm_location") or context.get("location") or inputs.get("location") or {}
+        if isinstance(location, str):
+            location = {"state": context.get("state") or "", "district": context.get("district") or ""}
+        if not isinstance(location, dict):
+            location = {}
 
-Analysis Results:
-- Location: {location}
-- Season: {season}
-- Soil: {soil_analysis.get('soil_type', 'Unknown')} - pH: {soil_analysis.get('ph_level', 'Unknown')}
-- Weather: {weather_data.get('temperature', 'Unknown')}°C, {weather_data.get('humidity', 'Unknown')}% humidity
-- Market: {market_data.get('current_prices', {})}
-- Web Scraping Data: {web_scraping_data.get('current_prices', {})}
-- Climate Prediction: {climate_data.get('temperature_predictions', {})}
-- Market Analysis: {market_analysis_data.get('price_trends', {})}
+        season = (
+            context.get("entities", {}).get("time_period")
+            or context.get("season")
+            or inputs.get("season")
+            or "Kharif"
+        )
+        land_size_acre = context.get("land_size_acre") or context.get("land") or inputs.get("land_size_acre") or 1.0
+        risk_preference = context.get("risk_preference") or inputs.get("risk_preference") or "Medium"
 
-Provide 3 crop recommendations with brief reasoning and planting timing.
-"""
-
-            response = await gemini_service.generate_response(prompt, {"agent": self.name, "task": "crop_selection"})
-            
-            return {
-                "agent": self.name,
-                "success": True,
-                "response": response,
-                "data": {
-                    "soil_analysis": soil_analysis,
-                    "weather_data": weather_data,
-                    "market_data": market_data,
-                    "web_scraping_data": web_scraping_data,
-                    "climate_data": climate_data,
-                    "market_analysis_data": market_analysis_data,
-                    "crop_recommendations": crop_recommendations,
-                    "location": location,
-                    "season": season
+        agent_inputs = {
+            "farmer_context": {
+                "location": {
+                    "state": location.get("state") or location.get("State") or "",
+                    "district": location.get("district") or location.get("District") or "",
                 },
-                "recommendations": self._extract_recommendations_from_data(crop_recommendations),
-                "warnings": self._extract_warnings_from_data(weather_data, market_data),
-                "metadata": {"model": "gemini", "tools_used": list(tools.keys())}
-            }
-            
-        except Exception as e:
-            self.logger.error(f"Error in crop selector agent: {e}")
-            # Fallback to traditional method
-            return await self._handle_traditional(inputs)
+                "season": season,
+                "land_size_acre": float(land_size_acre) if land_size_acre is not None else 1.0,
+                "risk_preference": risk_preference,
+            },
+            "weather_watcher": context.get("weather_watcher") or context.get("weather") or {},
+            "soil_health": context.get("soil_health") or context.get("soil") or context.get("soil_data") or {},
+            "irrigation_planner": context.get("irrigation_planner") or context.get("irrigation") or {},
+            "market_intelligence": context.get("market_intelligence") or context.get("market") or {},
+            "fertilizer_agent": context.get("fertilizer_agent") or context.get("fertilizer") or {},
+        }
+
+        selector = JSONCropSelector()
+        reco = selector.select_crop_from_json(agent_inputs)
+        data = reco.get("recommendation") if isinstance(reco, dict) else None
+
+        recommendations: List[str] = []
+        if isinstance(data, dict) and data.get("crop"):
+            recommendations.append(f"Recommended crop: {data['crop']}")
+        next_steps = []
+        if isinstance(reco, dict) and isinstance(reco.get("next_steps"), list):
+            next_steps = [str(x) for x in reco.get("next_steps")[:5]]
+
+        return {
+            "agent": self.name,
+            "success": True,
+            "response": f"Recommended crop: {data.get('crop') if isinstance(data, dict) else ''}".strip(),
+            "recommendations": recommendations,
+            "warnings": [],
+            "next_steps": next_steps,
+            "data": reco,
+            "metadata": {"mode": "internal_crop_selector"},
+        }
     
     def _extract_crop_from_query(self, query: str) -> Optional[str]:
         """Extract mentioned crop from user query"""

@@ -11,10 +11,9 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Union
 from enum import Enum
-
-from core.base_agent.base_agent import BaseAgent
-from core.utils.logger import get_logger
-from services.gemini_service import gemini_service
+from farmxpert.core.base_agent.base_agent import BaseAgent
+from farmxpert.core.utils.logger import get_logger
+from farmxpert.services.gemini_service import gemini_service
 
 
 class AgentStatus(Enum):

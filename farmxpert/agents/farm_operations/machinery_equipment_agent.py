@@ -1,10 +1,9 @@
 from __future__ import annotations
 from typing import Dict, Any, List
 from datetime import datetime, timedelta
-
-from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
-from services.tools import MaintenanceTrackerTool, PredictiveMaintenanceTool
-from services.gemini_service import gemini_service
+from farmxpert.core.base_agent.enhanced_base_agent import EnhancedBaseAgent
+from farmxpert.services.tools import MaintenanceTrackerTool, PredictiveMaintenanceTool
+from farmxpert.services.gemini_service import gemini_service
 
 
 class MachineryEquipmentAgent(EnhancedBaseAgent):

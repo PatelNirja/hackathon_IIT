@@ -55,11 +55,11 @@ const DashboardLayout = () => {
       case 'irrigation-planner':
         return 'irrigation_planner';
       case 'pest-diagnostic':
-        return 'pest_diagnostic';
+        return 'pest_disease_diagnostic';
       case 'weather-watcher':
         return 'weather_watcher';
       case 'growth-monitor':
-        return 'growth_monitor';
+        return 'growth_stage_monitor';
       case 'task-scheduler':
         return 'task_scheduler';
       case 'machinery-manager':
@@ -71,7 +71,7 @@ const DashboardLayout = () => {
       case 'yield-predictor':
         return 'yield_predictor';
       case 'profit-optimizer':
-        return 'profit_optimizer';
+        return 'profit_optimization';
       case 'sustainability-tracker':
         return 'sustainability_tracker';
       case 'market-intelligence':
@@ -107,15 +107,15 @@ const DashboardLayout = () => {
             <Route path="soil-health" element={<ChatPanel agent="soil_health" farmData={farmData} sessionId={sessionId} />} />
             <Route path="fertilizer-advisor" element={<ChatPanel agent="fertilizer_advisor" farmData={farmData} sessionId={sessionId} />} />
             <Route path="irrigation-planner" element={<ChatPanel agent="irrigation_planner" farmData={farmData} sessionId={sessionId} />} />
-            <Route path="pest-diagnostic" element={<ChatPanel agent="pest_diagnostic" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="pest-diagnostic" element={<ChatPanel agent="pest_disease_diagnostic" farmData={farmData} sessionId={sessionId} />} />
             <Route path="weather-watcher" element={<ChatPanel agent="weather_watcher" farmData={farmData} sessionId={sessionId} />} />
-            <Route path="growth-monitor" element={<ChatPanel agent="growth_monitor" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="growth-monitor" element={<ChatPanel agent="growth_stage_monitor" farmData={farmData} sessionId={sessionId} />} />
             <Route path="task-scheduler" element={<ChatPanel agent="task_scheduler" farmData={farmData} sessionId={sessionId} />} />
             <Route path="machinery-manager" element={<ChatPanel agent="machinery_manager" farmData={farmData} sessionId={sessionId} />} />
             <Route path="drone-commander" element={<ChatPanel agent="drone_commander" farmData={farmData} sessionId={sessionId} />} />
             <Route path="layout-mapper" element={<ChatPanel agent="layout_mapper" farmData={farmData} sessionId={sessionId} />} />
             <Route path="yield-predictor" element={<ChatPanel agent="yield_predictor" farmData={farmData} sessionId={sessionId} />} />
-            <Route path="profit-optimizer" element={<ChatPanel agent="profit_optimizer" farmData={farmData} sessionId={sessionId} />} />
+            <Route path="profit-optimizer" element={<ChatPanel agent="profit_optimization" farmData={farmData} sessionId={sessionId} />} />
             <Route path="sustainability-tracker" element={<ChatPanel agent="sustainability_tracker" farmData={farmData} sessionId={sessionId} />} />
             <Route path="market-intelligence" element={<ChatPanel agent="market_intelligence" farmData={farmData} sessionId={sessionId} />} />
             <Route path="logistics-storage" element={<ChatPanel agent="logistics_storage" farmData={farmData} sessionId={sessionId} />} />

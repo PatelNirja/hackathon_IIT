@@ -1,10 +1,10 @@
 from __future__ import annotations
 from typing import Dict, Any, List
 from datetime import datetime
-
-from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
-from services.tools import MarketIntelligenceTool
-from services.gemini_service import gemini_service
+import json
+from farmxpert.core.base_agent.enhanced_base_agent import EnhancedBaseAgent
+from farmxpert.services.tools import MarketIntelligenceTool
+from farmxpert.services.gemini_service import gemini_service
 
 
 class MarketIntelligenceAgent(EnhancedBaseAgent):

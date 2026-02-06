@@ -10,11 +10,10 @@ from datetime import datetime, timedelta
 from typing import Optional, Dict, Any
 from sqlalchemy.orm import Session
 from sqlalchemy import and_
-
-from models.user_models import User, UserSession, PasswordResetToken
-from models.database import get_db
-from config.settings import get_settings
-from services.email_service import email_service
+from farmxpert.models.user_models import User, UserSession, PasswordResetToken
+from farmxpert.models.database import get_db
+from farmxpert.config.settings import get_settings
+from farmxpert.services.email_service import email_service
 
 settings = get_settings()
 

@@ -5,7 +5,7 @@ import asyncio
 import json
 import redis
 from datetime import datetime, timedelta
-from core.utils.logger import get_logger
+from farmxpert.core.utils.logger import get_logger
 from .intent_engine import IntentResult
 
 

@@ -9,12 +9,12 @@ import logging
 from typing import Dict, Any, List, Optional, Union
 from datetime import datetime
 from dataclasses import dataclass, field
-
-from core.utils.logger import get_logger
-from core.base_agent.agent_registry import AgentRegistry
-from services.gemini_service import gemini_service
-from services.tools import SoilTool, WeatherTool, MarketTool, CropTool, FertilizerTool, PestDiseaseTool, IrrigationTool, WebScrapingTool, ClimatePredictionTool, MarketAnalysisTool, GeneticDatabaseTool, SoilSuitabilityTool, YieldPredictionTool, SoilSensorTool, AmendmentRecommendationTool, LabTestAnalyzerTool, FertilizerDatabaseTool, WeatherForecastTool, PlantGrowthSimulationTool, EvapotranspirationModelTool, IoTSoilMoistureTool, WeatherAPITool, ImageRecognitionTool, VoiceToTextTool, DiseasePredictionTool, WeatherMonitoringTool, AlertSystemTool, SatelliteImageProcessingTool, DroneImageProcessingTool, GrowthStagePredictionTool, TaskPrioritizationTool, RealTimeTrackingTool, MaintenanceTrackerTool, PredictiveMaintenanceTool, FieldMappingTool, YieldModelTool, ProfitOptimizationTool, MarketIntelligenceTool, LogisticsTool, ProcurementTool, InsuranceRiskTool, FarmerCoachTool, ComplianceCertificationTool, CommunityEngagementTool, CarbonSustainabilityTool
-
+import re
+from farmxpert.core.utils.logger import get_logger
+from farmxpert.core.base_agent.agent_registry import AgentRegistry
+from farmxpert.config.settings import settings
+from farmxpert.services.gemini_service import gemini_service
+from farmxpert.services.tools import SoilTool, WeatherTool, MarketTool, CropTool, FertilizerTool, PestDiseaseTool, IrrigationTool, WebScrapingTool, ClimatePredictionTool, MarketAnalysisTool, GeneticDatabaseTool, SoilSuitabilityTool, YieldPredictionTool, SoilSensorTool, AmendmentRecommendationTool, LabTestAnalyzerTool, FertilizerDatabaseTool, WeatherForecastTool, PlantGrowthSimulationTool, EvapotranspirationModelTool, IoTSoilMoistureTool, WeatherAPITool, ImageRecognitionTool, VoiceToTextTool, DiseasePredictionTool, WeatherMonitoringTool, AlertSystemTool, SatelliteImageProcessingTool, DroneImageProcessingTool, GrowthStagePredictionTool, TaskPrioritizationTool, RealTimeTrackingTool, MaintenanceTrackerTool, PredictiveMaintenanceTool, FieldMappingTool, YieldModelTool, ProfitOptimizationTool, MarketIntelligenceTool, LogisticsTool, ProcurementTool, InsuranceRiskTool, FarmerCoachTool, ComplianceCertificationTool, CommunityEngagementTool, CarbonSustainabilityTool
 
 @dataclass
 class AgentResponse:
@@ -96,7 +96,166 @@ class SuperAgent:
             "community": CommunityEngagementTool(),
             "carbon_sustainability": CarbonSustainabilityTool()
         }
-    
+
+    def _safe_list(self, items: List[str], max_items: int = 5) -> List[str]:
+        seen = set()
+        out: List[str] = []
+        for item in items or []:
+            if not item or not isinstance(item, str):
+                continue
+            if item in seen:
+                continue
+            if item not in self.available_agents:
+                continue
+            seen.add(item)
+            out.append(item)
+            if len(out) >= max_items:
+                break
+        return out
+
+    def _get_strategy_from_context(self, context: Optional[Dict[str, Any]]) -> Optional[str]:
+        if not context or not isinstance(context, dict):
+            return None
+        strategy = context.get("strategy")
+        if not strategy and isinstance(context.get("routing"), dict):
+            strategy = context["routing"].get("strategy")
+        if not strategy:
+            return None
+        return str(strategy).strip().lower()
+
+    def _select_agents_by_strategy(self, context: Optional[Dict[str, Any]]) -> Optional[List[str]]:
+        strategy = self._get_strategy_from_context(context)
+        if not strategy:
+            return None
+        mapping = {
+            "weather": ["weather_watcher"],
+            "weather_only": ["weather_watcher"],
+            "growth": ["growth_stage_monitor"],
+            "growth_only": ["growth_stage_monitor"],
+            "irrigation": ["irrigation_planner"],
+            "irrigation_only": ["irrigation_planner"],
+            "fertilizer": ["fertilizer_advisor"],
+            "fertilizer_only": ["fertilizer_advisor"],
+            "soil": ["soil_health"],
+            "soil_health": ["soil_health"],
+            "soil_health_only": ["soil_health"],
+            "market": ["market_intelligence"],
+            "market_only": ["market_intelligence"],
+            "tasks": ["task_scheduler"],
+            "task_scheduler": ["task_scheduler"],
+            "task_scheduling": ["task_scheduler"],
+            "both": ["weather_watcher", "growth_stage_monitor"],
+            "comprehensive": ["weather_watcher", "soil_health", "irrigation_planner", "fertilizer_advisor", "market_intelligence", "task_scheduler"],
+            "comprehensive_analysis": ["weather_watcher", "soil_health", "irrigation_planner", "fertilizer_advisor", "market_intelligence", "task_scheduler"],
+            "auto": None,
+        }
+        selected = mapping.get(strategy)
+        if selected is None:
+            return None
+        return self._safe_list(selected)
+
+    def _select_agents_by_payload(self, context: Optional[Dict[str, Any]]) -> Optional[List[str]]:
+        if not context or not isinstance(context, dict):
+            return None
+        location = context.get("location") or {}
+        crop = context.get("crop") or context.get("crop_data") or {}
+        has_location = isinstance(location, dict) and (
+            bool(location.get("latitude") and location.get("longitude"))
+            or bool(location.get("lat") and location.get("lon"))
+        )
+        has_crop = bool(crop)
+        if has_location and has_crop:
+            return self._safe_list(["weather_watcher", "growth_stage_monitor", "irrigation_planner", "fertilizer_advisor", "soil_health"])
+        if has_location:
+            return self._safe_list(["weather_watcher"])
+        if has_crop:
+            return self._safe_list(["growth_stage_monitor", "soil_health"])
+        return None
+
+    def _select_agents_by_keywords(self, query: str) -> Optional[List[str]]:
+        q = (query or "").lower()
+        if not q:
+            return None
+
+        def has_any(keywords: List[str]) -> bool:
+            return any(re.search(r"\b" + re.escape(k) + r"\b", q) for k in keywords)
+
+        wants_crop_planning = has_any([
+            "crop", "crops", "plant", "sow", "seed", "seeds", "variety", "varieties", "kharif", "rabi", "season"
+        ])
+        wants_weather = has_any([
+             "weather", "rain", "rainfall", "temperature", "forecast", "humidity", "wind", "storm", "drought"
+         ])
+        wants_growth = has_any([
+            "growth", "stage", "seedling", "vegetative", "flowering", "maturity", "harvest", "crop health", "plant health"
+         ])
+        wants_irrigation = has_any([
+            "irrigation", "irrigate", "watering", "drip", "sprinkler", "pump"
+        ])
+        wants_fertilizer = has_any([
+            "fertilizer", "nutrient", "npk", "urea", "dap", "mop", "compost", "manure"
+        ])
+        wants_soil = has_any([
+            "soil", "ph", "salinity", "organic matter", "soil test"
+        ])
+        wants_pest = has_any([
+            "pest", "disease", "fungus", "blight", "leaf spot", "insect", "spots", "yellow", "yellowing", "wilting", "curl", "mosaic", "rot"
+         ])
+        wants_market = has_any([
+            "market", "price", "sell", "mandi", "apmc", "profit", "revenue"
+        ])
+        wants_tasks = has_any([
+            "task", "schedule", "plan", "today", "tomorrow", "weekly", "daily", "reminder"
+        ])
+        wants_insurance = has_any([
+            "insurance", "risk", "claim"
+        ])
+
+        selected: List[str] = []
+        if wants_crop_planning:
+            selected.append("crop_selector")
+        if wants_weather:
+            selected.append("weather_watcher")
+        if wants_growth:
+            selected.append("growth_stage_monitor")
+        if wants_irrigation:
+            selected.append("irrigation_planner")
+        if wants_fertilizer:
+            selected.append("fertilizer_advisor")
+        if wants_soil:
+            selected.append("soil_health")
+        if wants_pest:
+            selected.append("pest_disease_diagnostic")
+        if wants_market:
+            selected.append("market_intelligence")
+        if wants_tasks:
+            selected.append("task_scheduler")
+        if wants_insurance:
+            selected.append("crop_insurance_risk")
+
+        selected = self._safe_list(selected)
+        return selected or None
+
+    async def _select_agents(self, query: str, context: Optional[Dict[str, Any]] = None) -> List[str]:
+        strategy_selected = self._select_agents_by_strategy(context)
+        if strategy_selected:
+            return strategy_selected
+
+        keyword_selected = self._select_agents_by_keywords(query)
+        if keyword_selected:
+            return keyword_selected
+
+        payload_selected = self._select_agents_by_payload(context)
+        if payload_selected:
+            return payload_selected
+
+        gemini_selected = await self._select_agents_with_gemini(query, context)
+        gemini_selected = self._safe_list(gemini_selected)
+        if gemini_selected:
+            return gemini_selected
+
+        return self._safe_list(["crop_selector", "farmer_coach"], max_items=2)
+
     def _get_available_agents(self) -> Dict[str, Dict[str, Any]]:
         """Get information about all available agents"""
         agents_info = {}
@@ -272,9 +431,9 @@ class SuperAgent:
                 }
             )
             
-            # Step 1: Use Gemini to determine which agents to call
-            self.logger.debug("Starting agent selection with Gemini")
-            agent_selection = await self._select_agents_with_gemini(query, context)
+            # Step 1: Determine which agents to call (hybrid rules + Gemini fallback)
+            self.logger.debug("Starting agent selection")
+            agent_selection = await self._select_agents(query, context)
             self.logger.info(
                 "Agent selection completed",
                 extra={
@@ -302,7 +461,7 @@ class SuperAgent:
             
             # Step 3: Synthesize final response
             self.logger.debug("Starting response synthesis")
-            final_response = await self._synthesize_response(query, agent_responses, context)
+            final_response: Dict[str, Any] = await self._synthesize_response(query, agent_responses, context)
             
             execution_time = (datetime.now() - start_time).total_seconds()
             
@@ -310,7 +469,7 @@ class SuperAgent:
                 "Query processing completed successfully",
                 extra={
                     "total_execution_time": execution_time,
-                    "response_length": len(final_response),
+                    "response_size": len(json.dumps(final_response, ensure_ascii=False)) if isinstance(final_response, dict) else len(str(final_response)),
                     "agents_used": len(agent_responses)
                 }
             )
@@ -565,10 +724,14 @@ Only include agents that are directly relevant to answering the query. If the qu
         query: str, 
         agent_responses: List[AgentResponse], 
         context: Optional[Dict[str, Any]] = None
-    ) -> str:
+    ) -> Dict[str, Any]:
         """
         Synthesize a comprehensive response from multiple agent responses
         """
+        # Low-LLM mode: deterministic SOP assembly to reduce quota usage and avoid long, random outputs.
+        if getattr(settings, "low_llm_mode", False):
+            return self._build_sop_from_agents(query, agent_responses)
+
         # Prepare agent responses for Gemini
         responses_text = self._format_agent_responses_for_synthesis(agent_responses)
         
@@ -599,29 +762,67 @@ Rules:
 """
         
         try:
-            response = await gemini_service.generate_response(prompt, {"task": "response_synthesis", "format": "json", "concise": True})
-            return gemini_service._parse_json_response(response)
+            response = await gemini_service.generate_response(
+                prompt,
+                {"task": "response_synthesis", "format": "json", "concise": True}
+            )
+            parsed = gemini_service._parse_json_response(response)
+            if isinstance(parsed, dict) and parsed.get("answer"):
+                return parsed
+            return self._build_sop_from_agents(query, agent_responses)
         except Exception as e:
             self.logger.error(f"Error synthesizing response: {e}")
-            # Fallback: minimal JSON from successful agent responses
-            fallback = {
-                "answer": "Partial result assembled.",
-                "recommendations": [],
-                "warnings": [],
-                "next_steps": [],
-                "meta": {"agents_used": [r.agent_name for r in agent_responses if r.success], "confidence": 0.5}
-            }
-            for r in agent_responses:
-                if r.success and isinstance(r.data, dict):
-                    recs = r.data.get("recommendations")
-                    if isinstance(recs, list):
-                        fallback["recommendations"].extend([str(x) for x in recs])
-                    warns = r.data.get("warnings")
-                    if isinstance(warns, list):
-                        fallback["warnings"].extend([str(x) for x in warns])
-            fallback["recommendations"] = fallback["recommendations"][:3]
-            fallback["warnings"] = fallback["warnings"][:2]
-            return fallback
+            return self._build_sop_from_agents(query, agent_responses)
+
+    def _build_sop_from_agents(self, query: str, agent_responses: List[AgentResponse]) -> Dict[str, Any]:
+        agents_used = [r.agent_name for r in agent_responses if r.success]
+
+        recommendations: List[str] = []
+        warnings: List[str] = []
+        next_steps: List[str] = []
+
+        def add_list(dst: List[str], items: Any, limit: int):
+            if len(dst) >= limit:
+                return
+            if isinstance(items, str) and items.strip():
+                dst.append(items.strip())
+                return
+            if isinstance(items, list):
+                for x in items:
+                    if len(dst) >= limit:
+                        break
+                    if isinstance(x, dict):
+                        dst.append(json.dumps(x, ensure_ascii=False))
+                    elif x is not None:
+                        s = str(x).strip()
+                        if s:
+                            dst.append(s)
+
+        for r in agent_responses:
+            if not (r.success and isinstance(r.data, dict)):
+                continue
+            add_list(recommendations, r.data.get("recommendations"), 3)
+            add_list(warnings, r.data.get("warnings"), 2)
+            add_list(next_steps, r.data.get("next_steps"), 3)
+
+        if not next_steps:
+            next_steps = ["Share location + crop + growth stage for more precise advice."]
+
+        answer = "Here’s the recommended action plan based on your inputs." if agents_used else "Please provide crop and location details for a precise recommendation."
+
+        if not recommendations:
+            recommendations = ["Provide crop name and current growth stage."]
+
+        return {
+            "answer": answer,
+            "recommendations": recommendations[:3],
+            "warnings": warnings[:2],
+            "next_steps": next_steps[:3],
+            "meta": {
+                "agents_used": agents_used,
+                "confidence": 0.6 if agents_used else 0.4,
+            },
+        }
     
     def _format_agent_responses_for_synthesis(self, agent_responses: List[AgentResponse]) -> str:
         """Format agent responses for synthesis prompt"""

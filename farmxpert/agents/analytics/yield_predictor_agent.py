@@ -1,11 +1,122 @@
 from __future__ import annotations
-from typing import Dict, Any, List
-import math
+from typing import Dict, Any, List, Optional
 from datetime import datetime
+from pathlib import Path
+import json
 
-from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
-from services.tools import YieldModelTool
-from services.gemini_service import gemini_service
+from farmxpert.core.base_agent.enhanced_base_agent import EnhancedBaseAgent
+
+try:
+    import numpy as np
+    import pandas as pd
+    from catboost import CatBoostRegressor
+except Exception:  # pragma: no cover
+    np = None
+    pd = None
+    CatBoostRegressor = None
+
+
+_CACHED_MODEL: Optional["CatBoostRegressor"] = None
+_CACHED_FEATURE_COLS: Optional[List[str]] = None
+_CACHED_CFG: Optional[Dict[str, Any]] = None
+_CACHED_DISTRICT_FREQ: Optional[Dict[str, float]] = None
+
+
+def _external_artifacts_dir() -> Path:
+    repo_root = Path(__file__).resolve().parents[3]
+    base = repo_root / "yield_predictor_agent" / "models"
+
+    for d in ("artifacts", "artifacts_raw", "artifacts_freq"):
+        cand = base / d
+        if (cand / "catboost_yield_model.cbm").exists() and (cand / "model_metadata.json").exists():
+            return cand
+    return base / "artifacts"
+
+
+def _load_model() -> None:
+    global _CACHED_MODEL, _CACHED_FEATURE_COLS, _CACHED_CFG, _CACHED_DISTRICT_FREQ
+    if _CACHED_MODEL is not None:
+        return
+
+    if CatBoostRegressor is None or pd is None or np is None:
+        raise RuntimeError("Yield predictor dependencies missing (catboost/pandas/numpy)")
+
+    artifacts_dir = _external_artifacts_dir()
+    meta_path = artifacts_dir / "model_metadata.json"
+    model_path = artifacts_dir / "catboost_yield_model.cbm"
+
+    with meta_path.open("r", encoding="utf-8") as f:
+        meta = json.load(f)
+
+    feature_cols = meta.get("feature_cols")
+    if not isinstance(feature_cols, list) or not feature_cols:
+        raise ValueError("model_metadata.json missing feature_cols")
+
+    model = CatBoostRegressor()
+    model.load_model(str(model_path))
+
+    _CACHED_MODEL = model
+    _CACHED_FEATURE_COLS = [str(x) for x in feature_cols]
+    _CACHED_CFG = meta.get("config") if isinstance(meta.get("config"), dict) else {}
+    _CACHED_DISTRICT_FREQ = meta.get("district_freq_map") if isinstance(meta.get("district_freq_map"), dict) else None
+
+
+def _normalize_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
+    required = ["State_Name", "District_Name", "Crop", "Season", "Crop_Year", "Area"]
+    missing = [k for k in required if k not in payload]
+    if missing:
+        raise ValueError(f"Missing required fields: {missing}")
+
+    out: Dict[str, Any] = {}
+    out["State_Name"] = str(payload.get("State_Name") or "Unknown")
+    out["District_Name"] = str(payload.get("District_Name") or "Unknown")
+    out["Crop"] = str(payload.get("Crop") or "Unknown")
+    out["Season"] = str(payload.get("Season") or "Unknown")
+    out["Crop_Year"] = int(payload.get("Crop_Year"))
+    out["Area"] = float(payload.get("Area"))
+    if out["Area"] <= 0:
+        raise ValueError("Area must be > 0")
+    if "Production" in payload:
+        raise ValueError("Production must not be provided as an input feature")
+    return out
+
+
+def _to_features_df(normalized: Dict[str, Any]) -> "pd.DataFrame":
+    _load_model()
+    assert _CACHED_FEATURE_COLS is not None
+
+    row = dict(normalized)
+    district_encoding = str((_CACHED_CFG or {}).get("district_encoding", "raw"))
+    if district_encoding == "freq":
+        freq_map = _CACHED_DISTRICT_FREQ or {}
+        row["District_Freq"] = float(freq_map.get(str(row.get("District_Name")), 0.0))
+
+    df = pd.DataFrame([row])
+    for c in ("State_Name", "District_Name", "Crop", "Season"):
+        if c in df.columns:
+            df[c] = df[c].astype("string").fillna("Unknown")
+
+    return df[_CACHED_FEATURE_COLS]
+
+
+def predict_yield(payload: Dict[str, Any]) -> Dict[str, Any]:
+    _load_model()
+    assert _CACHED_MODEL is not None
+
+    normalized = _normalize_payload(payload)
+    X = _to_features_df(normalized)
+    pred_fit = float(_CACHED_MODEL.predict(X)[0])
+
+    log_target = bool((_CACHED_CFG or {}).get("log_target", False))
+    pred = float(np.expm1(pred_fit)) if log_target else float(pred_fit)
+    if not np.isfinite(pred) or pred < 0:
+        pred = max(0.0, float(pred) if np.isfinite(pred) else 0.0)
+
+    return {
+        "predicted_yield": pred,
+        "yield_unit_note": "Yield is typically tonnes/hectare; for Coconut, dataset production appears to be nuts, so yield may be nuts/hectare.",
+        "inputs": normalized,
+    }
 
 
 class YieldPredictorAgent(EnhancedBaseAgent):
@@ -13,98 +124,47 @@ class YieldPredictorAgent(EnhancedBaseAgent):
     description = "Estimates crop yields using farm-specific historical data, agronomic variables, and forecast conditions"
 
     async def handle(self, inputs: Dict[str, Any]) -> Dict[str, Any]:
-        """Predict crop yields using trained model tools and climate data"""
-        tools = inputs.get("tools", {})
+        """Predict yield using integrated CatBoost model artifacts (deterministic)."""
+
         context = inputs.get("context", {})
         query = inputs.get("query", "")
 
-        crops = context.get("crops", inputs.get("crops", []))
-        soil_data = context.get("soil_data", inputs.get("soil_data", {}))
-        weather_forecast = context.get("weather_forecast", inputs.get("weather_forecast", {}))
-        historical_yields = context.get("historical_yields", inputs.get("historical_yields", {}))
-        field_conditions = context.get("field_conditions", inputs.get("field_conditions", {}))
-        management_practices = context.get("management_practices", inputs.get("management_practices", {}))
-        region = context.get("farm_location", inputs.get("location", "unknown"))
+        payload = context.get("yield_request") if isinstance(context.get("yield_request"), dict) else None
+        if payload is None and isinstance(inputs.get("yield_request"), dict):
+            payload = inputs.get("yield_request")
 
-        climate_data = {}
-        model_info = {}
-        yield_predictions = {}
-        confidence_scores = {}
-        risk_factors = {}
+        # Support passing fields directly in context for convenience
+        if payload is None:
+            payload = {
+                "State_Name": context.get("state") or context.get("State_Name"),
+                "District_Name": context.get("district") or context.get("District_Name"),
+                "Crop": context.get("crop") or context.get("Crop"),
+                "Season": context.get("season") or context.get("Season"),
+                "Crop_Year": context.get("crop_year") or context.get("Crop_Year"),
+                "Area": context.get("area") or context.get("Area"),
+            }
 
-        if "yield_model" in tools:
-            try:
-                climate_data = await tools["yield_model"].load_climate_data(region, crops[0] if crops else "wheat", years=10)
-            except Exception as e:
-                self.logger.warning(f"Failed to load climate data: {e}")
-
-            try:
-                model_info = await tools["yield_model"].train_yield_model(historical_yields, climate_data, {
-                    "soil": soil_data,
-                    "field": field_conditions,
-                    "management": management_practices
-                })
-            except Exception as e:
-                self.logger.warning(f"Failed to train yield model: {e}")
-
-        model_id = model_info.get("model_id", "baseline")
-
-        for crop in crops:
-            if "yield_model" in tools and model_id:
-                try:
-                    pred = await tools["yield_model"].predict_yield(model_id, crop, soil_data, weather_forecast, management_practices)
-                    yield_predictions[crop] = pred.get("predicted_yield", 0)
-                    confidence_scores[crop] = pred.get("confidence", 0.7)
-                    risk_factors[crop] = pred.get("risk_factors", [])
-                except Exception as e:
-                    self.logger.warning(f"Failed to predict yield for {crop}: {e}")
-            else:
-                # Fallback to heuristic
-                prediction = self._predict_crop_yield(
-                    crop, soil_data, weather_forecast,
-                    historical_yields.get(crop, []),
-                    field_conditions, management_practices
-                )
-                yield_predictions[crop] = prediction["yield"]
-                confidence_scores[crop] = prediction["confidence"]
-                risk_factors[crop] = prediction["risk_factors"]
-
-        total_yield = sum(yield_predictions.values())
-        optimization_recommendations = self._generate_optimization_recommendations(
-            yield_predictions, risk_factors, management_practices
-        )
-
-        prompt = f"""
-You are a yield prediction specialist. Summarize model results and provide actionable advice.
-
-Query: "{query}"
-Region: {region}
-Model: {model_id}
-Climate: {json.dumps(climate_data.get('anomalies', {}), indent=2)}
-Predictions: {json.dumps(yield_predictions, indent=2)}
-Confidence: {json.dumps(confidence_scores, indent=2)}
-Risks: {json.dumps(risk_factors, indent=2)}
-"""
-        response = await gemini_service.generate_response(prompt, {"agent": self.name, "task": "yield_prediction"})
-
-        return {
-            "agent": self.name,
-            "success": True,
-            "response": response,
-            "data": {
-                "crops": crops,
-                "yield_predictions": yield_predictions,
-                "confidence_scores": confidence_scores,
-                "risk_factors": risk_factors,
-                "total_farm_yield": total_yield,
-                "climate_data": climate_data,
-                "model_info": model_info,
-                "seasonal_adjustments": self._calculate_seasonal_adjustments(weather_forecast)
-            },
-            "optimization_recommendations": optimization_recommendations,
-            "prediction_accuracy": self._estimate_prediction_accuracy(historical_yields),
-            "metadata": {"model": "gemini", "tools_used": list(tools.keys())}
-        }
+        try:
+            result = predict_yield(payload)
+            y = result.get("predicted_yield")
+            response = f"Predicted yield: {round(float(y), 3) if y is not None else 'N/A'}"
+            return {
+                "agent": self.name,
+                "success": True,
+                "response": response,
+                "data": result,
+                "metadata": {"model": "catboost", "artifacts_dir": str(_external_artifacts_dir())},
+            }
+        except Exception as e:
+            self.logger.error(f"Yield prediction failed: {e}")
+            return {
+                "agent": self.name,
+                "success": False,
+                "response": "Yield prediction failed",
+                "error": str(e),
+                "data": {"query": query},
+                "metadata": {"model": "catboost"},
+            }
     
     def _predict_crop_yield(self, crop: str, soil_data: Dict, weather: Dict, 
                            historical: List[float], field_conditions: Dict, 

@@ -6,9 +6,8 @@ Create user authentication tables
 import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from models.database import engine, Base
-from models.user_models import User, UserSession, PasswordResetToken
+from farmxpert.models.database import engine, Base
+from farmxpert.models.user_models import User, UserSession, PasswordResetToken
 
 def create_user_tables():
     """Create user authentication tables"""

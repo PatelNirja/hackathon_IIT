@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import List, Dict, Any
 import google.generativeai as genai
-from config.settings import settings
+from farmxpert.config.settings import settings
 
 
 class GeminiService:

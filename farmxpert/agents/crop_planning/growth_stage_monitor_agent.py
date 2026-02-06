@@ -1,9 +1,8 @@
 from __future__ import annotations
 from typing import Dict, Any, List, Optional
-
-from core.base_agent.enhanced_base_agent import EnhancedBaseAgent
-from services.tools import SatelliteImageProcessingTool, DroneImageProcessingTool, GrowthStagePredictionTool, CropTool
-from services.gemini_service import gemini_service
+from farmxpert.core.base_agent.enhanced_base_agent import EnhancedBaseAgent
+from farmxpert.services.tools import SatelliteImageProcessingTool, DroneImageProcessingTool, GrowthStagePredictionTool, CropTool
+from farmxpert.services.gemini_service import gemini_service
 
 
 class GrowthStageMonitorAgent(EnhancedBaseAgent):
@@ -125,7 +124,12 @@ Provide comprehensive growth stage monitoring including:
 Format your response as a natural conversation with the farmer.
 """
 
-            response = await gemini_service.generate_response(prompt, {"agent": self.name, "task": "growth_stage_monitoring"})
+            response = await gemini_service.generate_response(prompt, {"agent": self.name, "task": "growth_monitoring"})
+
+            # If LLM quota/rate limit is hit, fall back to deterministic output
+            resp_lower = (response or "").lower()
+            if "429" in resp_lower or "quota" in resp_lower or "rate limit" in resp_lower:
+                return await self._handle_traditional(inputs)
             
             return {
                 "agent": self.name,
